@@ -60,7 +60,21 @@ export function createDeepSeek(apiKey: string, fetcher: typeof fetch = fetch, ti
         const alternatives: string[] = narrowRange && Array.isArray(result.bodyCandidates)
           ? result.bodyCandidates.slice(0, 3).filter((v: unknown): v is string => typeof v === 'string' && v.length <= 2000)
           : []
-        const choices = [rawBody, ...alternatives]
+        const originals = [rawBody, ...alternatives]
+        // A conservative, zero-cost fallback for short exact-length Chinese copy:
+        // preserve every Han character and insert only ordinary punctuation.
+        // Always prefer an unchanged, valid AI response before local formatting.
+        const punctuationOnly = (candidate: string): string | null => {
+          if (!narrowRange || input.minLen !== input.maxLen || !['all', 'body'].includes(input.action)) return null
+          if (!/^\p{Script=Han}+$/u.test(candidate)) return null
+          const chars = Array.from(candidate)
+          if (chars.length === input.minLen - 1) return candidate + '。'
+          if (chars.length !== input.minLen - 2 || chars.length < 6) return null
+          // Keep a comma away from the start/end and prefer 2-character word boundaries.
+          const split = Math.max(2, Math.min(chars.length - 2, Math.round(chars.length / 4) * 2))
+          return chars.slice(0, split).join('') + '，' + chars.slice(split).join('') + '。'
+        }
+        const choices = [...originals, ...originals.map(punctuationOnly).filter((v): v is string => v !== null)]
         let lengthMatched = false
         let selected: string | null = null
         for (const candidate of choices) {
