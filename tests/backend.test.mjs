@@ -72,6 +72,56 @@ test('actual Unicode character boundaries enforced, including exact 10 and 300',
   }
 })
 
+test('tight 10–10 range selects a safe model-generated alternative in one API request', async () => {
+  let calls=0
+  const topic='社区读书交流活动'
+  const alternate='欢迎参加社区读书活动'
+  assert.equal(charCount(alternate),10)
+  const generate=createDeepSeek(dummyKey,async(_url,init)=> {
+    calls++
+    const payload=JSON.parse(String(init?.body))
+    assert.match(payload.messages[0].content,/bodyCandidates/)
+    assert.equal(payload.model,MODEL)
+    return response({
+      title:topic,
+      body:'欢迎了解社区读书交流活动，共读分享。',
+      bodyCandidates:['简短欢迎','保证见效欢迎参加活动',alternate],
+    })
+  })
+  const result=await generate({...input(),topic,keywords:['阅读','交流','分享'],minLen:10,maxLen:10})
+  assert.equal(calls,1,'no second paid request to repair length')
+  assert.equal(result.body,alternate)
+  assert.equal(charCount(result.body),10)
+  assert.equal(result.title,topic)
+  assert.equal(result.fullText,topic+'\n\n'+alternate+'\n\n#茶饮 #新品')
+})
+
+test('tight-range alternatives remain optional and never override safety checks',async()=> {
+  let calls=0
+  const run=createDeepSeek(dummyKey,async()=> {
+    calls++
+    return response({
+      title:'读书活动',
+      body:'欢迎了解社区读书交流活动，共读分享。',
+      bodyCandidates:['欢迎参加活动','无效选项'],
+    })
+  })
+  await assert.rejects(run({...input(),topic:'社区读书交流活动',minLen:10,maxLen:10}),{code:'OUTPUT_LENGTH'})
+  assert.equal(calls,1,'invalid candidates must fail closed without retries')
+})
+
+test('10-character alternatives work for body-only without overwriting the title',async()=> {
+  const prior='原有标题请保留'
+  const generate=createDeepSeek(dummyKey,async()=>response({
+    title:'模型给出的标题应该忽略',
+    body:'欢迎了解社区读书交流活动，共读分享。',
+    bodyCandidates:['欢迎参加社区读书活动'],
+  }))
+  const result=await generate({...input(),action:'body',title:prior,topic:'社区读书交流活动',minLen:10,maxLen:10})
+  assert.equal(result.title,prior)
+  assert.equal(result.body,'欢迎参加社区读书活动')
+})
+
 test('expand/shrink enforce directional change and user range',async()=> {
   const source={...input(),body:'茶'.repeat(20)}
   for(const [action,length] of [['expand',25],['shrink',15]]) {
