@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { charCount, composeCopy, demoBody, demoTitle, isValidLenInput, parseTags } from "./format"
 import { createZip } from "./zip"
+import { playUiSound, readSoundEnabled, saveSoundEnabled } from "./sound"
 
 export const AUDIENCES = ["25–35 岁都市白领", "大学生与年轻学生", "宝妈与家庭客群", "中高端品质消费者"]
 export const GOALS = ["新品推广", "促销转化", "品牌故事", "活动报名"]
@@ -151,6 +152,16 @@ export function useCopyGen() {
   const [failedAction, setFailedAction] = useState<Busy>(null)
   const [attempted, setAttempted] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [soundEnabled, setSoundEnabled] = useState(readSoundEnabled)
+  const soundEnabledRef = useRef(soundEnabled)
+  soundEnabledRef.current = soundEnabled
+  const toggleSound = () => {
+    const next = !soundEnabledRef.current
+    soundEnabledRef.current = next
+    setSoundEnabled(next)
+    saveSoundEnabled(next)
+    if (next) playUiSound("start", true) // Audible confirmation when unmuting
+  }
   const [preview, setPreview] = useState<number | null>(null)
   const failNext = useRef(false)
   const jobTimer = useRef<number | undefined>(undefined)
@@ -178,24 +189,36 @@ export function useCopyGen() {
   const lenValid = !errors.min && !errors.max && !errors.range
   const inRange = lenValid && bodyLen >= nMin && bodyLen <= nMax
 
-  const flash = useCallback((m: string) => {
+  const flash = useCallback((m: string, isError = false) => {
+    if (isError) playUiSound("error", soundEnabledRef.current)
     setToast(m)
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast(null), 1900)
   }, [])
+  const reportError = (message: string) => {
+    setError(message)
+    playUiSound("error", soundEnabledRef.current)
+  }
   useEffect(() => () => { window.clearTimeout(toastTimer.current); window.clearTimeout(jobTimer.current) }, [])
 
   const validate = (needLen: boolean) => {
     setAttempted(true)
     setFailedAction(null)
-    if (!topic.trim()) return setError("请先输入营销主题,再开始生成。"), false
-    if (needLen && !lenValid) return setError(`字数设置有误:${errors.range ?? "请将最少、最多字数设置为 10–300 之间的整数"}。`), false
+    if (!topic.trim()) {
+      reportError("请先输入营销主题,再开始生成。")
+      return false
+    }
+    if (needLen && !lenValid) {
+      reportError(`字数设置有误:${errors.range ?? "请将最少、最多字数设置为 10–300 之间的整数"}。`)
+      return false
+    }
     setError(null)
     return true
   }
 
   const run = (kind: Exclude<Busy, null>, fn: () => void, ms = 1100) => {
     if (busyRef.current) return // Guard even if an interaction bypasses disabled UI.
+    playUiSound("start", soundEnabledRef.current)
     busyRef.current = true
     setError(null)
     setFailedAction(null)
@@ -204,13 +227,13 @@ export function useCopyGen() {
       try {
         if (failNext.current) {
           failNext.current = false
-          setError("生成失败：模拟网络超时（原型演示），请重试刚才的操作。")
+          reportError("生成失败：模拟网络超时（原型演示），请重试刚才的操作。")
           setFailedAction(kind)
         } else {
           fn()
         }
       } catch {
-        setError("生成操作未完成，请重试刚才的操作。")
+        reportError("生成操作未完成，请重试刚才的操作。")
         setFailedAction(kind)
       } finally {
         busyRef.current = false
@@ -298,7 +321,7 @@ export function useCopyGen() {
       ta.select()
       const succeeded = document.execCommand("copy")
       ta.remove()
-      if (!succeeded) { flash("复制失败,请手动选择文本复制"); return false }
+      if (!succeeded) { flash("复制失败,请手动选择文本复制", true); return false }
     }
     flash(`${label}已复制`)
     return true
@@ -314,7 +337,7 @@ export function useCopyGen() {
       const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 17)
       await downloadImage(imgStyle, imgSeed * 9 + i, ratio, `配图-${i + 1}-${stamp}.png`)
       flash(`配图 ${i + 1} 已开始下载`)
-    } catch { flash("示例配图下载失败,请重试") }
+    } catch { flash("示例配图下载失败,请重试", true) }
   }
   const downloadAll = async () => {
     if (!imgCount) return flash("没有可下载的配图")
@@ -322,7 +345,7 @@ export function useCopyGen() {
       flash("正在准备 ZIP 压缩包…")
       await downloadImageZip(imgStyle, imgSeed, ratio, imgCount)
       flash(`${imgCount} 张图片已打包为 ZIP`)
-    } catch { flash("批量下载失败,请稍后重试") }
+    } catch { flash("批量下载失败,请稍后重试", true) }
   }
   const retryLast = () => {
     if (busyRef.current) return
@@ -348,6 +371,7 @@ export function useCopyGen() {
     imgCount, setImgCount, imgStyle, setImgStyle, ratio, setRatio, imgSeed,
     title, setTitle, body, setBody, bodyLen, fullText, contentStale,
     busy, error, setError, failedAction, retryLast, toast, errors, lenValid, inRange, nMin, nMax,
+    soundEnabled, toggleSound,
     preview, setPreview,
     genAll, regenTitle, regenBody, expand, shrink, regenImages,
     copy, downloadTxt, download, downloadAll, simulateError, flash,
