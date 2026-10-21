@@ -1,3 +1,4 @@
+import { api, demoMode } from "./api"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { charCount, composeCopy, demoBody, demoTitle, isValidLenInput, parseTags } from "./format"
 import { createZip } from "./zip"
@@ -144,8 +145,8 @@ export function useCopyGen() {
   const [ratio, setRatio] = useState("3:4")
   const [seed, setSeed] = useState(0)
   const [imgSeed, setImgSeed] = useState(0)
-  const [title, setTitle] = useState(demoTitle("山间茶事 · 秋季限定桂花乌龙拿铁上市"))
-  const [body, setBody] = useState(demoBody("山间茶事 · 秋季限定桂花乌龙拿铁上市", ["桂花", "乌龙拿铁", "秋季限定", "暖心"], 120, 200, 0))
+  const [title, setTitle] = useState(demoMode ? demoTitle("山间茶事 · 秋季限定桂花乌龙拿铁上市") : "")
+  const [body, setBody] = useState(demoMode ? demoBody("山间茶事 · 秋季限定桂花乌龙拿铁上市", ["桂花", "乌龙拿铁", "秋季限定", "暖心"], 120, 200, 0) : "")
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
   const [failedAction, setFailedAction] = useState<Busy>(null)
@@ -200,6 +201,30 @@ export function useCopyGen() {
     setError(null)
     setFailedAction(null)
     setBusy(kind)
+    if (!demoMode) {
+      const signature = inputSignature
+      const request = kind === "images"
+        ? api<{images: string[]}>("/api/images/generate", {topic, title, body, count: imgCount, style: imgStyle, ratio})
+        : api<{title: string; body: string}>("/api/copy/generate", {
+          action: kind, topic, keywords, audience, goal, style, notes,
+          minLen: nMin, maxLen: nMax, tags: tagsOut ? tagsOut.split(" ") : [], title, body,
+        })
+      void request.then(result => {
+        if ("title" in result) {
+          if (kind === "all" || kind === "title") setTitle(result.title)
+          if (kind !== "title") setBody(result.body)
+          if (kind === "all") setResultSignature(signature)
+          flash("AI 文案已生成，请核对事实后使用。")
+        }
+      }).catch((error: unknown) => {
+        setError(error instanceof Error ? error.message : "生成失败，请稍后重试。")
+        setFailedAction(kind)
+      }).finally(() => {
+        busyRef.current = false
+        setBusy(null)
+      })
+      return
+    }
     jobTimer.current = window.setTimeout(() => {
       try {
         if (failNext.current) {
@@ -309,6 +334,7 @@ export function useCopyGen() {
     flash("TXT 已开始下载")
   }
   const download = async (i: number) => {
+    if (!demoMode) return flash("当前没有已生成的 AI 配图")
     if (i < 0 || i >= imgCount) return flash("所选图片不存在")
     try {
       const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 17)
@@ -317,6 +343,7 @@ export function useCopyGen() {
     } catch { flash("示例配图下载失败,请重试") }
   }
   const downloadAll = async () => {
+    if (!demoMode) return flash("当前没有已生成的 AI 配图")
     if (!imgCount) return flash("没有可下载的配图")
     try {
       flash("正在准备 ZIP 压缩包…")
@@ -342,7 +369,7 @@ export function useCopyGen() {
   }
 
   return {
-    topic, setTopic, keywords, kwInput, setKwInput, addKeyword, removeKeyword,
+    demoMode, topic, setTopic, keywords, kwInput, setKwInput, addKeyword, removeKeyword,
     minLen, setMinLen, maxLen, setMaxLen, tagsRaw, setTagsRaw, tagsOut,
     audience, setAudience, goal, setGoal, style, setStyle, notes, setNotes,
     imgCount, setImgCount, imgStyle, setImgStyle, ratio, setRatio, imgSeed,

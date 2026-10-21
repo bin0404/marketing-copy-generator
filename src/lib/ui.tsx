@@ -40,6 +40,7 @@ export function Spinner({ s = 16 }: { s?: number }) {
 
 export function GenImage({ c, i, className = "" }: { c: CG; i: number; className?: string }) {
   const src = useMemo(() => artUrl(c.imgStyle, c.imgSeed * 9 + i, c.ratio), [c.imgStyle, c.imgSeed, c.ratio, i])
+  if (!c.demoMode) return <div className="grid min-h-24 place-items-center p-4 text-center text-sm text-[#47625A]" style={{ aspectRatio: c.ratio.replace(":", "/") }}>尚未生成配图</div>
   return <img src={src} alt={`示例配图 ${i + 1}(模拟生成)`} className={`block w-full h-full object-cover ${className}`} style={{ aspectRatio: c.ratio.replace(":", "/") }} />
 }
 

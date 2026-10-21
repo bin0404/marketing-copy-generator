@@ -1,33 +1,32 @@
-营销文案生成器 — 后端联调交接约定（非最终 API）
-编码：UTF-8，供 Codex 在后续阶段使用。
+营销文案生成器 — 后端联调协议
 
-1. UI 基线
-   已确认 D 款「安静书桌」，请勿重新设计页面。
-   当前 src/lib/copyGen.ts 使用明确标注的模拟函数，不能把这部分视作真实 AI 功能。
+保留 D 款「安静书桌」，默认使用同域后台；VITE_DEMO_MODE=true 仅本地开发显示模拟数据。
 
-2. 文案生成
-   建议前端调用同域 POST /api/copy/generate。
-   输入：topic, keywords[], minLen, maxLen, tags[], audience, goal, style, notes。
-   输出：title, body（正文必须重新用服务端可见字符规则校验在区间内）。
-   标题仅 1 个；正文用户可以编辑，标签由前端独立追加，不能擅自固定标签。
-   独立重新生成标题/正文、扩写/精简需遵循同样的长度与事实约束。
-   真实生成使用 DeepSeek 官方 API，只能由服务端持有 DEEPSEEK_API_KEY。
+GET /api/status
+返回 authenticated、copyConfigured、imagesEnabled=false、imageReason。
+copyConfigured 只反映服务器配置，不能作为模型或数据库就绪证明。
 
-3. 配图
-   建议 POST /api/images/generate 输入 body, topic, count(0–9), style, ratio。
-   count=0 时客户端和服务端都必须阻止图像模型调用。
-   先核实免费模型 CogView-3-Flash 的使用条款、接口可用性和稳定性。
-   禁止无授权切换到收费模型。
-   采用任务队列+并发限制，必要时先逐张生成；每张应可下载，全部下载打包 ZIP。
+POST /api/session {token}
+使用管理员提供的高熵私有访问凭证，不是 API Key。成功设置 30 分钟 HttpOnly Cookie。
+POST /api/logout {} 清除浏览器会话。
+所有 POST 需要 Content-Type: application/json、X-MCG-Request: 1 和与 APP_ORIGIN 完全一致的 Origin。
 
-4. 安全
-   服务端统一输入校验、速率限制、持久化配额、并发上限、超时、费用开关。
-   CORS 不等于鉴权或防滥用；不能依赖前端限制保护 API 费用。
-   不长期保存用户商业数据，不将输入、密钥完整写入日志。
-   任何 API Key 均不进入浏览器、GitHub、Figma 或豆包审核包。
+POST /api/copy/generate
+鉴权后接受：action（all/title/body/expand/shrink）、topic、keywords[]、audience、goal、style、notes、minLen、maxLen、tags[]、title、body。
+正文区间仅接受数字整数，10 <= minLen <= maxLen <= 300。
+title、body 是当前用户编辑内容；扩写、精简作用于当前正文。
+响应：title、body、fullText、model。标题重生保留正文，正文重生/扩缩保留标题。
+正文按非空白 Unicode 码点计数，与前端共用 format.ts。
+全文按照标题、空行、正文、空行、标签组合，空标签省略。
+固定 deepseek-flash、非思考模式，禁止自动重试/切换模型；输出不满足字数则返回 422。
 
-5. 部署
-   中国大陆不使用 VPN 访问是验收硬条件，静态 JS/CSS/字体等不能依赖不可访问的境外资源。
-   评估大陆可用的托管与服务端环境、自有域名、ICP备案、成本和服务限制。
-   用户负责必要实名认证、费用授权与备案，Codex 负责技术设置。
-   上线后才编写最终《产品使用说明书.txt》。
+POST /api/images/generate
+接受 topic、title、body（用户最终编辑内容）、count（0–9 数字整数）、style、ratio。
+count=0 返回 {images:[]}，不调用模型；1–9 当前返回 503 IMAGES_NOT_VERIFIED。
+原因：CogView-3-Flash 免费功能的官方商用限制。未取得营销用途授权，不接入，不替换收费模型。
+
+错误格式：{error:{code,message,requestId}}。401 未授权、403 来源不符、400 输入无效、413 超大请求、415 类型不符、422 输出不合格、429 限流/配额/繁忙、502 上游失败、503 服务关闭或配图暂停、504 上游超时。
+不返回供应商错误正文，不向浏览器发送密钥。
+
+生产配额/并发/紧急开关使用 CloudBase 数据库；本地使用 SQLite。
+部署前置、环境变量、身份和收费授权见 后端部署说明.md，官方核实记录见 官方服务核验.md。

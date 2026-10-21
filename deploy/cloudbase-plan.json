@@ -1,0 +1,21 @@
+{
+  "description": "CloudBase 云托管部署审核清单，非可直接导入的官方 CLI 配置；不创建资源",
+  "region": "由用户选择可用中国大陆地域",
+  "build": {"dockerfile": "Dockerfile", "context": "."},
+  "container": {"port": 8080, "healthCheckPath": "/api/health", "maxInstances": 1},
+  "routing": "同一 HTTPS 域名由容器提供 dist 静态资源与 /api；不配置通配 CORS",
+  "identity": "绑定仅能读写 generation_usage / generation_control 的服务身份；浏览器禁止访问",
+  "environment": {
+    "NODE_ENV": "production",
+    "APP_ORIGIN": "用户确认的 HTTPS 站点 origin，无末尾斜线",
+    "CLOUDBASE_ENV_ID": "用户授权的现有环境 ID",
+    "AI_GENERATION_ENABLED": "false",
+    "DEEPSEEK_MODEL_VERIFIED": "false",
+    "DAILY_COPY_LIMIT": "20",
+    "COPY_RPM": "5",
+    "COPY_CONCURRENCY": "1"
+  },
+  "secretNames": ["DEEPSEEK_API_KEY", "ADMIN_ACCESS_TOKEN"],
+  "outboundHosts": ["api.deepseek.com", "CloudBase SDK 对应地域数据库端点，由控制台核实"],
+  "publication": "禁止自动发布；需账号、地域、实名认证/备案、费用和真实 API 测试许可"
+}
