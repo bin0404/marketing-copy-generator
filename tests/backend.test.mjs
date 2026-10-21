@@ -122,6 +122,42 @@ test('10-character alternatives work for body-only without overwriting the title
   assert.equal(result.body,'欢迎参加社区读书活动')
 })
 
+test('real 8-character Chinese samples can be punctuated to exactly 10 with one response', async () => {
+  let calls=0
+  const original='读书交流分享阅读'
+  const result=await createDeepSeek(dummyKey,async()=> {
+    calls++
+    return response({
+      title:'社区读书交流等你来', body:original,
+      bodyCandidates:[original,'社区读书交流分享','阅读交流分享好书'],
+    })
+  })({...input(),topic:'社区读书交流活动',minLen:10,maxLen:10})
+  assert.equal(calls,1,'local punctuation must not trigger provider retries')
+  assert.equal(result.body,'读书交流，分享阅读。')
+  assert.equal(charCount(result.body),10)
+  assert.equal(result.body.replace(/[，。]/gu,''),original,'every original model character is preserved')
+})
+
+test('valid AI copy always outranks local punctuation formatting',async()=> {
+  const exact='欢迎一起阅读交流好书'
+  assert.equal(charCount(exact),10)
+  const result=await createDeepSeek(dummyKey,async()=>response({
+    title:'关于社区读书',
+    body:'社区读书交流分享',
+    bodyCandidates:['阅读交流分享好书', exact],
+  }))({...input(),minLen:10,maxLen:10})
+  assert.equal(result.body,exact)
+})
+
+test('short-copy formatting rejects non-Chinese text and large gaps without paid retry',async()=> {
+  let calls=0
+  const generate=createDeepSeek(dummyKey,async()=>{calls++;return response({
+    title:'读书活动',body:'校园读书交流',bodyCandidates:['LearnNow','读书活动'],
+  })})
+  await assert.rejects(generate({...input(),minLen:10,maxLen:10}),{code:'OUTPUT_LENGTH'})
+  assert.equal(calls,1)
+})
+
 test('expand/shrink enforce directional change and user range',async()=> {
   const source={...input(),body:'茶'.repeat(20)}
   for(const [action,length] of [['expand',25],['shrink',15]]) {
