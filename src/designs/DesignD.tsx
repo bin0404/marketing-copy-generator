@@ -79,6 +79,13 @@ export default function DesignD({ c, shot }: { c: CG; shot?: number | null }) {
             <span className="rounded-full bg-[#1D3B32]/10 px-2.5 py-0.5 text-xs font-medium" style={{ color: SUB }}>{c.demoMode ? "演示内容 · 模拟数据" : "AI 文案 · 请核对事实"}</span>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" onClick={c.toggleSound} aria-pressed={c.soundEnabled}
+              aria-label={c.soundEnabled ? "关闭提示音" : "开启提示音"}
+              title={c.soundEnabled ? "点击静音" : "点击开启提示音"}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#1D3B32]/25 px-3 py-1.5 text-[13px] transition-colors hover:border-[#1D3B32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D3B32]">
+              <Ic n={c.soundEnabled ? "volume" : "mute"} s={15} />
+              {c.soundEnabled ? "提示音：开" : "提示音：关"}
+            </button>
             <Copy k="all" text={c.fullText} label="完整文案" text2="复制全文" />
             <Btn onClick={c.downloadTxt}><Ic n="file" s={14} />下载 TXT</Btn>
             <button onClick={c.genAll} disabled={running} className="ml-1 inline-flex min-w-[132px] items-center justify-center gap-2 rounded-full py-2.5 text-[14px] font-medium text-white transition-all hover:-translate-y-px hover:shadow-lg" style={{ background: G }}>
