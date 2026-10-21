@@ -1,0 +1,19 @@
+name: Prepare CloudBase container (no deployment)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and build container
+        run: docker build --tag marketing-copy-generator:review .
+      - name: Export image for review
+        run: docker save marketing-copy-generator:review | gzip > marketing-copy-generator.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudbase-container-review
+          path: marketing-copy-generator.tar.gz
+          retention-days: 3

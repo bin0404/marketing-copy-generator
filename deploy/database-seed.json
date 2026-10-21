@@ -1,0 +1,7 @@
+{
+  "generation_control": [{"_id": "global", "enabled": false}],
+  "generation_usage": [
+    {"_id": "copy", "state": {"day": "", "minute": 0, "used": 0, "requests": 0, "leases": {}}},
+    {"_id": "login", "state": {"day": "", "minute": 0, "used": 0, "requests": 0, "leases": {}}}
+  ]
+}

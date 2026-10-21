@@ -14,6 +14,8 @@ const P: Record<string, React.ReactNode> = {
   image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></>,
   spark: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />,
   alert: <><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></>,
+  volume: <><path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></>,
+  mute: <><path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="m17 9 6 6m0-6-6 6" /></>,
   back: <path d="m12 19-7-7 7-7M19 12H5" />,
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
@@ -40,6 +42,7 @@ export function Spinner({ s = 16 }: { s?: number }) {
 
 export function GenImage({ c, i, className = "" }: { c: CG; i: number; className?: string }) {
   const src = useMemo(() => artUrl(c.imgStyle, c.imgSeed * 9 + i, c.ratio), [c.imgStyle, c.imgSeed, c.ratio, i])
+  if (!c.demoMode) return <div className="grid min-h-24 place-items-center p-4 text-center text-sm text-[#47625A]" style={{ aspectRatio: c.ratio.replace(":", "/") }}>尚未生成配图</div>
   return <img src={src} alt={`示例配图 ${i + 1}(模拟生成)`} className={`block w-full h-full object-cover ${className}`} style={{ aspectRatio: c.ratio.replace(":", "/") }} />
 }
 

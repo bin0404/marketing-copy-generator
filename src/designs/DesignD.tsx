@@ -76,9 +76,16 @@ export default function DesignD({ c, shot }: { c: CG; shot?: number | null }) {
         <header className="flex min-h-[68px] shrink-0 flex-wrap items-center gap-4 px-4 py-2 sm:px-8 xl:px-10">
           <div className="flex items-baseline gap-3">
             <h1 className="font-serifsc text-[24px] font-bold tracking-wide">营销文案生成器</h1>
-            <span className="rounded-full bg-[#1D3B32]/10 px-2.5 py-0.5 text-xs font-medium" style={{ color: SUB }}>演示内容 · 模拟数据</span>
+            <span className="rounded-full bg-[#1D3B32]/10 px-2.5 py-0.5 text-xs font-medium" style={{ color: SUB }}>{c.demoMode ? "演示内容 · 模拟数据" : "AI 文案 · 请核对事实"}</span>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" onClick={c.toggleSound} aria-pressed={c.soundEnabled}
+              aria-label={c.soundEnabled ? "关闭提示音" : "开启提示音"}
+              title={c.soundEnabled ? "点击静音" : "点击开启提示音"}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#1D3B32]/25 px-3 py-1.5 text-[13px] transition-colors hover:border-[#1D3B32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D3B32]">
+              <Ic n={c.soundEnabled ? "volume" : "mute"} s={15} />
+              {c.soundEnabled ? "提示音：开" : "提示音：关"}
+            </button>
             <Copy k="all" text={c.fullText} label="完整文案" text2="复制全文" />
             <Btn onClick={c.downloadTxt}><Ic n="file" s={14} />下载 TXT</Btn>
             <button onClick={c.genAll} disabled={running} className="ml-1 inline-flex min-w-[132px] items-center justify-center gap-2 rounded-full py-2.5 text-[14px] font-medium text-white transition-all hover:-translate-y-px hover:shadow-lg" style={{ background: G }}>
@@ -206,7 +213,7 @@ export default function DesignD({ c, shot }: { c: CG; shot?: number | null }) {
           <aside className={`${scroll} pb-2`} aria-label="AI 配图">
             <div className="flex items-baseline justify-between">
               <h2 className="font-serifsc text-[19px] font-bold">AI 配图</h2>
-              <span className="text-xs" style={{ color: SUB }}>演示图 · 模拟生成</span>
+              <span className="text-xs" style={{ color: SUB }}>{c.demoMode ? "演示图 · 模拟生成" : "等待商用授权"}</span>
             </div>
 
             <div className="mt-3 flex items-center justify-between">
@@ -222,20 +229,21 @@ export default function DesignD({ c, shot }: { c: CG; shot?: number | null }) {
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Btn onClick={c.regenImages} disabled={running || c.imgCount === 0}><Ic n="refresh" s={14} />重新生成</Btn>
-              <Btn onClick={c.downloadAll} disabled={!c.imgCount || running}><Ic n="download" s={14} />全部下载</Btn>
-              <Btn kind="quiet" onClick={c.simulateError} disabled={running} title="仅用于原型测试，不调用真实 API">演示：下次生成失败</Btn>
+              <Btn onClick={c.downloadAll} disabled={!c.demoMode || !c.imgCount || running}><Ic n="download" s={14} />全部下载</Btn>
+              {c.demoMode && <Btn kind="quiet" onClick={c.simulateError} disabled={running} title="仅用于原型测试，不调用真实 API">演示：下次生成失败</Btn>}
             </div>
 
+            {!c.demoMode && <p className="mt-3 text-[13px]" role="status">免费图片服务尚未取得营销用途的商用授权，已暂停接入。不会自动调用收费模型。</p>}
             {c.imgCount === 0 ? (
               <p className="mt-5 rounded-2xl border border-dashed border-[#1D3B32]/30 py-9 text-center text-sm" style={{ color: SUB }}>配图数量为 0,本次不生成配图</p>
             ) : (
               <div className={`mt-4 grid items-start gap-2.5 ${c.imgCount <= 4 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {Array.from({ length: c.imgCount }, (_, i) => (
                   <div key={i} className="group relative overflow-hidden rounded-xl bg-white/60">
-                    {c.busy === "images" || c.busy === "all" ? <div className="shimmer bg-gradient-to-r from-[#DCE5DB] via-white to-[#DCE5DB]" style={{ aspectRatio: c.ratio.replace(":", "/") }} /> : <GenImage c={c} i={i} />}
+                    {c.demoMode && (c.busy === "images" || c.busy === "all") ? <div className="shimmer bg-gradient-to-r from-[#DCE5DB] via-white to-[#DCE5DB]" style={{ aspectRatio: c.ratio.replace(":", "/") }} /> : <GenImage c={c} i={i} />}
                     <div className="absolute inset-0 flex items-end justify-center gap-1.5 bg-gradient-to-t from-[#1D3B32]/75 via-transparent p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                      <button disabled={running} className="grid h-8 w-8 place-items-center rounded-full bg-white disabled:opacity-40" onClick={() => c.setPreview(i)} aria-label={`预览第 ${i + 1} 张`}><Ic n="eye" s={14} /></button>
-                      <button disabled={running} className="grid h-8 w-8 place-items-center rounded-full bg-white disabled:opacity-40" onClick={() => c.download(i)} aria-label={`下载第 ${i + 1} 张`}><Ic n="download" s={14} /></button>
+                      <button disabled={running || !c.demoMode} className="grid h-8 w-8 place-items-center rounded-full bg-white disabled:opacity-40" onClick={() => c.setPreview(i)} aria-label={`预览第 ${i + 1} 张`}><Ic n="eye" s={14} /></button>
+                      <button disabled={running || !c.demoMode} className="grid h-8 w-8 place-items-center rounded-full bg-white disabled:opacity-40" onClick={() => c.download(i)} aria-label={`下载第 ${i + 1} 张`}><Ic n="download" s={14} /></button>
                     </div>
                   </div>
                 ))}
