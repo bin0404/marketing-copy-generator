@@ -21,5 +21,5 @@ logs/
 /.opencode-skills/
 
 # Private service state and reproducible validation output
-.data/
+.data*/
 evidence/

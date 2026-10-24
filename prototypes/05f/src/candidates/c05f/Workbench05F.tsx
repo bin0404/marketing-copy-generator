@@ -1,5 +1,6 @@
+import { storageNotice } from '../../shared/storage'
 import { serviceMode05F } from '../../shared/service05f'
-import { useServiceGeneration05F, generationDraft05F, generateImages05F, uploadReference05F } from './generationService05f'
+import { useServiceGeneration05F, generationDraft05F, generateImages05F, uploadReference05F, selectGenerated05F } from './generationService05f'
 import { useBrandStore05F } from './brandStore05f'
 import { useSalesStore05F } from './salesStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
@@ -166,7 +167,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
   const upload = () => {
     if (!serviceMode05F) return
     const input = document.createElement('input'); input.type='file'; input.accept='image/png,image/jpeg'
-    input.onchange=async () => { if(!input.files?.[0]) return; try { setUploaded(await uploadReference05F(input.files[0])) } catch(e) { import('../../shared/storage').then(m => m.storageNotice(e instanceof Error?e.message:'上传失败')) } }; input.click()
+    input.onchange=async () => { if(!input.files?.[0]) return; try { setUploaded(await uploadReference05F(input.files[0])) } catch(e) { storageNotice(e instanceof Error?e.message:'上传失败') } }; input.click()
   }
   return (
     <aside className="flex w-[296px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--foam)]">
@@ -299,7 +300,7 @@ function DeskBar05F({ plan, ed, busy, onEdit }: { plan: Plan05F; ed: Editor05F; 
       </span>
       <span className="flex gap-1" aria-label="版本">
         {plan.letters.map((v) => (
-          <span key={v} className="c05f-ver" data-on={v === copy.version}>
+          <span key={v} role={serviceMode05F ? 'button' : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if(serviceMode05F && !busy) void selectGenerated05F(ed.platform,plan.letters.indexOf(v)) }} onKeyDown={e=>{ if(e.key==='Enter') e.currentTarget.click() }} className="c05f-ver" data-on={v === (serviceMode05F ? ed.generationVersion : copy.version)}>
             {v}
           </span>
         ))}
@@ -462,6 +463,7 @@ function Images05F({
   onDownload: () => void
 }) {
   const { editor: imageEditor } = useLibrary05F()
+  const [imageBusy,setImageBusy] = useState(false)
   const loading = gen.phase === 'generating'
   return (
     <div className="c05-card p-4">
@@ -514,8 +516,8 @@ function Images05F({
         <button
           type="button"
           className="c05-field p04-fieldbtn flex-1 justify-center gap-1.5 text-[var(--mute)]"
-          disabled={gen.busy}
-          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); try { await generateImages05F(imageEditor) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } }}
+          disabled={gen.busy || imageBusy}
+          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
         >
           <Icon name="refresh" size={14} />
           重新生成

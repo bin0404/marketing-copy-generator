@@ -1,6 +1,6 @@
 import { storageNotice } from './storage'
 export const serviceMode05F = import.meta.env?.VITE_05F_SERVER === 'true'
-export type Entitlement05F = { user: { id: string; tier: 'guest'|'free'|'professional'|'merchant'; nickname: string; contact: string|null; profile: Record<string,string>; since: number; expiresAt: number|null }; gates: Record<'copy'|'image'|'solution',{limit:number;used:number;reserved:number;remaining:number;resetAt:string;daily:boolean}>; plan: {monthCny:number;yearCny:number}; csrf?:string }
+export type Entitlement05F = { user: { id: string; tier: 'guest'|'free'|'professional'|'merchant'; nickname: string; contact: string|null; profile: Record<string,string>; since: number; expiresAt: number|null }; gates: Record<'copy'|'image'|'solution',{limit:number;used:number;reserved:number;remaining:number;resetAt:string;daily:boolean}>; plan: {monthCny:number;yearCny:number;brands:number}; csrf?:string }
 let session: Entitlement05F | null = null, csrf = ''
 const accounts = new Set<(value:Entitlement05F)=>void>()
 type Domain = { read:()=>unknown; load:(value:any)=>void; empty:()=>unknown }
@@ -10,7 +10,7 @@ export function registerDomain05F(name:string,domain:Domain) { domains.set(name,
 export function onAccount05F(fn:(value:Entitlement05F)=>void) { accounts.add(fn); if(session) fn(session) }
 export const serverAccount05F = () => session
 export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string):Promise<T> {
-  const res = await fetch(`/api/05f${path}`,{method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
+  const res = await fetch(`/api/05f${path}`,{signal:AbortSignal.timeout(30000),method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
   const data = await res.json()
   if(!res.ok) { const error = new Error(data.error?.message ?? '服务请求失败，修改未确认保存'); Object.assign(error,{status:res.status,code:data.error?.code}); throw error }
   return data
@@ -31,7 +31,8 @@ export async function auth05F(kind:'login'|'register'|'logout',value:unknown={})
   await hydrate05F()
 }
 export async function profile05F(value:unknown) { account(await api05F('/profile','PUT',value)) }
-export function cloudActions05F<T extends Record<string,(...args:any[])=>any>>(name:string,actions:T,local:string[]=[]):T {
+type CloudActions<T extends Record<string,(...args:any[])=>any>> = { [K in keyof T]: (...args: Parameters<T[K]>) => ReturnType<T[K]> | Promise<ReturnType<T[K]> | null> }
+export function cloudActions05F<T extends Record<string,(...args:any[])=>any>>(name:string,actions:T,local:string[]=[]):CloudActions<T> {
   return new Proxy(actions,{get(target,key:string) {
     const fn = target[key]; if(typeof fn!=='function'||!serviceMode05F||local.includes(key)) return fn
     return (...args:unknown[]) => {
@@ -55,7 +56,7 @@ export function cloudActions05F<T extends Record<string,(...args:any[])=>any>>(n
       }
       const result=queue.then(task,task); queue=result; return result
     }
-  }})
+  }}) as CloudActions<T>
 }
 // Wrappers are synchronous in the unchanged design preview and awaitable in service mode.
 // UI callers always await mutation results; the prototype's synchronous audit API remains compatible.

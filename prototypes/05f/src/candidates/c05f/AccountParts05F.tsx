@@ -106,9 +106,9 @@ export function TierBadge05F({ tier }: { tier: Tier05F }) {
   )
 }
 
-export const Sample05F = () => (
-  <span className="p05-sample" title="示例数值，仅用于原型演示，不代表正式定价">
-    示例
+export const Sample05F = ({server = false}:{server?:boolean}) => (
+  <span className="p05-sample" title={server ? "额度由服务端计算" : "示例数值，仅用于原型演示，不代表正式定价"}>
+    {server ? "服务端" : "示例"}
   </span>
 )
 
@@ -330,12 +330,12 @@ export function AuthDialog05F({
   return (
     <Modal05F
       title={reg ? '注册云笔工坊账户' : '登录云笔工坊'}
-      meta={<span className="p02-mock">模拟认证</span>}
+      meta={<span className="p02-mock">{serviceMode05F ? '服务端账户' : '模拟认证'}</span>}
       width={440}
       onClose={close}
       footer={
         <>
-          <span className="text-[11.5px] text-[var(--faint)]">不连接真实认证服务</span>
+          <span className="text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '密码由服务端校验' : '不连接真实认证服务'}</span>
           <span className="ml-auto" />
           <button type="button" className="c05-outline" onClick={close}>
             {busy ? `取消${verb}` : '取消'}
@@ -422,8 +422,8 @@ export function AuthDialog05F({
           </div>
         ) : (
           <p className="rounded-[8px] bg-[var(--paper)] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--mute)]">
-            原型说明：任意符合格式的账号与密码，都会登录本浏览器保存的账户「{savedName}」（{tierMeta05F[savedTier].label}）。
-          </p>
+            {serviceMode05F ? '请输入已注册的账号和密码；登录后读取该账户的服务端资料。' : <>原型说明：任意符合格式的账号与密码，都会登录本浏览器保存的账户「{savedName}」（{tierMeta05F[savedTier].label}）。
+          </>}</p>
         )}
       </form>
     </Modal05F>

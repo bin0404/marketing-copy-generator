@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import Artboard from '../../shared/Artboard'
 import TopBar from '../../app/TopBar'
 import type { AccountSection } from '../../app/router'
@@ -43,7 +44,7 @@ export default function AccountPage05F({ section }: { section: AccountSection })
             <Account05F section={section} />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            账户、会员与额度均为原型模拟：登录、注册与开通会员不连接任何真实认证或支付服务，所有价格、额度与权益均为示例。账户资料与偏好保存在本浏览器（localStorage），切换页面与刷新后保留；提示音由浏览器本地合成。M01–M10 帮助分类为原型推断，使用手册与教程视频待完善。
+            {serviceMode05F ? '账户、数据与权益由服务端校验和保存，提示音与动效偏好保留在浏览器。支付未开放；四档比较结构与帮助内容待确认，不作为正式产品说明。' : '账户、会员与额度均为原型模拟：登录、注册与开通会员不连接任何真实认证或支付服务，所有价格、额度与权益均为示例。账户资料与偏好保存在本浏览器（localStorage），切换页面与刷新后保留；提示音由浏览器本地合成。M01–M10 帮助分类为原型推断，使用手册与教程视频待完善。'}
           </p>
         </section>
       </main>

@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 /**
  * P03 品牌中心 · 模拟数据.
  *
@@ -8,7 +9,7 @@
  */
 import { tone } from '../../shared/content'
 
-export const BRAND_TODAY = '2026-10-22'
+export const BRAND_TODAY = serviceMode05F ? new Date().toLocaleDateString('sv-SE', { timeZone:'Asia/Shanghai' }) : '2026-10-22'
 export const BRAND_QUOTA = 5
 export const MIN_PIECES = 5
 

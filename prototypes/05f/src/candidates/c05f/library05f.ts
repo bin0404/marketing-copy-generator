@@ -48,6 +48,7 @@ export type Work05F = {
 export type StashKind05F = 'title' | 'body' | 'image'
 export type Stash05F = { id: string; kind: StashKind05F; text?: string; image?: LibImage05F; from: string; workId?: string; createdAt: string }
 export type Editor05F = {
+  generationVersion?: string
   workId: string | null
   versionId: string | null
   baseLabel: string | null

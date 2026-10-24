@@ -17,6 +17,7 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "server/**/*.ts"
+    "server/**/*.ts",
+    "src/vite-env.d.ts"
   ]
 }

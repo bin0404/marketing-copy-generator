@@ -1,4 +1,4 @@
-import { canonical, ensure, idOK, integer, object, PLANS, text } from './policy.ts'
+import { canonical, hash, ensure, idOK, integer, object, PLANS, text } from './policy.ts'
 import type { Store, User } from './database.ts'
 import { validLibrary05F, validSalesBrief05F, validBrandBrief05F } from '../src/candidates/c05f/storageValidation05f.ts'
 
@@ -56,7 +56,7 @@ export function validateState(store: Store, kind: string, previous: unknown, nex
     }
     for (const c of closed) { date(c.date); text(c.note, 2000) }
     ensure(x.brief === null || validSalesBrief05F(x.brief), 400, 'INVALID_REFERENCE', '营销摘要结构不合法')
-    if (x.importBatches !== undefined) { const batches = list(x.importBatches, 10000); ids(batches); for (const b of batches) { text(b.digest, 100); text(b.createdAt, 100) } }
+    if (x.importBatches !== undefined) { const batches = list(x.importBatches, 10000); ids(batches); for (const b of batches) { text(b.digest, 100); text(b.createdAt, 100); const existing = old && Array.isArray(old.importBatches) ? old.importBatches.find(p => object(p) && p.id === b.id) : null; b.digest = existing ? obj(existing).digest : hash(canonical(records.filter(r => r.importBatchId === b.id))) } }
   }
   if (kind === 'brands') {
     const brands = list(x.brands, 1000); ids(brands)

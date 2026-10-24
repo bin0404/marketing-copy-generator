@@ -12,7 +12,7 @@ const fixture=readFileSync(new URL('./fixtures/mock.png',import.meta.url)),json=
 const input=(count=1,referenceIds:string[]=[])=>({kind:'image',prompt:'完整商品描述，不改变包装比例',count,referenceIds,size:'3:4',resolution:'2K'})
 const config={key:'mock-only-not-a-secret',live:true,unitBudgetMicros:100000,costUnit:'USD' as const}
 const engineConfig={enabled:true,dailyBudgetMicros:10000000,userDailyBudgetMicros:10000000,globalConcurrent:20,requestsPerMinute:100}
-function setup(http:HTTP){const dir=mkdtempSync(join(tmpdir(),'05f-api-'));const store=new Store(join(dir,'db'));const owner=store.register('test@local.example','password123','测试账户','local').user.id;store.grant(owner,'professional');const assets=new AssetStore(store,join(dir,'assets'),async()=>fixture);const provider=new APIMart(config,http);const engine=new Engine(store,{image:provider},assets,engineConfig);return {dir,store,owner,assets,engine,provider,close:()=>{store.close();rmSync(dir,{recursive:true,force:true})}}}
+function setup(http:HTTP){const dir=mkdtempSync(join(tmpdir(),'05f-api-'));const store=new Store(join(dir,'db'));const owner=store.register('test@local.example','password123','测试账户','local').user.id;store.grant(owner,'professional');const assets=new AssetStore(store,join(dir,'assets'),async()=>fixture);const provider=new APIMart(config,http);const engine=new Engine(store,{image:provider},assets,{...engineConfig});return {dir,store,owner,assets,engine,provider,close:()=>{store.close();rmSync(dir,{recursive:true,force:true})}}}
 test('无 Key / 未开启 live 时零网络；0 张返回 [] 且不预占/不收费',async()=>{
  let calls=0;const http:HTTP=async()=>{calls++;throw Error()};const p=new APIMart({...config,key:undefined},http)
  await assert.rejects(p.submit(generationInput(input()),1,[]),/NOT_CONFIGURED/);assert.equal(new APIMart({...config,live:false},http).enabled(),false)
@@ -59,4 +59,15 @@ test('DeepSeek 单条输出保留完整上下文，格式失败不冒充交付',
  let request:any;const p=new DeepSeek({...config},async(_u,i)=>{request=JSON.parse(String(i.body));return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({title:'标题',paragraphs:['正文'],tags:[]})}}]})})
  const v=await p.submit(generationInput({kind:'copy',count:1,prompt:'完整需求',platforms:['小红书'],versions:1,context:{product:'用户商品',brandRevision:'v7'}}),1)
  assert.equal(v.outputs?.length,1);assert.match(request.messages[1].content,/用户商品/);assert.match(request.messages[1].content,/v7/);assert.equal((await new DeepSeek({...config},async()=>json({choices:[]})).submit(generationInput({kind:'solution',count:1,prompt:'方案'}),1)).state,'failed')
+})
+test('转存部分失败在有界恢复后仅结算已保存原件',async()=>{
+ const x=setup(async(_u,i)=>i.method==='POST'?json({code:200,data:[{task_id:'retention'}]}):json({code:200,data:{status:'completed',result:{images:[{url:['https://upload.apimart.ai/good.png','https://upload.apimart.ai/bad.png']}]}}}))
+ let now=Date.now();x.store.clock=()=>now
+ const a=new AssetStore(x.store,join(x.dir,'assets'),async url=>{if(url.includes('bad'))throw Error('offline');return fixture});x.engine.assets=a
+ try{const j=x.engine.create(x.owner,'retention-key',input(2));await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);assert.equal(x.engine.view(x.owner,j.id).state,'running');now+=150001;await x.engine.process(x.owner,j.id);now+=150001;await x.engine.process(x.owner,j.id);assert.equal(x.engine.view(x.owner,j.id).state,'partial');assert.equal(x.engine.view(x.owner,j.id).delivered,1);assert.equal(x.store.entitlement(x.owner).gates.image.used,1);assert.equal(x.store.entitlement(x.owner).gates.image.reserved,0)}finally{x.close()}
+})
+test('两个 worker 同时处理同一任务只提交一次，租约释放后可恢复',async()=>{
+ let posts=0,release!:()=>void,started!:()=>void;const ready=new Promise<void>(r=>started=r),blocked=new Promise<void>(r=>release=r)
+ const x=setup(async(_u,i)=>{if(i.method==='POST'){posts++;started();await blocked;return json({code:200,data:[{task_id:'lease'}]})}return json({code:200,data:{status:'completed',result:{images:[{url:['https://upload.apimart.ai/a.png']}]}}})})
+ try{const j=x.engine.create(x.owner,'worker-key',input());const processing=x.engine.process(x.owner,j.id);await ready;const other=new Store(join(x.dir,'db'));try{const worker=new Engine(other,{image:x.provider},x.assets,engineConfig);await worker.process(x.owner,j.id);assert.equal(posts,1)}finally{other.close()}release();await processing;await x.engine.process(x.owner,j.id);assert.equal(x.engine.view(x.owner,j.id).delivered,1);assert.equal(posts,1)}finally{x.close()}
 })

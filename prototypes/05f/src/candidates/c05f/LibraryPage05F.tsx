@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import Artboard from '../../shared/Artboard'
 import TopBar from '../../app/TopBar'
 import { themeVars } from '../../app/theme'
@@ -42,7 +43,7 @@ export default function LibraryPage05F() {
             <Library05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            作品、版本、收藏与暂存均为模拟数据，仅保存在本浏览器标签页（sessionStorage）：刷新后仍在，关闭标签页或「重置示例数据」即清除，不是永久保存。复制、TXT 与 PNG 导出在浏览器本地完成；ZIP 打包为原型演示，不连接数据库或任何模型接口。
+            {serviceMode05F ? '登录后的作品、版本、收藏与暂存保存到服务端；访客草稿仅在当前标签页保存，登录不会自动合并。复制与原件下载在浏览器完成；ZIP 打包仍为原型演示。' : '作品、版本、收藏与暂存均为模拟数据，仅保存在本浏览器标签页（sessionStorage）：刷新后仍在，关闭标签页或「重置示例数据」即清除，不是永久保存。复制、TXT 与 PNG 导出在浏览器本地完成；ZIP 打包为原型演示，不连接数据库或任何模型接口。'}
           </p>
         </section>
       </main>

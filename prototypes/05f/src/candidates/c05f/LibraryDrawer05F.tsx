@@ -41,7 +41,7 @@ export default function LibraryDrawer05F({
 
   const stash = async (kind: StashKind05F, payload: Parameters<typeof libraryActions05F.addStash>[1], what: string) => {
     const r = (await libraryActions05F.addStash(kind, payload, from, work.id))
-    if (r === 'failed') return
+    if (r === null || r === 'failed') return
     if (r === 'ok') notify(`已暂存${what} · 在「暂存内容」中可重新组合（暂存不是保存，也不是收藏）`)
     else if (r === 'dup') notify(`这个${what}已经在暂存中`, 'warn')
     else notify('暂存已满 30 项，请先在「暂存内容」中移除不需要的片段', 'warn')

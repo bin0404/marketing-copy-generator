@@ -1,3 +1,4 @@
+import { channels05F } from './channels05f'
 import { cloudActions05F, registerDomain05F, serviceMode05F } from '../../shared/service05f'
 import { readValidated, saveStorage } from '../../shared/storage'
 import { validLibrary05F } from './storageValidation05f'
@@ -247,10 +248,11 @@ const rawLibraryActions05F = {
   focus(id: string | null) {
     set({ focusId: id }, false)
   },
-  acceptGenerated(title: string, paragraphs: string[], tags: string[], images?: LibImage05F[]) {
-    return set({ editor: { ...state.editor, workId: null, versionId: null, baseLabel: null, title, paragraphs: plain(paragraphs), tags, ...(images ? {images}: {}), dirty: true, origin: 'ai', reason: '生成结果，尚未保存到作品库', savedAt: null } })
+  acceptGenerated(title: string, paragraphs: string[], tags: string[], images?: LibImage05F[], platform?: string, versionLabel?: string) {
+    return set({ editor: { ...state.editor, ...(platform ? {platform,kind:channels05F.find(c=>c.name===platform)?.kind ?? state.editor.kind}:{}), workId: null, versionId: null, baseLabel: null, generationVersion: versionLabel, annotated: false, title, paragraphs: plain(paragraphs), tags, ...(images ? {images}: {}), dirty: true, origin: 'ai', reason: '生成结果，尚未保存到作品库', savedAt: null } })
   },
   reset() {
+    if (serviceMode05F) return set({ works: [], stash: [], editor: { ...seedEditor05F(), workId:null,versionId:null,baseLabel:null,title:'',paragraphs:[],tags:[],images:[],dirty:true,savedAt:null,reason:'新草稿' } })
     if (!serviceMode05F && !saveStorage('sessionStorage', LIB_KEY, null)) return false
     return set(seed(), false)
   },

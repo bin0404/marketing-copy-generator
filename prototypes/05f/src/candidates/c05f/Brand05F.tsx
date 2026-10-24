@@ -1,3 +1,5 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { useAccount05F } from './accountStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useMemo, useState } from 'react'
 import Icon, { type IconName } from '../../shared/Icon'
@@ -20,6 +22,8 @@ let loadedOnce = false
 
 /** P03 品牌中心 inside the 05F shell: brand list · profile / references / rules / versions · portrait + 用于创作. */
 export default function Brand05F() {
+  const account = useAccount05F()
+  const quota = account.server && account.tier !== 'guest' ? account.server.plan.brands : BRAND_QUOTA
   const { brands, selectedId, brief } = useBrandStore05F()
   const bd = brands.find((x) => x.id === selectedId) ?? brands[0] ?? null
   const [tab, setTab] = useState<Tab>('profile')
@@ -53,7 +57,7 @@ export default function Brand05F() {
     const k = q.trim().toLowerCase()
     return k ? brands.filter((x) => `${x.name}${x.kind}${x.positioning}`.toLowerCase().includes(k)) : brands
   }, [brands, q])
-  const full = brands.length >= BRAND_QUOTA
+  const full = brands.length >= quota
   const canEdit = bd?.role === 'owner'
   const linked = !!bd && brief?.brandId === bd.id
   const deleteBlock = !bd ? '' : bd.role !== 'owner' ? `仅 ${bd.owner} 可删除共享品牌` : bd.kind === '主品牌' ? '主品牌为店铺默认品牌，不能删除，可编辑档案' : ''
@@ -63,7 +67,7 @@ export default function Brand05F() {
     if (t !== 'style') setViewId(null)
   }
   const pick = async (id: string) => {
-    ;(await brandActions05F.select(id))
+    if ((await brandActions05F.select(id)) === null) return
     if (ai.run?.phase !== 'running') ai.reset()
   }
   const upgrade = () => notify('升级为本地演示：原型不连接支付，团队版可管理 20 个品牌档案', 'warn')
@@ -90,7 +94,7 @@ export default function Brand05F() {
       status={
         <span className="c05-status">
           <Icon name="lock" size={12} />
-          本地模拟 · 未连接 DeepSeek、混元与数据库
+          {serviceMode05F ? '账户档案 · 规则分析为本地模拟' : '本地模拟 · 未连接 DeepSeek、混元与数据库'}
         </span>
       }
     >
@@ -101,14 +105,14 @@ export default function Brand05F() {
             <h1 className="serif text-[25px] font-bold leading-none tracking-[0.01em]">品牌中心</h1>
             <span className="c05-meta">03 / BRAND</span>
           </div>
-          <span className="p02-mock">模拟数据</span>
+          <span className="p02-mock">{serviceMode05F ? '账户数据' : '模拟数据'}</span>
           <span className="text-[12px] text-[var(--faint)]">管理品牌档案，让 AI 学会每个品牌的说话方式</span>
           <div className="ml-auto flex items-center gap-2">
             <span className="flex items-center gap-1.5 text-[12px] text-[var(--mute)]">
               <Icon name="crown" size={13} className="text-[#b98a2c]" />
-              {user.plan} · 已用 <b className="mono text-[var(--ink)]">{brands.length}</b> 个 / 共 {BRAND_QUOTA} 个
+              {user.plan} · 已用 <b className="mono text-[var(--ink)]">{brands.length}</b> 个 / 共 {quota} 个
             </span>
-            <button type="button" className="p02-btn" disabled={full || loading} title={full ? `${user.plan}最多 ${BRAND_QUOTA} 个品牌档案` : undefined} onClick={() => setDialog({ kind: 'create' })}>
+            <button type="button" className="p02-btn" disabled={full || loading} title={full ? `${user.plan}最多 ${quota} 个品牌档案` : undefined} onClick={() => setDialog({ kind: 'create' })}>
               <Icon name="plus" size={15} />
               {full ? '已达上限' : '新建品牌'}
             </button>
@@ -121,7 +125,7 @@ export default function Brand05F() {
             <div className="flex items-center gap-2 px-3.5 pb-2 pt-3">
               <h2 className="serif text-[15px] font-semibold">品牌档案</h2>
               <span className="mono text-[11.5px] text-[var(--faint)]">
-                {brands.length}/{BRAND_QUOTA}
+                {brands.length}/{quota}
               </span>
             </div>
             <div className="relative px-3.5">
@@ -186,7 +190,7 @@ export default function Brand05F() {
               <div className="flex items-center justify-between text-[12px]">
                 <span className="text-[var(--mute)]">{user.plan} · 品牌额度</span>
                 <span className="mono">
-                  <b>{brands.length}</b>/{BRAND_QUOTA}
+                  <b>{brands.length}</b>/{quota}
                 </span>
               </div>
               <div className="mt-1.5 flex gap-1" aria-hidden="true">
@@ -195,7 +199,7 @@ export default function Brand05F() {
                 ))}
               </div>
               <p className="mt-1.5 text-[11.5px] leading-[17px] text-[var(--faint)]">
-                {full ? '已达专业版上限，' : `还可创建 ${BRAND_QUOTA - brands.length} 个，`}
+                {full ? '已达专业版上限，' : `还可创建 ${quota - brands.length} 个，`}
                 <button type="button" className="font-medium text-[var(--tide)] hover:underline" onClick={upgrade}>
                   升级团队版
                 </button>

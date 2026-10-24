@@ -106,7 +106,8 @@ export class Engine {
     if (result.state === 'failed') {
       this.store.run("UPDATE parts SET state='failed',error=?,updated=? WHERE id=?", result.error ?? 'PROVIDER_FAILED', this.store.clock(), part.id); return
     }
-    const outputs = result.outputs ?? []
+    const input = JSON.parse(job.input) as GenerationInput
+    const outputs = (result.outputs ?? []).map(output => job.gate === 'copy' ? { ...(output as object), platform: input.platforms?.[Math.floor(part.ordinal / (input.versions ?? 1))], versionIndex: part.ordinal % (input.versions ?? 1) } : output)
     ensure(outputs.length <= part.count, 502, 'PROVIDER_RESPONSE', '供应商结果数量超过请求')
     // Persist the supplier result before downloading. A restart resumes retention, not generation.
     this.store.run("UPDATE parts SET state='retaining',result=?,updated=? WHERE id=?", JSON.stringify(outputs), this.store.clock(), part.id)
@@ -114,12 +115,36 @@ export class Engine {
   }
   async retain(job: Job, part: Part) {
     const raw = JSON.parse(part.result) as unknown[], outputs: unknown[] = []
+    let failures = 0
     if (this.store.job(job.owner, job.id).state !== 'canceled') {
-      for (let i = 0; i < raw.length; i++) outputs.push(job.gate === 'image' ? await this.assets.retain(job.owner, job.id, `${part.id}:${i}`, raw[i]) : raw[i])
+      for (let i = 0; i < raw.length; i++) {
+        try { outputs.push(job.gate === 'image' ? await this.assets.retain(job.owner, job.id, `${part.id}:${i}`, raw[i]) : raw[i]) } catch { failures++ }
+      }
+    }
+    if (failures) {
+      this.store.run('INSERT INTO retention_retry VALUES(?,?,1) ON CONFLICT(part) DO UPDATE SET attempts=attempts+1',part.id,this.store.clock())
+      const retry=this.store.get<{first:number;attempts:number}>('SELECT * FROM retention_retry WHERE part=?',part.id)!
+      if (retry.attempts < 3 || this.store.clock()-retry.first < 300000) throw new ProviderError('ASSET_RETRY')
+      // Retain successful slots; charge users only for accessible owned assets, never temporary URLs.
+      this.store.run("UPDATE parts SET error='ASSET_PARTIAL' WHERE id=?",part.id)
     }
     this.store.run("UPDATE parts SET state='completed',result=?,updated=? WHERE id=?", JSON.stringify(outputs), this.store.clock(), part.id)
   }
   async process(owner: string, id: string) {
+    this.store.job(owner,id)
+    const token=randomUUID(), ttl=600000
+    const acquired=this.store.transaction(()=>{
+      const lease=this.store.get<{expires:number}>('SELECT expires FROM worker_leases WHERE job=?',id)
+      if(lease && lease.expires>this.store.clock()) return false
+      this.store.run('INSERT INTO worker_leases VALUES(?,?,?) ON CONFLICT(job) DO UPDATE SET token=excluded.token,expires=excluded.expires',id,token,this.store.clock()+ttl)
+      return true
+    })
+    if(!acquired) return this.view(owner,id)
+    const timer=setInterval(()=>this.store.run('UPDATE worker_leases SET expires=? WHERE job=? AND token=?',this.store.clock()+ttl,id,token),30000)
+    timer.unref()
+    try { return await this.processClaimed(owner,id) } finally { clearInterval(timer);this.store.run('DELETE FROM worker_leases WHERE job=? AND token=?',id,token) }
+  }
+  private async processClaimed(owner: string, id: string) {
     const job = this.store.job(owner, id), provider = this.providers[job.gate]
     if (!provider || !job.count) return this.view(owner, id)
     if (job.state === 'reserved') this.prepare(job, provider)

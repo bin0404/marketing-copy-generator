@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Icon, { type IconName } from '../../shared/Icon'
@@ -95,7 +96,7 @@ export default function Analytics05F() {
       status={
         <span className="c05-status">
           <Icon name="lock" size={12} />
-          本地演示 · 未连接店铺、数据库与 API
+          {serviceMode05F ? '账户销售数据 · 未连接店铺平台' : '本地演示 · 未连接店铺、数据库与 API'}
         </span>
       }
     >

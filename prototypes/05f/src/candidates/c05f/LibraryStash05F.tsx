@@ -137,7 +137,7 @@ function AddForm({ kind, onDone, notify }: { kind: StashKind05F; onDone: () => v
     if (!t) return setErr('请输入内容')
     if (t.length > max) return setErr(`最多 ${max} 字`)
     const r = (await libraryActions05F.addStash(kind, { text: t }, '手动添加'))
-    if (r === 'failed') return setErr('保存失败：浏览器存储不可用或空间不足，请重试')
+    if (r === null || r === 'failed') return setErr('保存失败：浏览器存储不可用或空间不足，请重试')
     if (r === 'full') return setErr('暂存已满 30 项，请先移除一些')
     if (r === 'dup') return setErr('相同内容已在暂存中')
     notify(`已暂存${kind === 'title' ? '标题' : '正文'}`)

@@ -11,8 +11,8 @@ export const tiers05F: Tier05F[] = ['guest', 'free', 'member']
 
 export const tierMeta05F: Record<Tier05F, { label: string; plan: string; note: string }> = {
   guest: { label: '访客', plan: '未登录', note: '未登录 · 可直接使用基础文案生成' },
-  free: { label: '注册用户', plan: '免费版', note: '免费账户 · 可使用 AI 图片生成（示例额度）' },
-  member: { label: '付费会员', plan: '专业版', note: '专业版 · 解锁营销解决方案与更高额度（示例）' },
+  free: { label: '注册用户', plan: '免费版', get note() { return serviceMode05F ? '免费账户 · 每月 30 份文案，图片与营销方案未开放' : '免费账户 · 可使用 AI 图片生成（示例额度）' } },
+  member: { label: '付费会员', get plan() { return serviceMode05F && serverAccount05F()?.user.tier==='merchant' ? '商家进阶' : '专业版' }, get note() { return serviceMode05F ? '按服务端档位提供文案、图片和营销方案额度' : '专业版 · 解锁营销解决方案与更高额度（示例）' } },
 }
 
 /** Sample membership expiry, matching the shared prototype user (content.ts). */
@@ -233,4 +233,9 @@ export const videos05F = [
 export function quotaFor05F(acc: Account05F, gate: Gate05F): Quota05F | null {
   const q = acc.server?.gates[gate]
   return q ? q.limit ? {limit:q.limit,unit:gate==='image'?'张':gate==='solution'?'份':'份',period:q.daily?'今日':'本月',resetAt:q.resetAt}:null : gateById05F[gate].quota[acc.tier]
+}
+
+export function membershipUntil05F() {
+  const expires=serverAccount05F()?.user.expiresAt
+  return expires ? `有效期至 ${new Date(expires).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})}` : '未设置到期时间（管理授予）'
 }

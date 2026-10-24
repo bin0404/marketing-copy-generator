@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import Artboard from '../../shared/Artboard'
 import TopBar from '../../app/TopBar'
 import { themeVars } from '../../app/theme'
@@ -56,7 +57,7 @@ export default function FusionPage05F() {
             <Workbench05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            点击「起笔·生成」可预览完整的生成流程；流程为本地模拟，不调用模型或付费 API。
+            {serviceMode05F ? '服务模式：生成由服务端鉴权与计量；未配置供应商时拒绝调用。Mock 结果明确标注。评分、改写工具与示例素材仍为原型展示。' : '点击「起笔·生成」可预览完整的生成流程；流程为本地模拟，不调用模型或付费 API。'}
           </p>
         </section>
       </main>

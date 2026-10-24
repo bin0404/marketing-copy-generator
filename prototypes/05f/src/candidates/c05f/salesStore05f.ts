@@ -9,7 +9,7 @@ import { ensureProduct05F, initialClosed05F, initialRecords05F, type Brief05F, t
  * In-memory store for the P02 prototype (no backend). Records live for the page session;
  * the brief handed to P01 is mirrored to sessionStorage so it survives a reload.
  */
-type State05F = { records: SaleRecord[]; closed: ClosedDay[]; brief: Brief05F | null }
+type State05F = { records: SaleRecord[]; closed: ClosedDay[]; brief: Brief05F | null; importBatches?: { id: string; digest: string; createdAt: string }[] }
 
 const BRIEF_KEY = 'yunbi-v2-p02-brief'
 
@@ -53,10 +53,11 @@ const rawSalesActions05F = {
   },
   /** Valid preview rows only; new products / categories are registered here, on confirm. */
   importRows(rows: ImportRow[]) {
+    const batchId = serviceMode05F ? crypto.randomUUID() : undefined
     const recs = rows.flatMap((r): SaleRecord[] =>
-      r.record ? [{ ...r.record, productId: r.newProduct ? ensureProduct05F(r.newProduct, r.record).id : r.record.productId, id: serviceMode05F ? crypto.randomUUID() : `i${++seq}`, source: 'import' }] : [],
+      r.record ? [{ ...r.record, productId: r.newProduct ? ensureProduct05F(r.newProduct, r.record).id : r.record.productId, id: serviceMode05F ? crypto.randomUUID() : `i${++seq}`, source: 'import', ...(batchId ? { importBatchId: batchId } : {}) }] : [],
     )
-    set({ records: [...state.records, ...recs], closed: unclose(recs.map((r) => r.date)) })
+    set({ records: [...state.records, ...recs], closed: unclose(recs.map((r) => r.date)), ...(batchId ? {importBatches:[...(state.importBatches??[]),{id:batchId,digest:'server-calculated',createdAt:new Date().toISOString()}]} : {}) })
     return recs.length
   },
   markZero(date: string, note: string) {
@@ -87,7 +88,7 @@ registerDomain05F('sales', {
     for (const k of Object.keys(catById)) delete catById[k]
     Object.assign(productById, Object.fromEntries(products05F.map(p => [p.id,p])))
     Object.assign(catById, Object.fromEntries(categories05F.map(p => [p.id,p])))
-    set({ records: v.records, closed: v.closed, brief: v.brief })
+    set({ records: v.records, closed: v.closed, brief: v.brief, importBatches: v.importBatches ?? [] })
   },
 })
 export const salesActions05F = cloudActions05F('sales', rawSalesActions05F)

@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
 import { fmtInt } from '../../shared/content'
@@ -426,7 +427,7 @@ export function BrandFormDialog05F({ bd, names, onClose, onDone }: { bd: Brand05
       onClose={onClose}
       footer={
         <>
-          <span className="text-[11.5px] text-[var(--faint)]">档案保存在浏览器本地模拟数据中</span>
+          <span className="text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '登录账户档案保存到服务端；访客仅临时保存' : '档案保存在浏览器本地模拟数据中'}</span>
           <span className="ml-auto" />
           <button type="button" className="c05-outline" onClick={onClose} disabled={saving}>
             取消

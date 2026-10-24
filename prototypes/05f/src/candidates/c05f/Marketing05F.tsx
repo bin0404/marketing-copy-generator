@@ -58,7 +58,7 @@ export function briefFrom05F(r: Analysis05F, picked: string[]): Brief05F {
     totals: r.totals,
     top: r.top,
     strategies: r.strategies.filter((x) => picked.includes(x.id)).map((x) => ({ label: x.label, title: x.title, fact: x.facts[0] })),
-    caveat: '基于模拟数据的分析摘要，仅作创作参考',
+    caveat: serviceMode05F ? '基于账户数据的分析摘要，需人工复核' : '基于模拟数据的分析摘要，仅作创作参考',
     createdAt: `${md(TODAY)} ${new Date().toTimeString().slice(0, 5)}`,
   }
 }
@@ -118,8 +118,8 @@ export function Marketing05F({ s, run, stale, picked, onGenerate, onToggle, onUs
             <div className="flex items-center gap-2 text-[12px] text-[#9fd3cb]">
               <Icon name="sparkles" size={14} />
               <span className="font-medium tracking-[0.04em]">AI 营销分析</span>
-              <span className="rounded-[4px] border border-[rgba(159,211,203,.35)] px-1.5 text-[10.5px] leading-[17px]">本地规则模拟 · 未连接模型</span>
-              <span className="rounded-[4px] bg-[rgba(242,196,109,.2)] px-1.5 text-[10.5px] leading-[17px] text-[#f5d391]">模拟数据</span>
+              <span className="rounded-[4px] border border-[rgba(159,211,203,.35)] px-1.5 text-[10.5px] leading-[17px]">{serviceMode05F ? '服务端生成 · 按成功交付计量' : '本地规则模拟 · 未连接模型'}</span>
+              <span className="rounded-[4px] bg-[rgba(242,196,109,.2)] px-1.5 text-[10.5px] leading-[17px] text-[#f5d391]">{serviceMode05F ? '账户数据' : '模拟数据'}</span>
             </div>
             <h3 className="serif mt-2 truncate text-[20px] font-semibold leading-tight">
               {r ? r.headline : run.phase === 'running' ? '正在分析当前筛选数据…' : '基于当前筛选数据，生成可追溯依据的营销建议'}

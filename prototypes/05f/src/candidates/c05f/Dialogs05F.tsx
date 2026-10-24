@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -86,7 +87,7 @@ export function Field05F({ label, error, hint, children, htmlFor }: { label: str
   )
 }
 
-export const Mock05F = () => <span className="p02-mock">模拟数据</span>
+export const Mock05F = () => <span className="p02-mock">{serviceMode05F ? '账户数据' : '模拟数据'}</span>
 
 /* ---------------- 手动录入 / 编辑 ---------------- */
 

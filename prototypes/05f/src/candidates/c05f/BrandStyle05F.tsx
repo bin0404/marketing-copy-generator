@@ -51,6 +51,7 @@ export function StyleTab05F({
   onPublish: () => void
   notify: (t: string, tone?: 'ok' | 'warn') => void
 }) {
+  useAccount05F()
   const canEdit = bd.role === 'owner'
   const cur = currentOf(bd)
   const viewed = viewId ? (bd.versions.find((v) => v.id === viewId) ?? null) : null
@@ -93,7 +94,6 @@ export function StyleTab05F({
   const edit = async (fn: (s: Style05F) => Style05F) => (await brandActions05F.editDraft(bd.id, fn))
   const onRules = style.rules.filter((x) => x.on).length
   const isNewRule = (id: string) => !!draft && !!base && !base.rules.some((x) => x.id === id)
-  useAccount05F()
   const label = nextLabel(bd)
 
   return (
@@ -115,7 +115,7 @@ export function StyleTab05F({
                   data-danger={discard}
                   onClick={async () => {
                     if (!discard) return setDiscard(true)
-                    ;(await brandActions05F.setDraft(bd.id, null))
+                    if ((await brandActions05F.setDraft(bd.id, null)) === null) return
                     notify(`已放弃 ${label} 草稿，${cur ? `仍使用 ${cur.label}` : '风格规则未建立'}`)
                   }}
                 >
@@ -156,7 +156,7 @@ export function StyleTab05F({
                   type="button"
                   className="c05-outline"
                   onClick={async () => {
-                    ;(await brandActions05F.setCurrent(bd.id, viewed.id))
+                    if ((await brandActions05F.setCurrent(bd.id, viewed.id)) === null) return
                     notify(`已恢复 ${viewed.label} 为当前版本，其他版本仍保留在记录中`)
                   }}
                 >
@@ -173,7 +173,7 @@ export function StyleTab05F({
                   type="button"
                   className="c05-outline"
                   onClick={async () => {
-                    ;(await brandActions05F.startDraft(bd.id))
+                    if ((await brandActions05F.startDraft(bd.id)) === null) return
                     onView(null)
                   }}
                 >
@@ -552,7 +552,7 @@ export function Versions05F({
                         type="button"
                         className="c05-ghost p03-sm"
                         onClick={async () => {
-                          ;(await brandActions05F.setCurrent(bd.id, v.id))
+                          if ((await brandActions05F.setCurrent(bd.id, v.id)) === null) return
                           setCmp(null)
                           notify(`已恢复 ${v.label} 为当前版本${linked && linked.version !== v.label ? `；P01 仍使用 ${linked.version}，下一次「用于创作」时生效` : ''}`)
                         }}

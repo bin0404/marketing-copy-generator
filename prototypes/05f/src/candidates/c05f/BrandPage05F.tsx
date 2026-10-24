@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import Artboard from '../../shared/Artboard'
 import TopBar from '../../app/TopBar'
 import { themeVars } from '../../app/theme'
@@ -52,7 +53,7 @@ export default function BrandPage05F() {
             <Brand05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            品牌档案、参考文案与风格版本均为模拟数据；TXT / Markdown 在浏览器本地读取，Word / PDF 解析与 AI 语气分析为本地规则模拟，不连接 DeepSeek、腾讯混元或数据库。
+            {serviceMode05F ? '登录后的品牌档案和版本保存到服务端；访客仅临时保存。TXT / Markdown 在浏览器读取，Word / PDF 解析与品牌语气分析仍为本地规则模拟。' : '品牌档案、参考文案与风格版本均为模拟数据；TXT / Markdown 在浏览器本地读取，Word / PDF 解析与 AI 语气分析为本地规则模拟，不连接 DeepSeek、腾讯混元或数据库。'}
           </p>
         </section>
       </main>

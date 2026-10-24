@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useMemo, useState } from 'react'
 import Icon from '../../shared/Icon'
@@ -156,7 +157,7 @@ export default function Library05F() {
       status={
         <span className="c05-status">
           <span className="c05-dot" />
-          本标签页临时保存
+          {serviceMode05F ? '登录后保存到服务端' : '本标签页临时保存'}
         </span>
       }
       actions={
@@ -179,7 +180,7 @@ export default function Library05F() {
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <span className="flex items-center gap-1.5 rounded-full border border-[#efd9a3] bg-[#fbf1d8] px-2.5 py-1 text-[11.5px] text-[#7a5410]">
               <Icon name="info" size={13} />
-              原型临时保存：刷新保留，关闭标签页即清除
+              {serviceMode05F ? '账户数据保存在服务端；访客仅临时保存' : '原型临时保存：刷新保留，关闭标签页即清除'}
             </span>
             <button type="button" className="c05-ghost p04-hbtn" onClick={() => setDialog({ kind: 'reset' })}>
               <Icon name="refresh" size={14} />
@@ -388,7 +389,7 @@ export default function Library05F() {
             }
           >
             <p className="text-[12.5px] leading-[1.75] text-[var(--mute)]">
-              将清除本标签页中的作品、版本、收藏、暂存以及创作工作台中未保存的内容，恢复为 {seedWorks05F.length} 件初始示例作品。此操作只影响本地原型数据。
+              {serviceMode05F ? '将清空当前账户的作品、收藏、暂存和编辑器；此操作会写入服务端，请确认已导出所需内容。服务端审计历史仍保留。' : <>将清除本标签页中的作品、版本、收藏、暂存以及创作工作台中未保存的内容，恢复为 {seedWorks05F.length} 件初始示例作品。此操作只影响本地原型数据。</>}
             </p>
           </Modal05F>
         )}
@@ -658,7 +659,7 @@ function SidePanel05F({ works, stashCount, onOpenWork, notify }: { works: Work05
 
       <p className="mt-auto rounded-[9px] border border-dashed border-[var(--line)] px-3 py-2.5 text-[11px] leading-[1.65] text-[var(--faint)]">
         <Icon name="database" size={12} className="mr-1 inline align-[-2px]" />
-        数据仅存于本标签页（sessionStorage），刷新后保留，关闭标签页或重置即清除；不是永久保存，未连接数据库。
+        {serviceMode05F ? '账户数据持久保存到服务端；访客草稿不自动合并。修改失败时保留原状态，历史版本受保护。' : '数据仅存于本标签页（sessionStorage），刷新后保留，关闭标签页或重置即清除；不是永久保存，未连接数据库。'}
       </p>
     </div>
   )

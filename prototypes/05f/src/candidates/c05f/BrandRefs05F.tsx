@@ -50,7 +50,7 @@ export function useAnalysis05F() {
       if (fail) later(() => setRun({ brandId: bd.id, phase: 'failed', step: 2, error: '模型服务响应超时（模拟）' }), 2.6 * ms)
       else
         later(async () => {
-          ;(await brandActions05F.setDraft(bd.id, analyzeBrand05F(bd)))
+          if ((await brandActions05F.setDraft(bd.id, analyzeBrand05F(bd))) === null) return
           setRun({ brandId: bd.id, phase: 'done', step: analysisSteps05F.length })
         }, analysisSteps05F.length * ms)
     },
@@ -79,7 +79,7 @@ const kindTile: Record<FileKind05F, { label: string; bg: string; fg: string }> =
 async function intake(brandId: string, file: File) {
   const kind = kindOf(file.name)!
   const id = nid('f')
-  ;(await brandActions05F.addFile(brandId, {
+  const added = await brandActions05F.addFile(brandId, {
     id,
     name: file.name,
     kind,
@@ -89,7 +89,8 @@ async function intake(brandId: string, file: File) {
     uploadedAt: BRAND_TODAY,
     status: 'parsing',
     included: true,
-  }))
+  })
+  if (added === null) return
   const fail = async (error: string) => (await brandActions05F.patchFile(brandId, id, { status: 'failed', error, included: false }))
   if (kind === 'txt' || kind === 'md') {
     file
@@ -107,7 +108,7 @@ async function intake(brandId: string, file: File) {
   window.setTimeout(async () => {
     if (kind === 'pdf' && /扫描|scan|图片|截图/i.test(file.name)) return fail('扫描件中未识别到文字，请上传可复制文本的 PDF 或 TXT（模拟解析）')
     const pieces = 3 + (file.size % 6)
-    ;(await brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars: pieces * 410 + (file.size % 97), simulated: true }))
+    if ((await brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars: pieces * 410 + (file.size % 97), simulated: true })) === null) return
   }, 1100)
 }
 
@@ -163,7 +164,7 @@ export function Refs05F({
     if (!pieces) return setPasteErr('未识别到有效文案：每篇至少 8 字，多篇之间用空行分隔')
     const n = bd.files.filter((f) => f.kind === 'paste').length + 1
     const f: RefFile05F = { id: nid('f'), name: `粘贴文本 ${n}`, kind: 'paste', platform: '通用', pieces, chars, uploadedAt: BRAND_TODAY, status: 'ready', included: true, text }
-    ;(await brandActions05F.addFile(bd.id, f))
+    if ((await brandActions05F.addFile(bd.id, f)) === null) return
     setPaste(null)
     setPasteErr('')
     notify(`已添加粘贴文本：${pieces} 篇 · ${fmtInt(chars)} 字`)
