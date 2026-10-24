@@ -1,3 +1,5 @@
+import type { ServerMembership05F } from './membershipView05f'
+import type { CreationQuantity05F } from './creationEstimate05f'
 import { storageNotice } from './storage'
 export const serviceMode05F = import.meta.env?.VITE_05F_SERVER === 'true'
 export type Entitlement05F = { user: { id: string; tier: 'guest'|'free'|'professional'|'merchant'; nickname: string; contact: string|null; profile: Record<string,string>; since: number; expiresAt: number|null }; gates: Record<'copy'|'image'|'solution',{limit:number;used:number;reserved:number;remaining:number;resetAt:string;daily:boolean}>; plan: {monthCny:number;yearCny:number;brands:number}; csrf?:string }
@@ -61,3 +63,15 @@ export function cloudActions05F<T extends Record<string,(...args:any[])=>any>>(n
 // Wrappers are synchronous in the unchanged design preview and awaitable in service mode.
 // UI callers always await mutation results; the prototype's synchronous audit API remains compatible.
 if(typeof window!=='undefined' && serviceMode05F) window.addEventListener('focus',()=> { void refreshEntitlements05F().catch(()=>storageNotice('账户状态刷新失败，请刷新页面重试')) })
+
+// Prepared for the approved P01/P05 controls; no new visible UI is mounted in this stage.
+export async function readMembership05F(expectedOwner:string):Promise<ServerMembership05F> {
+  const result=await api05F<ServerMembership05F>('/entitlements')
+  if(result.user.id!==expectedOwner||session?.user.id!==expectedOwner)throw new Error('账户已变化，请重新读取权益')
+  return result
+}
+export async function readCreationEstimate05F(quantity:CreationQuantity05F,expectedOwner:string) {
+  const result=await api05F('/creation/estimate','POST',quantity,undefined,expectedOwner)
+  if(result.owner!==expectedOwner||session?.user.id!==expectedOwner)throw new Error('账户已变化，请重新估算')
+  return result
+}

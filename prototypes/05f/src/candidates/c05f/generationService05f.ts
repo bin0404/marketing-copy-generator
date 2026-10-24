@@ -12,7 +12,7 @@ export const creationDraft05F = createCreationDraft05F({
   product: product.name, specification: product.spec, sellingPoints: product.points,
   audience: product.audience, tone: tone.tags, toneTraits: tone.traits, wordCount: request.length,
   imageStyle: imageGen.style, imageDimensions: { width: imageGen.custom.w, height: imageGen.custom.h },
-})
+}, serviceMode05F ? {storage:()=>window.sessionStorage,notice:storageNotice} : undefined)
 export const generationDraft05F = creationDraft05F.value
 export const useCreationEpoch05F = () => useSyncExternalStore(creationDraft05F.subscribe, creationDraft05F.epoch, creationDraft05F.epoch)
 const initialChannels = channels05F.map(c => c.on)
@@ -33,7 +33,7 @@ export async function uploadReference05F(file:File) {
   if(!['image/png','image/jpeg'].includes(file.type) || file.size>10*1024*1024) throw new Error('仅支持 10MB 以内 JPG/PNG')
   const bytes = new Uint8Array(await file.arrayBuffer()); let binary = ''; for(const b of bytes) binary += String.fromCharCode(b)
   guard.check()
-  const asset=await api05F('/assets','POST',{base64:btoa(binary)},undefined,guard.owner); guard.check(); generationDraft05F.references=[asset.assetId]; return asset.url as string
+  const asset=await api05F('/assets','POST',{base64:btoa(binary)},undefined,guard.owner); guard.check(); creationDraft05F.update('references',[asset.assetId]); return asset.url as string
 }
 export type Job05F = {id:string;state:string;outputs:any[];delivered:number;requested:number;error:string|null}
 export async function generateJob05F(input:unknown):Promise<Job05F> {
@@ -73,7 +73,7 @@ export function useServiceGeneration05F(selection:CreationSelection05F):GenDemo 
     void (async()=> {
       try {
         const guard=ownerGuard05F()
-        const job=await generateJob05F(buildCreationInput05F('copy',generationDraft05F,selection))
+        const job=await generateJob05F(buildCreationInput05F('copy',creationDraft05F.forRequest(),selection))
         guard.check()
         const first=job.outputs[0]
         if(!first) throw new Error('生成未返回可交付文案')
@@ -89,9 +89,10 @@ export function useServiceGeneration05F(selection:CreationSelection05F):GenDemo 
 }
 export async function generateImages05F(existing:{title:string;paragraphs:{t:string}[][];tags:string[]},selection:CreationSelection05F) {
   const guard=ownerGuard05F()
-  const job=await generateJob05F(buildCreationInput05F('image',generationDraft05F,selection))
+  const input=buildCreationInput05F('image',creationDraft05F.forRequest(),selection)
+  const job=await generateJob05F(input)
   guard.check()
-  const images:LibImage05F[]=job.outputs.map((x,i)=>({id:crypto.randomUUID(),assetId:x.assetId,url:x.url,scene:'box',label:`配图 ${i+1}`,ratio:'3:4'}))
+  const images:LibImage05F[]=job.outputs.map((x,i)=>({id:crypto.randomUUID(),assetId:x.assetId,url:x.url,scene:'box',label:`配图 ${i+1}`,ratio:input.size!}))
   return libraryActions05F.acceptGenerated(existing.title,existing.paragraphs.map(p=>p.map(s=>s.t).join('')),existing.tags,images)
 }
 
