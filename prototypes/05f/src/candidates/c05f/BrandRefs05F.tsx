@@ -49,8 +49,8 @@ export function useAnalysis05F() {
       for (let i = 1; i < analysisSteps05F.length; i++) later(() => setRun((r) => (r?.brandId === bd.id ? { ...r, step: i } : r)), i * ms)
       if (fail) later(() => setRun({ brandId: bd.id, phase: 'failed', step: 2, error: '模型服务响应超时（模拟）' }), 2.6 * ms)
       else
-        later(() => {
-          brandActions05F.setDraft(bd.id, analyzeBrand05F(bd))
+        later(async () => {
+          if ((await brandActions05F.setDraft(bd.id, analyzeBrand05F(bd))) === null) return
           setRun({ brandId: bd.id, phase: 'done', step: analysisSteps05F.length })
         }, analysisSteps05F.length * ms)
     },
@@ -76,10 +76,10 @@ const kindTile: Record<FileKind05F, { label: string; bg: string; fg: string }> =
 }
 
 /** .txt/.md are really read and split on blank lines; .docx/.pdf parsing is simulated and labelled. */
-function intake(brandId: string, file: File) {
+async function intake(brandId: string, file: File) {
   const kind = kindOf(file.name)!
   const id = nid('f')
-  brandActions05F.addFile(brandId, {
+  const added = await brandActions05F.addFile(brandId, {
     id,
     name: file.name,
     kind,
@@ -90,24 +90,25 @@ function intake(brandId: string, file: File) {
     status: 'parsing',
     included: true,
   })
-  const fail = (error: string) => brandActions05F.patchFile(brandId, id, { status: 'failed', error, included: false })
+  if (added === null) return
+  const fail = async (error: string) => (await brandActions05F.patchFile(brandId, id, { status: 'failed', error, included: false }))
   if (kind === 'txt' || kind === 'md') {
     file
       .text()
       .then((text) => {
         const { pieces, chars } = splitPieces05F(text)
-        window.setTimeout(() => {
+        window.setTimeout(async () => {
           if (!pieces) fail('未识别到有效文案：内容为空或每篇少于 8 字（篇与篇之间用空行分隔）')
-          else brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars, text: text.slice(0, 20000) })
+          else (await brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars, text: text.slice(0, 20000) }))
         }, 650)
       })
       .catch(() => fail('读取失败，请重新上传'))
     return
   }
-  window.setTimeout(() => {
+  window.setTimeout(async () => {
     if (kind === 'pdf' && /扫描|scan|图片|截图/i.test(file.name)) return fail('扫描件中未识别到文字，请上传可复制文本的 PDF 或 TXT（模拟解析）')
     const pieces = 3 + (file.size % 6)
-    brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars: pieces * 410 + (file.size % 97), simulated: true })
+    if ((await brandActions05F.patchFile(brandId, id, { status: 'ready', pieces, chars: pieces * 410 + (file.size % 97), simulated: true })) === null) return
   }, 1100)
 }
 
@@ -156,14 +157,14 @@ export function Refs05F({
     if (ok) notify(`已添加 ${ok} 个文件，正在本地解析…`)
   }
 
-  const addPaste = () => {
+  const addPaste = async () => {
     const text = paste ?? ''
     const { pieces, chars } = splitPieces05F(text)
     if (!text.trim()) return setPasteErr('请先粘贴文案内容')
     if (!pieces) return setPasteErr('未识别到有效文案：每篇至少 8 字，多篇之间用空行分隔')
     const n = bd.files.filter((f) => f.kind === 'paste').length + 1
     const f: RefFile05F = { id: nid('f'), name: `粘贴文本 ${n}`, kind: 'paste', platform: '通用', pieces, chars, uploadedAt: BRAND_TODAY, status: 'ready', included: true, text }
-    brandActions05F.addFile(bd.id, f)
+    if ((await brandActions05F.addFile(bd.id, f)) === null) return
     setPaste(null)
     setPasteErr('')
     notify(`已添加粘贴文本：${pieces} 篇 · ${fmtInt(chars)} 字`)
@@ -351,12 +352,12 @@ export function Refs05F({
                     className="p03-switch"
                     checked={f.included && f.status === 'ready'}
                     disabled={!canEdit || f.status !== 'ready' || running}
-                    onChange={(e) => brandActions05F.patchFile(bd.id, f.id, { included: e.target.checked })}
+                    onChange={async (e) => (await brandActions05F.patchFile(bd.id, f.id, { included: e.target.checked }))}
                   />
                   参与分析
                 </label>
                 {canEdit && (
-                  <button type="button" className="c05-icon-btn p03-icon-sm shrink-0" aria-label={`移除 ${f.name}`} title="移除" disabled={running} onClick={() => brandActions05F.removeFile(bd.id, f.id)}>
+                  <button type="button" className="c05-icon-btn p03-icon-sm shrink-0" aria-label={`移除 ${f.name}`} title="移除" disabled={running} onClick={async () => (await brandActions05F.removeFile(bd.id, f.id))}>
                     <Icon name="x" size={14} />
                   </button>
                 )}

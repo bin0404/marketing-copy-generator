@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
 import { fmtInt } from '../../shared/content'
@@ -236,9 +237,9 @@ export function UsePanel05F({ bd, brief }: { bd: Brand05F; brief: BrandBrief05F 
         type="button"
         className="p02-btn p03-lg mt-2.5 w-full"
         disabled={!v}
-        onClick={() => {
+        onClick={async () => {
           if (!v) return
-          if (!brandActions05F.setBrief(briefOf05F(bd, v))) return
+          if (!(await brandActions05F.setBrief(briefOf05F(bd, v)))) return
           window.location.hash = '#/fusion'
         }}
       >
@@ -389,13 +390,14 @@ export function BrandFormDialog05F({ bd, names, onClose, onDone }: { bd: Brand05
   const [saving, setSaving] = useState(false)
   useEffect(() => {
     if (!saving) return
-    const t = window.setTimeout(() => {
+    const t = window.setTimeout(async () => {
       const input = { ...v, name: v.name.trim(), positioning: v.positioning.trim(), audience: v.audience.trim(), intro: v.intro.trim() }
       if (bd) {
-        if (!brandActions05F.update(bd.id, input)) { setSaving(false); return }
+        if (!(await brandActions05F.update(bd.id, input))) { setSaving(false); return }
         onDone(`已保存「${input.name}」的品牌档案`, bd.id)
       } else {
-        const created = brandActions05F.create(input)
+        const created = (await brandActions05F.create(input))
+        if (!created) { setSaving(false); return }
         onDone(`已创建品牌档案「${input.name}」，下一步上传参考文案`, created.id)
       }
     }, 520)
@@ -425,7 +427,7 @@ export function BrandFormDialog05F({ bd, names, onClose, onDone }: { bd: Brand05
       onClose={onClose}
       footer={
         <>
-          <span className="text-[11.5px] text-[var(--faint)]">档案保存在浏览器本地模拟数据中</span>
+          <span className="text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '登录账户档案保存到服务端；访客仅临时保存' : '档案保存在浏览器本地模拟数据中'}</span>
           <span className="ml-auto" />
           <button type="button" className="c05-outline" onClick={onClose} disabled={saving}>
             取消
@@ -554,7 +556,7 @@ export function DeleteBrandDialog05F({ bd, linked, onClose, onDone }: { bd: Bran
             取消
           </button>
           {linked ? (
-            <button type="button" className="p02-btn" onClick={() => brandActions05F.setBrief(null)}>
+            <button type="button" className="p02-btn" onClick={async () => (await brandActions05F.setBrief(null))}>
               解除 P01 关联
             </button>
           ) : (
@@ -562,8 +564,8 @@ export function DeleteBrandDialog05F({ bd, linked, onClose, onDone }: { bd: Bran
               type="button"
               className="p02-btn p03-btn-danger"
               disabled={!ack}
-              onClick={() => {
-                if (!brandActions05F.remove(bd.id)) return
+              onClick={async () => {
+                if (!(await brandActions05F.remove(bd.id))) return
                 onDone(`已删除品牌档案「${bd.name}」`)
               }}
             >

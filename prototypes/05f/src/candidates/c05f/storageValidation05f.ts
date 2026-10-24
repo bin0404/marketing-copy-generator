@@ -1,6 +1,6 @@
-import type { Brief05F } from './sales05f'
-import type { BrandBrief05F } from './brand05f'
-import type { Editor05F, Stash05F, Work05F } from './library05f'
+import type { Brief05F } from './sales05f.ts'
+import type { BrandBrief05F } from './brand05f.ts'
+import type { Editor05F, Stash05F, Work05F } from './library05f.ts'
 
 const obj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v)
 const str = (v: unknown): v is string => typeof v === 'string'

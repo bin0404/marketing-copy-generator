@@ -1,3 +1,5 @@
+import { channels05F } from './channels05f'
+import { cloudActions05F, registerDomain05F, serviceMode05F } from '../../shared/service05f'
 import { readValidated, saveStorage } from '../../shared/storage'
 import { validLibrary05F } from './storageValidation05f'
 import { currentAuthor05F } from './accountStore05f'
@@ -45,7 +47,7 @@ let state: LibState05F = { ...seed(), ...(typeof window === 'undefined' ? null :
 const listeners = new Set<() => void>()
 function set(next: Partial<LibState05F>, persist = true) {
   const candidate = { ...state, ...next }
-  if (persist && !saveStorage('sessionStorage', LIB_KEY, JSON.stringify({ schema: SCHEMA, works: candidate.works, stash: candidate.stash, editor: candidate.editor }))) return false
+  if (persist && !serviceMode05F && !saveStorage('sessionStorage', LIB_KEY, JSON.stringify({ schema: SCHEMA, works: candidate.works, stash: candidate.stash, editor: candidate.editor }))) return false
   state = candidate
   listeners.forEach((l) => l())
   return true
@@ -63,7 +65,7 @@ const whatOf = (title: boolean, body: boolean) => (title && body ? '标题和正
 
 export type Compose05F = { title: string; bodies: string[]; images: LibImage05F[]; platform: string }
 
-export const libraryActions05F = {
+const rawLibraryActions05F = {
   toggleFavorite(id: string) {
     const w = state.works.find((x) => x.id === id)
     if (!w) return false
@@ -246,8 +248,12 @@ export const libraryActions05F = {
   focus(id: string | null) {
     set({ focusId: id }, false)
   },
+  acceptGenerated(title: string, paragraphs: string[], tags: string[], images?: LibImage05F[], platform?: string, versionLabel?: string) {
+    return set({ editor: { ...state.editor, ...(platform ? {platform,kind:channels05F.find(c=>c.name===platform)?.kind ?? state.editor.kind}:{}), workId: null, versionId: null, baseLabel: null, generationVersion: versionLabel, annotated: false, title, paragraphs: plain(paragraphs), tags, ...(images ? {images}: {}), dirty: true, origin: 'ai', reason: '生成结果，尚未保存到作品库', savedAt: null } })
+  },
   reset() {
-    if (!saveStorage('sessionStorage', LIB_KEY, null)) return false
+    if (serviceMode05F) return set({ works: [], stash: [], editor: { ...seedEditor05F(), workId:null,versionId:null,baseLabel:null,title:'',paragraphs:[],tags:[],images:[],dirty:true,savedAt:null,reason:'新草稿' } })
+    if (!serviceMode05F && !saveStorage('sessionStorage', LIB_KEY, null)) return false
     return set(seed(), false)
   },
 }
@@ -262,3 +268,10 @@ export function useLibrary05F() {
 export const workOf05F = (works: Work05F[], id: string | null) => (id ? works.find((w) => w.id === id) : undefined)
 export const editorWork05F = (s: LibState05F) => workOf05F(s.works, s.editor.workId)
 export { curOf }
+
+registerDomain05F('library', {
+  read: () => ({ works: state.works, stash: state.stash, editor: state.editor }),
+  empty: () => ({ works: [], stash: [], editor: { ...seedEditor05F(), workId: null, versionId: null, baseLabel: null, title: '', paragraphs: [], tags: [], images: [], dirty: true, savedAt: null, reason: '新草稿' } }),
+  load: v => set({ ...v, notice: null, focusId: null }, false),
+})
+export const libraryActions05F = cloudActions05F('library', rawLibraryActions05F, ['notify','clearNotice','focus'])

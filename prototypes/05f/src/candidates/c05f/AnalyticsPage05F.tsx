@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import Artboard from '../../shared/Artboard'
 import TopBar from '../../app/TopBar'
 import { themeVars } from '../../app/theme'
@@ -53,7 +54,7 @@ export default function AnalyticsPage05F() {
             <Analytics05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            页面中的销售数据均为模拟数据；录入、文件导入与 AI 营销建议都在浏览器本地模拟，不连接数据库、模型或付费 API。
+            {serviceMode05F ? '登录后的销售记录和目录保存到服务端；营销方案经服务端鉴权与计量。Mock 仅验证链路，不代表真实模型效果。' : '页面中的销售数据均为模拟数据；录入、文件导入与 AI 营销建议都在浏览器本地模拟，不连接数据库、模型或付费 API。'}
           </p>
         </section>
       </main>

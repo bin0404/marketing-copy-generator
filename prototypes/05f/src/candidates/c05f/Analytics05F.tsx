@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Icon, { type IconName } from '../../shared/Icon'
@@ -95,7 +96,7 @@ export default function Analytics05F() {
       status={
         <span className="c05-status">
           <Icon name="lock" size={12} />
-          本地演示 · 未连接店铺、数据库与 API
+          {serviceMode05F ? '账户销售数据 · 未连接店铺平台' : '本地演示 · 未连接店铺、数据库与 API'}
         </span>
       }
     >
@@ -276,8 +277,8 @@ export default function Analytics05F() {
             onSelect={select}
             onEdit={(record) => setDialog({ kind: 'record', record })}
             onAdd={(date) => setDialog({ kind: 'record', record: null, date })}
-            onMarkZero={(date) => {
-              salesActions05F.markZero(date, '人工确认：当日无销售')
+            onMarkZero={async (date) => {
+              if ((await salesActions05F.markZero(date, '人工确认：当日无销售')) === null) return
               notify(`已将 ${md(date)} 标记为「实际为 ¥0」，计入统计；与「未录入」区分显示`)
             }}
           />
@@ -328,9 +329,9 @@ export default function Analytics05F() {
             r={ai.run.result}
             picked={ai.picked}
             onClose={() => setDialog(null)}
-            onConfirm={() => {
+            onConfirm={async () => {
               if (!ai.run.result || !ai.picked.length) return
-              if (!salesActions05F.setBrief(briefFrom05F(ai.run.result, ai.picked))) return
+              if (!(await salesActions05F.setBrief(briefFrom05F(ai.run.result, ai.picked)))) return
               window.location.hash = '#/fusion'
             }}
           />

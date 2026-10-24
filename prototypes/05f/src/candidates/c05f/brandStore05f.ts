@@ -1,3 +1,4 @@
+import { cloudActions05F, registerDomain05F, serviceMode05F } from '../../shared/service05f'
 import { currentAuthor05F } from './accountStore05f'
 import { readValidated, saveStorage } from '../../shared/storage'
 import { validBrandBrief05F } from './storageValidation05f'
@@ -54,7 +55,7 @@ const touch = (bd: Brand05F): Brand05F => ({ ...bd, updatedAt: BRAND_TODAY })
 
 export type BrandInput05F = Pick<Brand05F, 'name' | 'kind' | 'color' | 'positioning' | 'audience' | 'intro'>
 
-export const brandActions05F = {
+const rawBrandActions05F = {
   select(id: string | null) {
     set({ selectedId: id })
   },
@@ -75,12 +76,12 @@ export const brandActions05F = {
     return bd
   },
   update(id: string, input: BrandInput05F) {
-    if (state.brief?.brandId === id && !brandActions05F.setBrief({ ...state.brief, name: input.name, kind: input.kind, color: input.color })) return false
+    if (state.brief?.brandId === id && !rawBrandActions05F.setBrief({ ...state.brief, name: input.name, kind: input.kind, color: input.color })) return false
     patchBrand(id, (bd) => touch({ ...bd, ...input }))
     return true
   },
   remove(id: string) {
-    if (state.brief?.brandId === id && !brandActions05F.setBrief(null)) return false
+    if (state.brief?.brandId === id && !rawBrandActions05F.setBrief(null)) return false
     const left = state.brands.filter((bd) => bd.id !== id)
     set({ brands: left, selectedId: state.selectedId === id ? (left[0]?.id ?? null) : state.selectedId })
     return true
@@ -132,7 +133,7 @@ export const brandActions05F = {
       note,
       style: cloneStyle(bd.draft.style),
     }
-    if (switchP01 && !brandActions05F.setBrief(briefOf05F(bd, v))) return null
+    if (switchP01 && !rawBrandActions05F.setBrief(briefOf05F(bd, v))) return null
     patchBrand(brandId, (x) => touch({ ...x, versions: [v, ...x.versions], currentId: v.id, draft: null }))
     return v
   },
@@ -141,7 +142,7 @@ export const brandActions05F = {
   },
 
   setBrief(brief: BrandBrief05F | null) {
-    if (!saveStorage('sessionStorage', BRIEF_KEY, brief ? JSON.stringify(brief) : null)) return false
+    if (!serviceMode05F && !saveStorage('sessionStorage', BRIEF_KEY, brief ? JSON.stringify(brief) : null)) return false
     set({ brief })
     return true
   },
@@ -171,3 +172,6 @@ export function useBrandStore05F() {
     () => state,
   )
 }
+
+registerDomain05F('brands', { read: () => state, empty: () => ({ brands: [], selectedId: null, brief: null }), load: v => set(v) })
+export const brandActions05F = cloudActions05F('brands', rawBrandActions05F)

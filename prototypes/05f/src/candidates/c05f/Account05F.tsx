@@ -1,3 +1,5 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { quotaFor05F } from './account05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -8,6 +10,7 @@ import { LibToast05F, useToast05F } from './LibraryParts05F'
 import Shell05F from './Shell05F'
 import {
   MEMBER_UNTIL,
+  membershipUntil05F,
   benefits05F,
   fmtQuota05F,
   gateById05F,
@@ -89,6 +92,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
     feedback(`已切换为模拟身份「${tierMeta05F[t].label}」· 仅用于原型测试，不构成真实权限验证`, 'info')
   }
   const openUpgrade = () => {
+    if(serviceMode05F) { feedback('会员购买尚未开放；四档展示待确认，当前权益以服务端为准', 'info'); return }
     if (acc.tier === 'guest') {
       feedback('升级会员需要先登录，请登录或注册', 'info')
       setDialog({ kind: 'auth', mode: 'login' })
@@ -98,6 +102,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
   /** Simulated permission + quota check for one gated feature. */
   const tryGate = (gate: Gate05F) => {
     const g = gateById05F[gate]
+    if (serviceMode05F) { feedback('服务端权益已显示；请在工作台发起生成，权限检查不扣额度', 'info'); return }
     setChecking(gate)
     setAlert(null)
     window.clearTimeout(timer.current)
@@ -108,7 +113,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
         return
       }
       const a = getAccount05F()
-      const q = g.quota[a.tier]
+      const q = quotaFor05F(a, g.id)
       if (!q) {
         playCue05F('info')
         setDialog({ kind: 'denied', gate, reason: 'tier' })
@@ -138,7 +143,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
       status={
         <span className="c05-status">
           <span className="c05-dot" />
-          本浏览器保存 · 模拟账户
+          {serviceMode05F ? '服务端会话 · 账户资料' : '本浏览器保存 · 模拟账户'}
         </span>
       }
       actions={
@@ -156,7 +161,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
               <span className="c05-meta">P05 / ACCOUNT</span>
               <Mock05F />
             </div>
-            <p className="mt-1 text-[12.5px] text-[var(--mute)]">账户资料、会员权益、提示音与动效偏好、使用帮助。不连接真实认证与支付服务。</p>
+            <p className="mt-1 text-[12.5px] text-[var(--mute)]">{serviceMode05F ? '账户资料与权益来自服务端；提示音和动效偏好保留在浏览器。支付未开放。' : '账户资料、会员权益、提示音与动效偏好、使用帮助。不连接真实认证与支付服务。'}</p>
           </div>
           <div className="p05-sim ml-auto shrink-0">
             <span className="flex items-center gap-1 text-[11.5px] font-medium text-[var(--tide)]">
@@ -207,7 +212,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
           </nav>
           <span className="ml-auto flex items-center gap-1.5 text-[11.5px] text-[var(--faint)]">
             <Icon name="database" size={13} />
-            账户与偏好保存在本浏览器（localStorage），切换页面与刷新后保留
+            {serviceMode05F ? '登录账户资料保存于服务端；浏览器偏好在本机保留' : '账户与偏好保存在本浏览器（localStorage），切换页面与刷新后保留'}
           </span>
         </div>
 
@@ -337,7 +342,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
           <h2 id="p05-quota" className="p05-card-t">
             本期额度
           </h2>
-          <Sample05F />
+          <Sample05F server={serviceMode05F} />
           <a href={sectionHref('plan')} className="ml-auto text-[12px] text-[var(--tide)] hover:underline">
             查看权益
           </a>
@@ -350,7 +355,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
         {tier === 'member' ? (
           <p className="mt-3 flex items-center gap-1.5 rounded-[8px] bg-[#fbf1d8] px-2.5 py-2 text-[11.5px] text-[#7a5410]">
             <Icon name="crown" size={13} stroke={2} />
-            专业版 · 有效期至 {MEMBER_UNTIL}（示例）
+            {serviceMode05F ? `${tierMeta05F.member.plan} · ${membershipUntil05F()}` : <>专业版 · 有效期至 {MEMBER_UNTIL}（示例）</>}
           </p>
         ) : (
           <button type="button" className="p02-btn p02-btn-sand mt-3 w-full" onClick={onUpgrade}>
@@ -394,7 +399,7 @@ function Glance({ icon, label, on }: { icon: ReactNode; label: string; on: boole
 
 function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
   const g = gateById05F[gate]
-  const q = g.quota[acc.tier]
+  const q = quotaFor05F(acc, g.id)
   const used = acc.usage[acc.tier][gate]
   const pct = q ? Math.min(100, (used / q.limit) * 100) : 0
   return (
@@ -404,7 +409,7 @@ function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
         <span className={q ? '' : 'text-[var(--mute)]'}>{g.name}</span>
         {q ? (
           <span className="ml-auto font-mono text-[11.5px] text-[var(--mute)]">
-            {used.toLocaleString('zh-CN')} / {q.limit.toLocaleString('zh-CN')}
+            {acc.server ? `剩余 ${acc.server.gates[gate].remaining.toLocaleString('zh-CN')}` : used.toLocaleString('zh-CN')} / {q.limit.toLocaleString('zh-CN')}
             <span className="ml-1 font-sans text-[var(--faint)]">{q.period}</span>
           </span>
         ) : (
@@ -416,6 +421,7 @@ function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
       </div>
       {q && (
         <div
+          title={q.resetAt ? resetText05F(q) : undefined}
           className="p05-bar mt-1.5"
           data-level={pct >= 100 ? 'full' : pct >= 80 ? 'high' : 'ok'}
           role="progressbar"
@@ -558,7 +564,7 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
           <SecurityItem icon="share2" title="第三方登录" value={<Todo05F>微信 / Apple 待完善</Todo05F>} />
           <SecurityItem icon="keyboard" title="修改密码 · 注销账户" value={<Todo05F />} />
         </div>
-        <p className="mt-3 text-[11.5px] text-[var(--faint)]">账户数据仅用于原型演示，不连接真实认证系统；「原型测试」中的身份切换只用于测试，不构成真实权限验证。</p>
+        <p className="mt-3 text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '登录由服务端验证；身份模拟与重置不会改变服务端权益。邮箱验证、找回密码和注销尚未实现。' : '账户数据仅用于原型演示，不连接真实认证系统；「原型测试」中的身份切换只用于测试，不构成真实权限验证。'}</p>
       </section>
     </div>
   )
@@ -587,15 +593,15 @@ function remindersOf(acc: AccountState): Reminder[] {
   const out: Reminder[] = []
   const next = acc.tier === 'guest' ? 'auth' : acc.tier === 'free' ? 'upgrade' : undefined
   for (const g of gates05F) {
-    const q = g.quota[acc.tier]
+    const q = quotaFor05F(acc, g.id)
     if (!q) continue
     const left = q.limit - acc.usage[acc.tier][g.id]
     if (left <= 0) out.push({ key: `${g.id}-0`, tone: 'warn', text: `「${g.name}」${q.period}额度已用完，${resetText05F(q)}（示例）`, action: next })
     else if (left / q.limit <= 0.2) out.push({ key: `${g.id}-${left}`, tone: 'warn', text: `「${g.name}」${q.period}仅剩 ${left.toLocaleString('zh-CN')} ${q.unit}（示例额度）`, action: next })
   }
-  if (acc.tier === 'member') out.push({ key: 'expiry', tone: 'info', text: `专业版有效期至 ${MEMBER_UNTIL}（示例），到期前 7 天会再次提醒` })
+  if (acc.tier === 'member' && !serviceMode05F) out.push({ key: 'expiry', tone: 'info', text: `专业版有效期至 ${MEMBER_UNTIL}（示例），到期前 7 天会再次提醒` })
   if (acc.tier === 'free') out.push({ key: 'free', tone: 'info', text: '升级专业版可解锁营销解决方案，并提升图片生成额度（示例权益）', action: 'upgrade' })
-  if (acc.tier === 'guest') out.push({ key: 'guest', tone: 'info', text: '登录后可使用 AI 图片生成，并获得更多文案额度（示例）', action: 'auth' })
+  if (acc.tier === 'guest') out.push({ key: 'guest', tone: 'info', text: serviceMode05F ? '免费注册后每月 30 份文案，图片与营销方案需要专业或商家档位' : '登录后可使用 AI 图片生成，并获得更多文案额度（示例）', action: 'auth' })
   return out
 }
 
@@ -625,7 +631,7 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {tier === 'member' ? (
-            <span className="text-[12px] text-[#7a5410]">有效期至 {MEMBER_UNTIL}（示例）</span>
+            <span className="text-[12px] text-[#7a5410]">{serviceMode05F ? membershipUntil05F() : <>有效期至 {MEMBER_UNTIL}（示例）</>}</span>
           ) : (
             <>
               {tier === 'guest' && (
@@ -742,7 +748,7 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
           </h2>
           <span className="ml-auto flex items-center gap-1.5 text-[11.5px] text-[#7a5410]">
             <Icon name="info" size={13} />
-            权益、额度与价格均为示例，不代表正式定价
+            {serviceMode05F ? '下表为旧版展示，四档结构待确认；实际额度见本期额度' : '权益、额度与价格均为示例，不代表正式定价'}
           </span>
         </div>
         <table className="p05-table mt-2">

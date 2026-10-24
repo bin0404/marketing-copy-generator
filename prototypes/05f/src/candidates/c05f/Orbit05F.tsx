@@ -1,3 +1,5 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { selectGenerated05F } from './generationService05f'
 import Icon from '../../shared/Icon'
 import ProductArt from '../../shared/ProductArt'
 import { useSvgId, type GenDemo } from '../../shared/motion'
@@ -6,7 +8,7 @@ import { Seg05, WaveLoader05 } from '../c05/Workbench05'
 import { art05 } from '../c05/theme05'
 import { STAR06 } from '../c06/theme06'
 import { orbitPath, orbitPt } from '../c08/theme08'
-import { orbit05F, type Channel05F, type Plan05F } from './channels05f'
+import { channels05F, orbit05F, type Channel05F, type Plan05F } from './channels05f'
 import { charsOf, textOf, type Editor05F } from './library05f'
 import { useLibrary05F } from './libraryStore05f'
 
@@ -108,7 +110,7 @@ function Rings05F({ flowing }: { flowing: boolean }) {
 /** 08's master letter re-inked in 05: platform tabs, To/From, stamp, the shared copy and a tide seal. */
 function Letter05F({ gen, plan, ed, cur }: { gen: GenDemo; plan: Plan05F; ed: Editor05F; cur: number }) {
   const busy = gen.phase === 'generating'
-  const lead = orbit05F[cur]
+  const lead = orbit05F[cur] ?? channels05F[0]
   const length = charsOf(ed.paragraphs)
   let n = 0
   const rise = () => {
@@ -122,7 +124,7 @@ function Letter05F({ gen, plan, ed, cur }: { gen: GenDemo; plan: Plan05F; ed: Ed
     >
       <div className="flex items-end gap-1 pl-[18px]" aria-label="平台版本">
         {orbit05F.map((c, i) => (
-          <span key={c.id} className="c05f-tab" data-on={i === cur} aria-current={i === cur ? 'true' : undefined}>
+          <span key={c.id} role={serviceMode05F ? "button" : undefined} onClick={()=>{ if(serviceMode05F && !busy) void selectGenerated05F(c.name,0) }} className="c05f-tab" data-on={i === cur} aria-current={i === cur ? 'true' : undefined}>
             <Icon name={c.icon} size={12} />
             {c.name}
           </span>
@@ -157,7 +159,7 @@ function Letter05F({ gen, plan, ed, cur }: { gen: GenDemo; plan: Plan05F; ed: Ed
           <div className={busy ? 'invisible' : undefined}>
             <div {...rise()}>
               <div className="c05-meta !text-[var(--tide)]">
-                {lead.name} · {ed.kind} · {ed.baseLabel ? `作品库 ${ed.baseLabel}` : `版本 ${copy.version}`}
+                {lead.name} · {ed.kind} · {ed.baseLabel ? `作品库 ${ed.baseLabel}` : `版本 ${serviceMode05F ? ed.generationVersion ?? "A" : copy.version}`}
                 {ed.dirty && ' · 未保存'}
               </div>
             </div>
@@ -346,7 +348,7 @@ function Satellite05F({
       </div>
       <footer className="mt-2.5 flex items-center gap-1 border-t border-dashed border-[var(--line)] pt-2">
         {plan.letters.map((v, k) => (
-          <span key={v} className="c05f-ver" data-on={k === 0}>
+          <span key={v} role={serviceMode05F ? "button" : undefined} onClick={()=>{ if(serviceMode05F && !busy) void selectGenerated05F(c.name,k) }} className="c05f-ver" data-on={serviceMode05F ? current && ed.generationVersion===v : k === 0}>
             {v}
           </span>
         ))}

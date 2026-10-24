@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -86,7 +87,7 @@ export function Field05F({ label, error, hint, children, htmlFor }: { label: str
   )
 }
 
-export const Mock05F = () => <span className="p02-mock">模拟数据</span>
+export const Mock05F = () => <span className="p02-mock">{serviceMode05F ? '账户数据' : '模拟数据'}</span>
 
 /* ---------------- 手动录入 / 编辑 ---------------- */
 
@@ -138,18 +139,18 @@ export function RecordDialog05F({
   const same = data.records.filter((r) => r.date === v.date && r.productId === v.productId && r.id !== record?.id)
   const closed = data.closed.find((c) => c.date === v.date)
 
-  const save = () => {
+  const save = async () => {
     setTried(true)
     if (Object.keys(errors).length) return
     const input = { date: v.date, productId: v.productId, amount: Math.round(Number(v.amount) * 100) / 100, qty, orders: Number(v.orders) }
-    if (record) salesActions05F.update(record.id, input)
-    else salesActions05F.add(input)
+    const result = record ? await salesActions05F.update(record.id, input) : await salesActions05F.add(input)
+    if (result === null) return
     onDone(`已${record ? '更新' : '新增'} ${md(input.date)} · ${p.short} ${yuan(input.amount)}，指标、图表、日历与明细已同步`, input.date)
   }
-  const remove = () => {
+  const remove = async () => {
     if (!record) return
     if (!confirmDel) return setConfirmDel(true)
-    salesActions05F.remove(record.id)
+    if ((await salesActions05F.remove(record.id)) === null) return
     onDone(`已删除 ${md(record.date)} · ${productById[record.productId].short} 的记录`, record.date)
   }
 
@@ -319,8 +320,9 @@ export function UploadDialog05F({ data, onClose, onDone }: { data: SalesState05F
   const newCats = [...new Set(valid.flatMap((r) => (r.newCategory && r.newProduct ? [r.newProduct.cat] : [])))]
   const quote = (xs: string[]) => xs.map((x) => `「${x}」`).join('')
 
-  const submit = () => {
-    const n = salesActions05F.importRows(valid)
+  const submit = async () => {
+    const n = (await salesActions05F.importRows(valid))
+    if (n === null) return
     const created = [newProducts.length ? `新增商品 ${quote(newProducts)}` : '', newCats.length ? `新建品类 ${quote(newCats)}` : ''].filter(Boolean).join('、')
     onDone(`已从「${file!.name}」导入 ${n} 行（${dates.map(md).join('、')}，合计 ${yuan(total)}）${created ? `，${created}` : ''}${bad ? `，跳过 ${bad} 行` : ''}`, dates)
   }

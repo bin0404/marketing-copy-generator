@@ -29,8 +29,8 @@ export default function LibraryStash05F({ stash, sel, onSel, notify }: { stash: 
     if (list.length >= max) return notify(`${s.kind === 'body' ? '正文' : '图片'}最多选择 ${max} ${s.kind === 'body' ? '段' : '张'}，请先取消一项`, 'warn')
     onSel({ ...sel, [key]: [...list, s.id] })
   }
-  const remove = (s: Stash05F) => {
-    if (!libraryActions05F.removeStash(s.id)) return
+  const remove = async (s: Stash05F) => {
+    if (!(await libraryActions05F.removeStash(s.id))) return
     onSel({ title: sel.title === s.id ? null : sel.title, bodies: sel.bodies.filter((x) => x !== s.id), images: sel.images.filter((x) => x !== s.id) })
     setConfirm(null)
     notify('已从暂存中移除（不影响任何历史作品）')
@@ -132,12 +132,12 @@ function AddForm({ kind, onDone, notify }: { kind: StashKind05F; onDone: () => v
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
   const max = kind === 'title' ? 40 : 300
-  const submit = () => {
+  const submit = async () => {
     const t = text.trim()
     if (!t) return setErr('请输入内容')
     if (t.length > max) return setErr(`最多 ${max} 字`)
-    const r = libraryActions05F.addStash(kind, { text: t }, '手动添加')
-    if (r === 'failed') return setErr('保存失败：浏览器存储不可用或空间不足，请重试')
+    const r = (await libraryActions05F.addStash(kind, { text: t }, '手动添加'))
+    if (r === null || r === 'failed') return setErr('保存失败：浏览器存储不可用或空间不足，请重试')
     if (r === 'full') return setErr('暂存已满 30 项，请先移除一些')
     if (r === 'dup') return setErr('相同内容已在暂存中')
     notify(`已暂存${kind === 'title' ? '标题' : '正文'}`)

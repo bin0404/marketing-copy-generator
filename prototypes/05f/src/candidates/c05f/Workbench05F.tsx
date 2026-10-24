@@ -1,5 +1,11 @@
+import type { CreationSelection05F } from '../../shared/creationInput05f'
+import { storageNotice } from '../../shared/storage'
+import { serviceMode05F } from '../../shared/service05f'
+import { useServiceGeneration05F, generationDraft05F, creationDraft05F, useCreationEpoch05F, generateImages05F, uploadReference05F, selectGenerated05F } from './generationService05f'
+import { useBrandStore05F } from './brandStore05f'
+import { useSalesStore05F } from './salesStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Icon from '../../shared/Icon'
 import ProductArt from '../../shared/ProductArt'
 import { useGenerationDemo, type GenDemo } from '../../shared/motion'
@@ -23,11 +29,23 @@ const savedHM = (ed: Editor05F) => when05(ed.savedAt ?? '').replace('今天 ', '
  * The letter, history, favourite, export and save state read the shared P04 library store.
  */
 export default function Workbench05F() {
-  const gen = useGenerationDemo()
+  const creationEpoch = useCreationEpoch05F()
   const [versions, setVersions] = useState(versionRange05F.initial)
+  const [, refreshChannels] = useState(0)
+  const brandState = useBrandStore05F(), salesState = useSalesStore05F()
+  const linkedBrand = brandState.brands.find(b => b.id === brandState.brief?.brandId)
+  const linkedVersion = linkedBrand?.versions.find(v => v.label === brandState.brief?.version)
   const plan = plan05F(versions)
   const lib = useLibrary05F()
   const { editor } = lib
+  const selection: CreationSelection05F = {
+    platforms: orbit05F.map(c => c.name), versions,
+    platformRequirements: orbit05F.map(c => ({platform:c.name,kind:c.kind,length:c.limit})),
+    brand: linkedBrand && linkedVersion ? {brandId:linkedBrand.id,revisionId:linkedVersion.id} : null,
+    marketing: salesState.brief, campaign: editor.campaign, contentKind: editor.kind,
+  }
+  const gen = useServiceGeneration05F(selection)
+  useEffect(() => { if(serviceMode05F) setVersions(versionRange05F.initial) }, [creationEpoch])
   const work = workOf05F(lib.works, editor.workId)
   const [dialog, setDialog] = useState<'history' | 'export' | 'edit' | null>(null)
   const { toast, notify, clear } = useToast05F()
@@ -36,7 +54,7 @@ export default function Workbench05F() {
 
   // A finished run is new content that is not in the library yet; the run timeline itself is untouched.
   useEffect(() => {
-    if (gen.runId > 0) libraryActions05F.markGenerated(plan.total)
+    if (!serviceMode05F && gen.runId > 0) libraryActions05F.markGenerated(plan.total)
   }, [gen.runId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (lib.notice?.to !== 'create') return
@@ -53,14 +71,14 @@ export default function Workbench05F() {
     kind: editor.kind,
     label: editor.dirty ? '未保存草稿' : (editor.baseLabel ?? '草稿'),
   }
-  const save = () => {
-    const r = libraryActions05F.saveEditor()
+  const save = async () => {
+    const r = (await libraryActions05F.saveEditor())
     if (r) notify(r.created ? '已保存为新作品 v1 · 可在作品库「历史作品」中查看' : `已保存到作品库 · ${r.version.label}`)
     return r
   }
-  const favorite = () => {
+  const favorite = async () => {
     if (!work) return notify('请先保存到作品库，再收藏', 'warn')
-    const on = libraryActions05F.toggleFavorite(work.id)
+    const on = (await libraryActions05F.toggleFavorite(work.id))
     if (on === null) return
     notify(on ? '已收藏 · 可在作品库「我的收藏」中查看' : '已取消收藏')
   }
@@ -72,8 +90,8 @@ export default function Workbench05F() {
     libraryActions05F.focus(editor.workId)
     window.location.hash = '#/fusion/library'
   }
-  const applyEdit = (title: string, lines: string[]) => {
-    const changed = libraryActions05F.editEditor(title, lines)
+  const applyEdit = async (title: string, lines: string[]) => {
+    const changed = (await libraryActions05F.editEditor(title, lines))
     if (changed === null) return
     setDialog(null)
     if (!changed) return notify('内容没有变化')
@@ -82,8 +100,8 @@ export default function Workbench05F() {
   }
   const restore = (w: Work05F, v: WorkVersion05F) => {
     setDialog(null)
-    guard(`「${short05(v.title, 10)}」${v.label}`, '恢复', (saved) => {
-      if (!libraryActions05F.restore(w.id, v.id)) return
+    guard(`「${short05(v.title, 10)}」${v.label}`, '恢复', async (saved) => {
+      if (!(await libraryActions05F.restore(w.id, v.id))) return
       // Saving first into this same work appends a version, so v is no longer its current version.
       const isCurrent = v.id === w.currentId && saved?.work.id !== w.id
       notify(`已恢复 ${v.label} 到工作台${isCurrent ? '' : ' · 保存后生成新版本，旧版本保留'}${saved ? ` · 原内容已存为 ${saved.version.label}` : ''}`)
@@ -125,20 +143,20 @@ export default function Workbench05F() {
       }
     >
       <div className="relative flex h-full">
-        <Brief05F gen={gen} plan={plan} onVersions={setVersions} />
+        <Brief05F key={serviceMode05F ? creationEpoch : undefined} gen={gen} plan={plan} onVersions={v => { setVersions(v); refreshChannels(n => n+1) }} />
         <section className="relative flex min-w-0 flex-1 flex-col bg-[var(--paper)]">
           <DeskBar05F plan={plan} ed={editor} busy={gen.busy} onEdit={() => setDialog('edit')} />
           <Orbit05F gen={gen} plan={plan} />
           <StatusBar05F gen={gen} plan={plan} ed={editor} onCopy={copyAll} onSave={save} onView={toLibrary} />
           <LibToast05F toast={toast} onClose={clear} className="bottom-[54px] left-1/2 w-[540px] -translate-x-1/2" />
         </section>
-        <Assist05F gen={gen} images={editor.images} notify={notify} onDownload={() => setDialog('export')} />
+        <Assist05F selection={selection} gen={gen} images={editor.images} notify={notify} onDownload={() => setDialog('export')} />
         <div className="p02-root">
           {dialog === 'history' && (
             <HistoryDialog05F
               onClose={() => setDialog(null)}
-              onSave={() => {
-                if (save()) setDialog(null)
+              onSave={async () => {
+                if (await save()) setDialog(null)
               }}
               onRestore={restore}
             />
@@ -153,7 +171,15 @@ export default function Workbench05F() {
 }
 
 function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVersions: (v: number) => void }) {
+  const creationEpoch = useCreationEpoch05F()
+  const initialPrompt = useRef(generationDraft05F.prompt)
   const { min, max } = versionRange05F
+  const [uploaded, setUploaded] = useState<string|null>(null)
+  const upload = () => {
+    if (!serviceMode05F) return
+    const input = document.createElement('input'); input.type='file'; input.accept='image/png,image/jpeg'
+    input.onchange=async () => { if(!input.files?.[0]) return; try { setUploaded(await uploadReference05F(input.files[0])) } catch(e) { storageNotice(e instanceof Error?e.message:'上传失败') } }; input.click()
+  }
   return (
     <aside className="flex w-[296px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--foam)]">
       <div className="flex items-baseline justify-between px-5 pb-2.5 pt-[18px]">
@@ -164,7 +190,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
         <section>
           <Label05 text="自然语言需求" meta={`${request.text.length} / ${request.limit}`} />
           <div className="c05-card px-3.5 py-3 text-[13px] leading-[1.8]">
-            {request.text}
+            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" onInput={e => creationDraft05F.setPrompt(e.currentTarget.innerText, creationEpoch)}>{initialPrompt.current.split('\n').map((line,i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</span> : request.text}
             <span className="c05-caret" />
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {tone.tags.map((t) => (
@@ -185,9 +211,9 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
           <Label05 text="商品与产品图" meta="已关联商品" />
           <div className="flex gap-3">
             <div className="size-[74px] shrink-0 overflow-hidden rounded-[8px] border border-[var(--line)]">
-              <ProductArt scene="box" p={art05} label={`商品原图：${product.name}`} />
+              {serviceMode05F && uploaded ? <img src={uploaded} alt="已上传商品原图" className="size-full object-contain" /> : <ProductArt scene="box" p={art05} label={`商品原图：${product.name}`} />}
             </div>
-            <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-[8px] border border-dashed border-[#a9cbc4] bg-white/50 px-3">
+            <div onClick={upload} role={serviceMode05F ? "button" : undefined} tabIndex={serviceMode05F ? 0 : undefined} onKeyDown={e => { if(e.key==='Enter') upload() }} className="flex flex-1 flex-col justify-center gap-1.5 rounded-[8px] border border-dashed border-[#a9cbc4] bg-white/50 px-3">
               <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--tide)]">
                 <Icon name="upload" size={14} />
                 上传 / 替换产品图
@@ -230,7 +256,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
           <Label05 text="发布平台 · 批量生成" meta={`${plan.platforms} × ${plan.versions} = ${plan.total} 篇`} />
           <div className="grid grid-cols-3 gap-1.5">
             {channels05F.map((c) => (
-              <span key={c.id} className="c05-plat c05f-plat" data-on={c.on}>
+              <span key={c.id} role={serviceMode05F ? "checkbox" : undefined} aria-checked={serviceMode05F ? c.on : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if (serviceMode05F && !gen.busy) { c.on = !c.on; orbit05F.splice(0, orbit05F.length, ...channels05F.filter(x => x.on)); onVersions(plan.versions) } }} className="c05-plat c05f-plat" data-on={c.on}>
                 {c.on && <Icon name="check" size={12} stroke={2.4} />}
                 {c.name}
               </span>
@@ -274,7 +300,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
 
 /** Editing bar above the paper, so no control ever floats over the letter's text. */
 function DeskBar05F({ plan, ed, busy, onEdit }: { plan: Plan05F; ed: Editor05F; busy: boolean; onEdit: () => void }) {
-  const lead = orbit05F.find((c) => c.name === ed.platform) ?? orbit05F[0]
+  const lead = orbit05F.find((c) => c.name === ed.platform) ?? channels05F[0]
   const picked = ed.paragraphs.flat().find((s) => s.mark === 'select')?.t ?? ''
   return (
     <div className="flex h-[48px] shrink-0 items-center gap-3 border-b border-[var(--line)] px-5">
@@ -285,7 +311,7 @@ function DeskBar05F({ plan, ed, busy, onEdit }: { plan: Plan05F; ed: Editor05F; 
       </span>
       <span className="flex gap-1" aria-label="版本">
         {plan.letters.map((v) => (
-          <span key={v} className="c05f-ver" data-on={v === copy.version}>
+          <span key={v} role={serviceMode05F ? 'button' : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if(serviceMode05F && !busy) void selectGenerated05F(ed.platform,plan.letters.indexOf(v)) }} onKeyDown={e=>{ if(e.key==='Enter') e.currentTarget.click() }} className="c05f-ver" data-on={v === (serviceMode05F ? ed.generationVersion : copy.version)}>
             {v}
           </span>
         ))}
@@ -380,6 +406,7 @@ function StatusBar05F({
 }
 
 function Assist05F({
+  selection,
   gen,
   images,
   notify,
@@ -389,6 +416,7 @@ function Assist05F({
   images: LibImage05F[]
   notify: (t: string, tone?: 'ok' | 'warn') => void
   onDownload: () => void
+  selection: CreationSelection05F
 }) {
   return (
     <aside className="flex w-[288px] shrink-0 flex-col border-l border-[var(--line)] bg-[var(--foam)]">
@@ -398,7 +426,7 @@ function Assist05F({
       </div>
       <div className="flex flex-1 flex-col gap-3.5 px-5">
         <Score05F runId={gen.runId} />
-        <Images05F gen={gen} images={images} notify={notify} onDownload={onDownload} />
+        <Images05F selection={selection} gen={gen} images={images} notify={notify} onDownload={onDownload} />
         <Notes05F gen={gen} />
       </div>
     </aside>
@@ -437,6 +465,7 @@ function Score05F({ runId }: { runId: number }) {
 }
 
 function Images05F({
+  selection,
   gen,
   images,
   notify,
@@ -446,7 +475,10 @@ function Images05F({
   images: LibImage05F[]
   notify: (t: string, tone?: 'ok' | 'warn') => void
   onDownload: () => void
+  selection: CreationSelection05F
 }) {
+  const { editor: imageEditor } = useLibrary05F()
+  const [imageBusy,setImageBusy] = useState(false)
   const loading = gen.phase === 'generating'
   return (
     <div className="c05-card p-4">
@@ -499,8 +531,8 @@ function Images05F({
         <button
           type="button"
           className="c05-field p04-fieldbtn flex-1 justify-center gap-1.5 text-[var(--mute)]"
-          disabled={gen.busy}
-          onClick={() => notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn')}
+          disabled={gen.busy || imageBusy}
+          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor,selection) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
         >
           <Icon name="refresh" size={14} />
           重新生成

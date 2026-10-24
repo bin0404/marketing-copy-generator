@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useMemo, useState } from 'react'
 import Icon from '../../shared/Icon'
@@ -104,16 +105,16 @@ export default function Library05F() {
     return out.sort(by[sort])
   }, [works, tab, q, platform, imgF, sort])
 
-  const fav = (w: Work05F) => {
-    const on = libraryActions05F.toggleFavorite(w.id)
+  const fav = async (w: Work05F) => {
+    const on = (await libraryActions05F.toggleFavorite(w.id))
     if (on === null) return
     notify(on ? `已收藏「${short05(curOf(w).title, 10)}」· 在「我的收藏」中查看` : `已取消收藏「${short05(curOf(w).title, 10)}」`)
   }
   const restore = (w: Work05F, v: WorkVersion05F) => {
     const viewer = w.role !== 'owner'
     const target = `「${short05(v.title, 10)}」${v.label}`
-    guard(target, viewer ? '复制' : '恢复', (saved) => {
-      if (!libraryActions05F.restore(w.id, v.id, viewer)) return
+    guard(target, viewer ? '复制' : '恢复', async (saved) => {
+      if (!(await libraryActions05F.restore(w.id, v.id, viewer))) return
       // Saving first into this same work appends a version, so v is no longer its current version.
       const isCurrent = v.id === w.currentId && saved?.work.id !== w.id
       const tail = viewer ? ' · 这是你的新草稿，原作不受影响' : isCurrent ? '' : ` · 保存后生成新版本，${v.label} 保留`
@@ -129,14 +130,14 @@ export default function Library05F() {
     platform: cPlatform,
   })
   const openComposition = () =>
-    guard('组合内容', '打开', (saved) => {
-      if (!libraryActions05F.openComposition(composition())) return
+    guard('组合内容', '打开', async (saved) => {
+      if (!(await libraryActions05F.openComposition(composition()))) return
       setSel(emptySel05F)
       libraryActions05F.notify('create', `已将组合内容打开到创作工作台 · 尚未保存${saved ? ` · 原内容已存为 ${saved.version.label}` : ''}`)
       window.location.hash = '#/fusion'
     })
-  const saveComposition = () => {
-    const w = libraryActions05F.saveComposition(composition())
+  const saveComposition = async () => {
+    const w = (await libraryActions05F.saveComposition(composition()))
     if (!w) return
     setSel(emptySel05F)
     setTab('works')
@@ -156,7 +157,7 @@ export default function Library05F() {
       status={
         <span className="c05-status">
           <span className="c05-dot" />
-          本标签页临时保存
+          {serviceMode05F ? '登录后保存到服务端' : '本标签页临时保存'}
         </span>
       }
       actions={
@@ -179,7 +180,7 @@ export default function Library05F() {
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <span className="flex items-center gap-1.5 rounded-full border border-[#efd9a3] bg-[#fbf1d8] px-2.5 py-1 text-[11.5px] text-[#7a5410]">
               <Icon name="info" size={13} />
-              原型临时保存：刷新保留，关闭标签页即清除
+              {serviceMode05F ? '账户数据保存在服务端；访客仅临时保存' : '原型临时保存：刷新保留，关闭标签页即清除'}
             </span>
             <button type="button" className="c05-ghost p04-hbtn" onClick={() => setDialog({ kind: 'reset' })}>
               <Icon name="refresh" size={14} />
@@ -351,8 +352,8 @@ export default function Library05F() {
                   setDialog(null)
                   notify('已取消删除，作品保持不变')
                 }}
-                onConfirm={() => {
-                  if (!libraryActions05F.removeWork(w.id)) return
+                onConfirm={async () => {
+                  if (!(await libraryActions05F.removeWork(w.id))) return
                   setDialog(null)
                   setOpenId(null)
                   notify(`已删除「${short05(curOf(w).title, 10)}」· 暂存片段已保留`)
@@ -373,8 +374,8 @@ export default function Library05F() {
                 <button
                   type="button"
                   className="p02-btn"
-                  onClick={() => {
-                    if (!libraryActions05F.reset()) return
+                  onClick={async () => {
+                    if (!(await libraryActions05F.reset())) return
                     setDialog(null)
                     setOpenId(null)
                     setSel(emptySel05F)
@@ -388,7 +389,7 @@ export default function Library05F() {
             }
           >
             <p className="text-[12.5px] leading-[1.75] text-[var(--mute)]">
-              将清除本标签页中的作品、版本、收藏、暂存以及创作工作台中未保存的内容，恢复为 {seedWorks05F.length} 件初始示例作品。此操作只影响本地原型数据。
+              {serviceMode05F ? '将清空当前账户的作品、收藏、暂存和编辑器；此操作会写入服务端，请确认已导出所需内容。服务端审计历史仍保留。' : <>将清除本标签页中的作品、版本、收藏、暂存以及创作工作台中未保存的内容，恢复为 {seedWorks05F.length} 件初始示例作品。此操作只影响本地原型数据。</>}
             </p>
           </Modal05F>
         )}
@@ -555,8 +556,8 @@ function SidePanel05F({ works, stashCount, onOpenWork, notify }: { works: Work05
   const favs = works.filter((w) => w.favorite).length
   const per = Object.keys(platformKinds05).map((p) => ({ p, n: works.filter((w) => w.platform === p).length }))
   const maxN = Math.max(1, ...per.map((x) => x.n))
-  const save = () => {
-    const r = libraryActions05F.saveEditor()
+  const save = async () => {
+    const r = (await libraryActions05F.saveEditor())
     if (r) notify(r.created ? `已保存为新作品「${short05(r.version.title, 10)}」v1` : `已保存到作品库 · ${r.version.label}`)
   }
   const today = works.filter((w) => updatedOf(w).startsWith(today05())).length
@@ -658,7 +659,7 @@ function SidePanel05F({ works, stashCount, onOpenWork, notify }: { works: Work05
 
       <p className="mt-auto rounded-[9px] border border-dashed border-[var(--line)] px-3 py-2.5 text-[11px] leading-[1.65] text-[var(--faint)]">
         <Icon name="database" size={12} className="mr-1 inline align-[-2px]" />
-        数据仅存于本标签页（sessionStorage），刷新后保留，关闭标签页或重置即清除；不是永久保存，未连接数据库。
+        {serviceMode05F ? '账户数据持久保存到服务端；访客草稿不自动合并。修改失败时保留原状态，历史版本受保护。' : '数据仅存于本标签页（sessionStorage），刷新后保留，关闭标签页或重置即清除；不是永久保存，未连接数据库。'}
       </p>
     </div>
   )

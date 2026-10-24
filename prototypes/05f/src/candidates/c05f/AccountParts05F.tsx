@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { STORAGE_FAILURE } from '../../shared/storage'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -105,9 +106,9 @@ export function TierBadge05F({ tier }: { tier: Tier05F }) {
   )
 }
 
-export const Sample05F = () => (
-  <span className="p05-sample" title="示例数值，仅用于原型演示，不代表正式定价">
-    示例
+export const Sample05F = ({server = false}:{server?:boolean}) => (
+  <span className="p05-sample" title={server ? "额度由服务端计算" : "示例数值，仅用于原型演示，不代表正式定价"}>
+    {server ? "服务端" : "示例"}
   </span>
 )
 
@@ -225,10 +226,10 @@ export function useRun05F(delay = 900) {
     (ok: () => void, fail: () => void) => {
       window.clearTimeout(timer.current)
       setBusy(true)
-      timer.current = window.setTimeout(() => {
+      timer.current = window.setTimeout(async () => {
         setBusy(false)
         if (accountActions05F.takeFailure()) fail()
-        else ok()
+        else { setBusy(true); try { await ok() } catch { fail() } finally { setBusy(false) } }
       }, delay)
     },
     [delay],
@@ -302,14 +303,14 @@ export function AuthDialog05F({
     if (busy || Object.keys(err).length) return
     setFailed('')
     run(
-      () => {
+      async () => {
         if (reg) {
           const name = v.nickname.trim()
-          if (!accountActions05F.register({ nickname: name, contact: v.contact.trim() })) { setFailed(STORAGE_FAILURE); return }
-          feedback(`注册成功（模拟）· 欢迎你，${name}！当前为注册用户，已可使用 AI 图片生成`, 'success')
+          if (!(await accountActions05F.register({ nickname: name, contact: v.contact.trim(), password: v.password }))) { setFailed(STORAGE_FAILURE); return }
+          feedback(serviceMode05F ? `注册成功 · 欢迎你，${name}！` : `注册成功（模拟）· 欢迎你，${name}！当前为注册用户，已可使用 AI 图片生成`, 'success')
         } else {
-          if (!accountActions05F.login()) { setFailed(STORAGE_FAILURE); return }
-          feedback(`登录成功（模拟）· 欢迎回来，${savedName}`, 'success')
+          if (!(await accountActions05F.login(v.contact.trim(), v.password))) { setFailed(STORAGE_FAILURE); return }
+          feedback(serviceMode05F ? '登录成功' : `登录成功（模拟）· 欢迎回来，${savedName}`, 'success')
         }
         onClose()
       },
@@ -329,12 +330,12 @@ export function AuthDialog05F({
   return (
     <Modal05F
       title={reg ? '注册云笔工坊账户' : '登录云笔工坊'}
-      meta={<span className="p02-mock">模拟认证</span>}
+      meta={<span className="p02-mock">{serviceMode05F ? '服务端账户' : '模拟认证'}</span>}
       width={440}
       onClose={close}
       footer={
         <>
-          <span className="text-[11.5px] text-[var(--faint)]">不连接真实认证服务</span>
+          <span className="text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '密码由服务端校验' : '不连接真实认证服务'}</span>
           <span className="ml-auto" />
           <button type="button" className="c05-outline" onClick={close}>
             {busy ? `取消${verb}` : '取消'}
@@ -421,8 +422,8 @@ export function AuthDialog05F({
           </div>
         ) : (
           <p className="rounded-[8px] bg-[var(--paper)] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--mute)]">
-            原型说明：任意符合格式的账号与密码，都会登录本浏览器保存的账户「{savedName}」（{tierMeta05F[savedTier].label}）。
-          </p>
+            {serviceMode05F ? '请输入已注册的账号和密码；登录后读取该账户的服务端资料。' : <>原型说明：任意符合格式的账号与密码，都会登录本浏览器保存的账户「{savedName}」（{tierMeta05F[savedTier].label}）。
+          </>}</p>
         )}
       </form>
     </Modal05F>
@@ -468,8 +469,8 @@ export function ProfileDialog05F({ profile, onClose, feedback }: { profile: Prof
     const next = { nickname: n, contact: v.contact.trim(), role: v.role, brand: v.brand.trim(), bio: v.bio.trim() }
     setFailed('')
     run(
-      () => {
-        if (!accountActions05F.saveProfile(next)) { setFailed(STORAGE_FAILURE); return }
+      async () => {
+        if (!(await accountActions05F.saveProfile(next))) { setFailed(STORAGE_FAILURE); return }
         feedback('资料已保存 · 页头头像与昵称已同步更新', 'success')
         onClose()
       },
@@ -588,8 +589,8 @@ export function LogoutDialog05F({ name, onClose, feedback }: { name: string; onC
   const go = () => {
     setFailed('')
     run(
-      () => {
-        if (!accountActions05F.logout()) { setFailed(STORAGE_FAILURE); return }
+      async () => {
+        if (!(await accountActions05F.logout())) { setFailed(STORAGE_FAILURE); return }
         feedback('已退出登录 · 当前为访客，仍可使用基础文案生成', 'success')
         onClose()
       },

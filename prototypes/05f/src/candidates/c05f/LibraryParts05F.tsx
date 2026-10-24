@@ -37,6 +37,7 @@ export function PlatformBadge05F({ platform, kind }: { platform: string; kind?: 
 
 /** A library image. The live SVG is tagged so PNG export can rasterise exactly what is on screen. */
 export function Art05F({ im, label }: { im: LibImage05F; label?: string }) {
+  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) return <img src={im.url} alt={label ?? im.label} className="size-full object-contain" />
   if (im.expired) {
     return (
       <div className="p04-expired" role="img" aria-label={`${im.label}：图片已过期`}>
@@ -115,6 +116,9 @@ export function downloadTxt05(name: string, text: string) {
 
 /** Rasterises the on-screen ProductArt SVG to a 1080 × 1440 PNG. */
 export async function downloadArt05(im: LibImage05F, name: string): Promise<'ok' | 'expired' | 'fail'> {
+  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
+    try { const response = await fetch(im.url, {credentials:'same-origin'}); if (!response.ok) return 'fail'; const blob = await response.blob(); saveBlob05(`${fileName05(name)}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`, blob); return 'ok' } catch { return 'fail' }
+  }
   if (im.expired) return 'expired'
   const svg = document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`)
   if (!svg) return 'fail'
@@ -413,8 +417,8 @@ export function useGuard05F() {
       target={pending.target}
       verb={pending.verb}
       onClose={() => setPending(null)}
-      onSave={() => {
-        const saved = libraryActions05F.saveEditor()
+      onSave={async () => {
+        const saved = (await libraryActions05F.saveEditor())
         if (!saved) return
         setPending(null)
         pending.run(saved)

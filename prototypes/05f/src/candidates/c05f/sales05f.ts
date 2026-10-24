@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 /**
  * P02 营销分析 · 模拟数据.
  *
@@ -12,7 +13,7 @@ import { seeded } from '../../shared/chart'
 import { dailySales, fmtInt, fmtSigned, lastSales, product as heroProduct } from '../../shared/content'
 
 export const MOCK_LABEL = '模拟数据'
-export const TODAY = '2026-10-22'
+export const TODAY = serviceMode05F ? new Date().toLocaleDateString('sv-SE', { timeZone:'Asia/Shanghai' }) : '2026-10-22'
 export const DATA_START = '2026-09-01'
 export const ENTRY_MIN = '2026-08-01'
 export const MONTH_MIN = '2026-08'
@@ -90,6 +91,7 @@ export type Source05F = 'mock' | 'manual' | 'import'
 export const sourceLabel: Record<Source05F, string> = { mock: '模拟数据', manual: '手动录入', import: '文件导入' }
 
 export type SaleRecord = {
+  importBatchId?: string
   id: string
   date: string
   productId: string
@@ -412,7 +414,7 @@ export function analyze05F(s: Summary05F): Analysis05F | null {
   const confidence: Strategy05F['confidence'] = entered.length >= 14 ? '高' : entered.length >= 7 ? '中' : '低'
   const prevLabel = s.prev ? `上一周期 ${md(s.prev.from)}–${md(s.prev.to)}` : ''
   const strategies: Strategy05F[] = []
-  const caveats: string[] = ['以下结论全部基于模拟数据，仅用于原型演示']
+  const caveats: string[] = [serviceMode05F ? '以下结论基于所提供的账户数据，需人工复核' : '以下结论全部基于模拟数据，仅用于原型演示']
 
   // 1 · 爆款推广
   const top = products[0]
