@@ -157,12 +157,12 @@ export class Engine {
             const brand = ownedResource(this.store, owner, 'brands', input.brandId)
             const version = (brand.versions as Record<string, unknown>[]).find(v => v.id === input.brandRevision)
             ensure(version, 403, 'INVALID_REFERENCE', '品牌修订不存在')
-            input.context = { supplied: input.context ?? null, brandRevision: version }
+            input.brandSnapshot = version
           }
           if (input.kind === 'copy' && input.platforms?.length) {
             const platform = input.platforms[Math.floor(part.ordinal / (input.versions ?? 1))]
-            input.context = { supplied: input.context ?? null, batchVersion: part.ordinal % (input.versions ?? 1) + 1 }
-            input.platforms = [platform]; input.versions = 1; input.count = 1
+            input.batchVersion = part.ordinal % (input.versions ?? 1) + 1
+            input.targetPlatform = platform
           }
           const refs = this.assets.references(owner, input.referenceIds ?? [])
           await this.accept(job, part, await provider.submit(input, part.count, refs))

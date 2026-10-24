@@ -40,6 +40,7 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       }
       ensure(session,401,'SESSION_EXPIRED','请刷新后重新登录')
       if (mutating) ensure(req.headers['x-csrf-token'] === session.csrf,403,'CSRF','会话校验失败，请刷新')
+      if (mutating && req.headers['x-05f-owner'] !== undefined) ensure(req.headers['x-05f-owner'] === session.user.id,409,'ACCOUNT_CHANGED','账户已变化，原请求未执行；请刷新后重试')
       const owner = session.user.id, ip = req.socket.remoteAddress ?? 'unknown'
       const input = mutating ? await body(req,path === '/api/05f/assets' ? 14_000_000 : 2_100_000) : {}
       if (path === '/api/05f/auth/login' || path === '/api/05f/auth/register') {

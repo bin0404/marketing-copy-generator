@@ -1,10 +1,11 @@
+import type { CreationSelection05F } from '../../shared/creationInput05f'
 import { storageNotice } from '../../shared/storage'
 import { serviceMode05F } from '../../shared/service05f'
-import { useServiceGeneration05F, generationDraft05F, generateImages05F, uploadReference05F, selectGenerated05F } from './generationService05f'
+import { useServiceGeneration05F, generationDraft05F, creationDraft05F, useCreationEpoch05F, generateImages05F, uploadReference05F, selectGenerated05F } from './generationService05f'
 import { useBrandStore05F } from './brandStore05f'
 import { useSalesStore05F } from './salesStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Icon from '../../shared/Icon'
 import ProductArt from '../../shared/ProductArt'
 import { useGenerationDemo, type GenDemo } from '../../shared/motion'
@@ -28,15 +29,23 @@ const savedHM = (ed: Editor05F) => when05(ed.savedAt ?? '').replace('今天 ', '
  * The letter, history, favourite, export and save state read the shared P04 library store.
  */
 export default function Workbench05F() {
+  const creationEpoch = useCreationEpoch05F()
   const [versions, setVersions] = useState(versionRange05F.initial)
   const [, refreshChannels] = useState(0)
   const brandState = useBrandStore05F(), salesState = useSalesStore05F()
   const linkedBrand = brandState.brands.find(b => b.id === brandState.brief?.brandId)
   const linkedVersion = linkedBrand?.versions.find(v => v.label === brandState.brief?.version)
-  const gen = useServiceGeneration05F(versions, linkedBrand && linkedVersion ? {brandId:linkedBrand.id,revisionId:linkedVersion.id} : null, salesState.brief)
   const plan = plan05F(versions)
   const lib = useLibrary05F()
   const { editor } = lib
+  const selection: CreationSelection05F = {
+    platforms: orbit05F.map(c => c.name), versions,
+    platformRequirements: orbit05F.map(c => ({platform:c.name,kind:c.kind,length:c.limit})),
+    brand: linkedBrand && linkedVersion ? {brandId:linkedBrand.id,revisionId:linkedVersion.id} : null,
+    marketing: salesState.brief, campaign: editor.campaign, contentKind: editor.kind,
+  }
+  const gen = useServiceGeneration05F(selection)
+  useEffect(() => { if(serviceMode05F) setVersions(versionRange05F.initial) }, [creationEpoch])
   const work = workOf05F(lib.works, editor.workId)
   const [dialog, setDialog] = useState<'history' | 'export' | 'edit' | null>(null)
   const { toast, notify, clear } = useToast05F()
@@ -134,14 +143,14 @@ export default function Workbench05F() {
       }
     >
       <div className="relative flex h-full">
-        <Brief05F gen={gen} plan={plan} onVersions={v => { setVersions(v); refreshChannels(n => n+1) }} />
+        <Brief05F key={serviceMode05F ? creationEpoch : undefined} gen={gen} plan={plan} onVersions={v => { setVersions(v); refreshChannels(n => n+1) }} />
         <section className="relative flex min-w-0 flex-1 flex-col bg-[var(--paper)]">
           <DeskBar05F plan={plan} ed={editor} busy={gen.busy} onEdit={() => setDialog('edit')} />
           <Orbit05F gen={gen} plan={plan} />
           <StatusBar05F gen={gen} plan={plan} ed={editor} onCopy={copyAll} onSave={save} onView={toLibrary} />
           <LibToast05F toast={toast} onClose={clear} className="bottom-[54px] left-1/2 w-[540px] -translate-x-1/2" />
         </section>
-        <Assist05F gen={gen} images={editor.images} notify={notify} onDownload={() => setDialog('export')} />
+        <Assist05F selection={selection} gen={gen} images={editor.images} notify={notify} onDownload={() => setDialog('export')} />
         <div className="p02-root">
           {dialog === 'history' && (
             <HistoryDialog05F
@@ -162,6 +171,8 @@ export default function Workbench05F() {
 }
 
 function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVersions: (v: number) => void }) {
+  const creationEpoch = useCreationEpoch05F()
+  const initialPrompt = useRef(generationDraft05F.prompt)
   const { min, max } = versionRange05F
   const [uploaded, setUploaded] = useState<string|null>(null)
   const upload = () => {
@@ -179,7 +190,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
         <section>
           <Label05 text="自然语言需求" meta={`${request.text.length} / ${request.limit}`} />
           <div className="c05-card px-3.5 py-3 text-[13px] leading-[1.8]">
-            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" onBlur={e => { generationDraft05F.prompt = e.currentTarget.textContent ?? '' }}>{request.text}</span> : request.text}
+            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" onInput={e => creationDraft05F.setPrompt(e.currentTarget.innerText, creationEpoch)}>{initialPrompt.current.split('\n').map((line,i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</span> : request.text}
             <span className="c05-caret" />
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {tone.tags.map((t) => (
@@ -395,6 +406,7 @@ function StatusBar05F({
 }
 
 function Assist05F({
+  selection,
   gen,
   images,
   notify,
@@ -404,6 +416,7 @@ function Assist05F({
   images: LibImage05F[]
   notify: (t: string, tone?: 'ok' | 'warn') => void
   onDownload: () => void
+  selection: CreationSelection05F
 }) {
   return (
     <aside className="flex w-[288px] shrink-0 flex-col border-l border-[var(--line)] bg-[var(--foam)]">
@@ -413,7 +426,7 @@ function Assist05F({
       </div>
       <div className="flex flex-1 flex-col gap-3.5 px-5">
         <Score05F runId={gen.runId} />
-        <Images05F gen={gen} images={images} notify={notify} onDownload={onDownload} />
+        <Images05F selection={selection} gen={gen} images={images} notify={notify} onDownload={onDownload} />
         <Notes05F gen={gen} />
       </div>
     </aside>
@@ -452,6 +465,7 @@ function Score05F({ runId }: { runId: number }) {
 }
 
 function Images05F({
+  selection,
   gen,
   images,
   notify,
@@ -461,6 +475,7 @@ function Images05F({
   images: LibImage05F[]
   notify: (t: string, tone?: 'ok' | 'warn') => void
   onDownload: () => void
+  selection: CreationSelection05F
 }) {
   const { editor: imageEditor } = useLibrary05F()
   const [imageBusy,setImageBusy] = useState(false)
@@ -517,7 +532,7 @@ function Images05F({
           type="button"
           className="c05-field p04-fieldbtn flex-1 justify-center gap-1.5 text-[var(--mute)]"
           disabled={gen.busy || imageBusy}
-          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
+          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor,selection) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
         >
           <Icon name="refresh" size={14} />
           重新生成

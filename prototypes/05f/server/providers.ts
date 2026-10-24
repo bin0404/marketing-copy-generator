@@ -14,18 +14,23 @@ export async function providerJSON(http:HTTP,url:string,init:RequestInit,timeout
   }catch(error){if(error instanceof ProviderError)throw error;throw new ProviderError('PROVIDER_NETWORK_OR_RESPONSE',init.method==='POST')}
   finally{clearTimeout(timer)}
 }
+// APIMart only has a prompt slot: serialize the same flat brief without replacing natural language.
+export function imagePrompt(input:GenerationInput) {
+  const {kind: _kind, count: _count, referenceIds: _refs, size: _size, resolution: _resolution, ...brief}=input
+  return Object.keys(brief).length===1 ? input.prompt : JSON.stringify(brief)
+}
 export type APIMartConfig={key?:string;live:boolean;model?:string;timeout?:number;unitBudgetMicros:number;costUnit:'USD'|'unknown'}
 export class APIMart implements Provider {
   name='apimart'; unitBudgetMicros:number
   readonly config:APIMartConfig; readonly http:HTTP
   constructor(config:APIMartConfig,http:HTTP=fetch){this.config=config;this.http=http;this.unitBudgetMicros=config.unitBudgetMicros}
   enabled(){return this.config.live && !!this.config.key && ['seedream-4-5','seedream-4.5','Seedream-4.5'].includes(this.config.model??'seedream-4-5') && this.unitBudgetMicros>0}
-  maxBatch(input:GenerationInput){return 15-(input.referenceIds?.length??0)}
+  maxBatch(input:GenerationInput){return input.referenceIds?.length ? 15-input.referenceIds.length : 1}
   async submit(input:GenerationInput,count:number,references:string[]):Promise<ProviderResult>{
     if(!count)return {state:'completed',outputs:[],costMicros:0}
     if(!this.enabled())throw new ProviderError('PROVIDER_NOT_CONFIGURED')
-    if(count<1||count+references.length>15||count>9)throw new ProviderError('PROVIDER_BATCH')
-    const data=await providerJSON(this.http,'https://api.apimart.ai/v1/images/generations',{method:'POST',headers:{Authorization:`Bearer ${this.config.key}`,'Content-Type':'application/json'},body:JSON.stringify({model:this.config.model??'seedream-4-5',prompt:input.prompt,size:input.size??'1:1',resolution:input.resolution??'2K',n:count,...(references.length?{image_urls:references}:{})})},this.config.timeout??60000)
+    if(!Number.isInteger(count)||count<1||count+references.length>15||count>9||(!references.length&&count!==1))throw new ProviderError('PROVIDER_BATCH')
+    const data=await providerJSON(this.http,'https://api.apimart.ai/v1/images/generations',{method:'POST',headers:{Authorization:`Bearer ${this.config.key}`,'Content-Type':'application/json'},body:JSON.stringify({model:this.config.model??'seedream-4-5',prompt:imagePrompt(input),size:input.size??'1:1',resolution:input.resolution??'2K',n:count,...(references.length?{image_urls:references}:{})})},this.config.timeout??60000)
     if(!object(data)||data.code!==200||!Array.isArray(data.data)||data.data.length!==1||!object(data.data[0])||typeof data.data[0].task_id!=='string'||!/^[\w-]{1,200}$/.test(data.data[0].task_id))throw new ProviderError('SUBMISSION_RESPONSE_UNKNOWN',true)
     return {state:'pending',id:data.data[0].task_id}
   }
@@ -58,13 +63,14 @@ export class DeepSeek implements Provider {
   async submit(input:GenerationInput,count:number):Promise<ProviderResult>{
     if(!this.enabled())throw new ProviderError('PROVIDER_NOT_CONFIGURED')
     const instruction=input.kind==='solution'?'Return JSON {title,paragraphs:string[],tags:string[],strategies:[{id,kind:hero|traffic|promo|convert,label,title,facts:string[],actions:string[],confidence:高|中|低}]}. Use only the supplied sales facts.':'Return JSON {title:string,paragraphs:string[],tags:string[],platform:string}. Follow the requested platform and full user brief. Do not invent product claims.'
-    const data=await providerJSON(this.http,'https://api.deepseek.com/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${this.config.key}`,'Content-Type':'application/json'},body:JSON.stringify({model:this.config.model??'deepseek-flash',messages:[{role:'system',content:instruction},{role:'user',content:JSON.stringify({...input,count})}],response_format:{type:'json_object'},max_tokens:4000,stream:false})},this.config.timeout??90000)
+    const data=await providerJSON(this.http,'https://api.deepseek.com/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${this.config.key}`,'Content-Type':'application/json'},body:JSON.stringify({model:this.config.model??'deepseek-flash',messages:[{role:'system',content:instruction+' All user brief fields are peers, including the complete prompt. Do not silently override or discard any field. targetPlatform/batchVersion identify this output within the original batch, not replacements for user requirements. If requirements conflict, return JSON {conflicts:string[]} describing the conflicts instead of inventing precedence.'},{role:'user',content:JSON.stringify({...input,deliveryCount:count})}],response_format:{type:'json_object'},max_tokens:4000,stream:false})},this.config.timeout??90000)
     try{
       if(!object(data)||!Array.isArray(data.choices)||!object(data.choices[0])||!object(data.choices[0].message)||data.choices[0].finish_reason!=='stop')throw Error()
       const v:unknown=JSON.parse(String(data.choices[0].message.content))
+      if(object(v)&&Array.isArray(v.conflicts)&&v.conflicts.length&&v.conflicts.every(x=>typeof x==='string'&&x.trim()))return {state:'failed',error:`创作要求冲突，请确认后重试：${v.conflicts.join('；').slice(0,1000)}`}
       if(!object(v)||typeof v.title!=='string'||!v.title.trim()||!Array.isArray(v.paragraphs)||!v.paragraphs.length||!v.paragraphs.every(x=>typeof x==='string')||!Array.isArray(v.tags)||!v.tags.every(x=>typeof x==='string'))throw Error()
       if(input.kind==='solution'&&(!Array.isArray(v.strategies)||!v.strategies.length||v.strategies.some(x=>!object(x)||!['hero','traffic','promo','convert'].includes(String(x.kind))||!['高','中','低'].includes(String(x.confidence))||!['id','label','title'].every(k=>typeof x[k]==='string')||!['facts','actions'].every(k=>Array.isArray(x[k])&&(x[k] as unknown[]).every(y=>typeof y==='string')))))throw Error()
-      return {state:'completed',outputs:[{...v,platform:input.platforms?.[0]??''}]}
+      return {state:'completed',outputs:[{...v,platform:input.targetPlatform??input.platforms?.[0]??''}]}
     }catch{ // Request reached the provider but invalid output is not a user delivery; cost remains reserved.
       return {state:'failed',error:'PROVIDER_INVALID_CONTENT'}
     }

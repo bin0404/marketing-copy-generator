@@ -9,8 +9,8 @@ let queue: Promise<unknown> = Promise.resolve()
 export function registerDomain05F(name:string,domain:Domain) { domains.set(name,domain); if(serviceMode05F) domain.load(domain.empty()) }
 export function onAccount05F(fn:(value:Entitlement05F)=>void) { accounts.add(fn); if(session) fn(session) }
 export const serverAccount05F = () => session
-export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string):Promise<T> {
-  const res = await fetch(`/api/05f${path}`,{signal:AbortSignal.timeout(30000),method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
+export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string,expectedOwner=session?.user.id):Promise<T> {
+  const res = await fetch(`/api/05f${path}`,{signal:AbortSignal.timeout(30000),method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{}),...(method!=='GET'&&expectedOwner?{'X-05F-Owner':expectedOwner}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
   const data = await res.json()
   if(!res.ok) { const error = new Error(data.error?.message ?? '服务请求失败，修改未确认保存'); Object.assign(error,{status:res.status,code:data.error?.code}); throw error }
   return data

@@ -1,5 +1,6 @@
 // Author: 李斌. Approved Issue #9 policy; prices do not enable payment.
 import { createHash } from 'node:crypto'
+import { creationTextFields05F, creationListFields05F, type CreationFields05F } from '../src/shared/creationInput05f.ts'
 
 export type Tier = 'guest' | 'free' | 'professional' | 'merchant'
 export type Gate = 'copy' | 'image' | 'solution'
@@ -43,10 +44,11 @@ export function integer(value: unknown, min: number, max: number): number {
   ensure(Number.isSafeInteger(value) && Number(value) >= min && Number(value) <= max, 400, 'INVALID_INPUT', '数量不合法')
   return Number(value)
 }
-export type GenerationInput = {
+export type GenerationInput = CreationFields05F & {
   kind: Gate; prompt: string; count: number; platforms?: string[]; versions?: number
   size?: string; resolution?: string; referenceIds?: string[]; brandId?: string; brandRevision?: string
   marketing?: unknown; context?: unknown
+  brandSnapshot?: unknown; targetPlatform?: string; batchVersion?: number
 }
 export function generationInput(raw: unknown): GenerationInput {
   ensure(object(raw), 400, 'INVALID_INPUT', '请求格式不合法')
@@ -55,16 +57,18 @@ export function generationInput(raw: unknown): GenerationInput {
   const prompt = text(raw.prompt, 16000)
   ensure(prompt.trim() || (kind === 'image' && raw.count === 0), 400, 'INVALID_INPUT', '请输入生成需求')
   const out: GenerationInput = { kind, prompt, count: integer(raw.count, kind === 'image' ? 0 : 1, kind === 'image' ? 9 : 40) }
-  if (kind === 'copy') {
-    ensure(Array.isArray(raw.platforms) && raw.platforms.length >= 1 && raw.platforms.length <= 8, 400, 'INVALID_INPUT', '请选择发布平台')
+  if (kind === 'copy' || raw.platforms !== undefined) {
+    ensure(Array.isArray(raw.platforms) && raw.platforms.length >= (kind === 'copy' ? 1 : 0) && raw.platforms.length <= 8, 400, 'INVALID_INPUT', '请选择发布平台')
     out.platforms = raw.platforms.map(x => text(x, 60)); out.versions = integer(raw.versions, 1, 5)
-    ensure(new Set(out.platforms).size === out.platforms.length && out.count === out.platforms.length * out.versions, 400, 'INVALID_INPUT', '平台与版本计量不一致')
+    ensure(new Set(out.platforms).size === out.platforms.length && (kind !== 'copy' || out.count === out.platforms.length * out.versions), 400, 'INVALID_INPUT', '平台与版本计量不一致')
   }
   if (kind === 'image') {
     out.size = typeof raw.size === 'string' ? raw.size : '1:1'
     out.resolution = typeof raw.resolution === 'string' ? raw.resolution : '2K'
     ensure(['1:1','4:3','3:4','16:9','9:16','3:2','2:3','2:1','1:2','21:9','9:21','auto'].includes(out.size), 400, 'IMAGE_SIZE', '图片比例不受支持')
     ensure(['2K', '4K'].includes(out.resolution), 400, 'IMAGE_RESOLUTION', 'Seedream 4.5 仅支持 2K/4K')
+  }
+  if (kind === 'image' || raw.referenceIds !== undefined) {
     ensure(raw.referenceIds === undefined || Array.isArray(raw.referenceIds), 400, 'INVALID_INPUT', '参考图格式不合法')
     out.referenceIds = ((raw.referenceIds ?? []) as unknown[]).map(x => { ensure(idOK(x), 400, 'INVALID_INPUT', '参考图 ID 不合法'); return x })
     ensure(out.referenceIds.length <= 14 && new Set(out.referenceIds).size === out.referenceIds.length, 400, 'REFERENCE_LIMIT', '参考图数量不合法')
@@ -73,6 +77,29 @@ export function generationInput(raw: unknown): GenerationInput {
   if (raw.brandId !== undefined) {
     ensure(idOK(raw.brandId) && idOK(raw.brandRevision), 400, 'INVALID_REFERENCE', '品牌引用不合法')
     out.brandId = raw.brandId; out.brandRevision = raw.brandRevision
+  }
+  for (const key of creationTextFields05F) if (raw[key] !== undefined) out[key] = text(raw[key], 2000)
+  for (const key of creationListFields05F) if (raw[key] !== undefined) {
+    ensure(Array.isArray(raw[key]) && raw[key].length <= 100, 400, 'INVALID_INPUT', '创作字段列表不合法')
+    out[key] = raw[key].map(value => text(value, 1000))
+  }
+  if (raw.toneTraits !== undefined) {
+    ensure(Array.isArray(raw.toneTraits) && raw.toneTraits.length <= 50, 400, 'INVALID_INPUT', '语气强度格式不合法')
+    out.toneTraits = raw.toneTraits.map(value => {
+      ensure(object(value), 400, 'INVALID_INPUT', '语气强度格式不合法')
+      return { label: text(value.label, 100), value: integer(value.value, 0, 100) }
+    })
+  }
+  if (raw.imageDimensions !== undefined) {
+    ensure(object(raw.imageDimensions), 400, 'INVALID_INPUT', '图片尺寸格式不合法')
+    out.imageDimensions = { width: integer(raw.imageDimensions.width, 1, 16384), height: integer(raw.imageDimensions.height, 1, 16384) }
+  }
+  if (raw.platformRequirements !== undefined) {
+    ensure(Array.isArray(raw.platformRequirements) && raw.platformRequirements.length <= 8, 400, 'INVALID_INPUT', '平台要求格式不合法')
+    out.platformRequirements = raw.platformRequirements.map(value => {
+      ensure(object(value), 400, 'INVALID_INPUT', '平台要求格式不合法')
+      return { platform: text(value.platform, 60), kind: text(value.kind, 100), length: text(value.length, 100) }
+    })
   }
   // Preserve the full user-supplied context; never silently replace it with a template.
   if (raw.context !== undefined) { ensure(canonical(raw.context).length <= 24000, 400, 'INVALID_INPUT', '上下文过长'); out.context = raw.context }

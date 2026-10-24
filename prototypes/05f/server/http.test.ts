@@ -26,6 +26,13 @@ test('HTTP 身份/CSRF/越权/权益门禁；P02 P03 P04 持久化及历史保�
  assert.equal((await a.call('/state/sales','PUT',{rev:0,value:sales},{'Idempotency-Key':'guest-save'})).status,403)
  const ar=await a.call('/auth/register','POST',{contact:'a@local.test',password:'password123',nickname:'账户甲',tier:'merchant'});assert.equal(ar.data.user.tier,'free');const owner=ar.data.user.id
  await b.call('/auth/register','POST',{contact:'b@local.test',password:'password123',nickname:'账户乙'})
+ // Simulate cookie switching to B after A captured a draft: reject before job/quota/asset mutation.
+ const beforeJobs=store.all('SELECT * FROM jobs').length, beforeAssets=store.all('SELECT * FROM assets').length
+ const staleJob=await b.call('/jobs','POST',{kind:'copy',prompt:'账户甲私密内容',count:1,platforms:['小红书'],versions:1},{'Idempotency-Key':'stale-owner','X-05F-Owner':owner})
+ assert.equal(staleJob.status,409);assert.equal(staleJob.data.error.code,'ACCOUNT_CHANGED')
+ assert.equal((await b.call('/assets','POST',{base64:'ignored'},{'X-05F-Owner':owner})).status,409)
+ assert.equal(store.all('SELECT * FROM jobs').length,beforeJobs);assert.equal(store.all('SELECT * FROM assets').length,beforeAssets)
+ assert.equal((await b.call('/entitlements')).data.gates.copy.reserved,0)
  assert.equal((await a.call('/profile','PUT',{nickname:'恶意'}, {Origin:'https://evil.invalid'})).status,403)
  assert.equal((await a.call('/profile','PUT',{nickname:'恶意'}, {'X-CSRF-Token':'invalid'})).status,403)
  assert.equal((await a.call('/jobs','POST',{kind:'image',count:1,prompt:'图片'}, {'Idempotency-Key':'free-image'})).status,403)
