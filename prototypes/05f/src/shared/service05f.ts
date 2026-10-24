@@ -1,0 +1,62 @@
+import { storageNotice } from './storage'
+export const serviceMode05F = import.meta.env?.VITE_05F_SERVER === 'true'
+export type Entitlement05F = { user: { id: string; tier: 'guest'|'free'|'professional'|'merchant'; nickname: string; contact: string|null; profile: Record<string,string>; since: number; expiresAt: number|null }; gates: Record<'copy'|'image'|'solution',{limit:number;used:number;reserved:number;remaining:number;resetAt:string;daily:boolean}>; plan: {monthCny:number;yearCny:number}; csrf?:string }
+let session: Entitlement05F | null = null, csrf = ''
+const accounts = new Set<(value:Entitlement05F)=>void>()
+type Domain = { read:()=>unknown; load:(value:any)=>void; empty:()=>unknown }
+const domains = new Map<string,Domain>(), revisions = new Map<string,number>()
+let queue: Promise<unknown> = Promise.resolve()
+export function registerDomain05F(name:string,domain:Domain) { domains.set(name,domain); if(serviceMode05F) domain.load(domain.empty()) }
+export function onAccount05F(fn:(value:Entitlement05F)=>void) { accounts.add(fn); if(session) fn(session) }
+export const serverAccount05F = () => session
+export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string):Promise<T> {
+  const res = await fetch(`/api/05f${path}`,{method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
+  const data = await res.json()
+  if(!res.ok) throw new Error(data.error?.message ?? '服务请求失败，修改未确认保存')
+  return data
+}
+function account(value:Entitlement05F) { session=value; if(value.csrf) csrf=value.csrf; accounts.forEach(fn=>fn(value)) }
+export async function refreshEntitlements05F() { account(await api05F('/entitlements')) }
+export async function hydrate05F() {
+  const next = await api05F<Entitlement05F>('/session')
+  const snapshots = await Promise.all([...domains].map(async ([name,d]) => [name,next.user.tier==='guest'?{rev:0,value:null}:await api05F(`/state/${name}`),d] as const))
+  account(next)
+  for(const [name,s,d] of snapshots) { revisions.set(name,s.rev); let value=s.value ?? d.empty(); if(next.user.tier==='guest') { try { value=JSON.parse(window.sessionStorage.getItem(`yb05f-guest:${next.user.id}:${name}`) ?? 'null') ?? value } catch { storageNotice('访客草稿损坏，已恢复空草稿') } } d.load(value) }
+}
+export async function auth05F(kind:'login'|'register'|'logout',value:unknown={}) {
+  await queue
+  await api05F(`/auth/${kind}`,'POST',value)
+  // Never import the previous browser identity's drafts into a different account.
+  for(const d of domains.values()) d.load(d.empty())
+  await hydrate05F()
+}
+export async function profile05F(value:unknown) { account(await api05F('/profile','PUT',value)) }
+export function cloudActions05F<T extends Record<string,(...args:any[])=>any>>(name:string,actions:T,local:string[]=[]):T {
+  return new Proxy(actions,{get(target,key:string) {
+    const fn = target[key]; if(typeof fn!=='function'||!serviceMode05F||local.includes(key)) return fn
+    return (...args:unknown[]) => {
+      const task = async () => {
+        const domain = domains.get(name)!, before=structuredClone(domain.read()), owner=session?.user.id
+        try {
+          if(!session) throw new Error('服务尚未连接，请刷新重试')
+          const result = fn(...args)
+          if(result===null || result==='failed') return result
+          const candidate=structuredClone(domain.read())
+          domain.load(before)
+          if(session.user.tier==='guest') {
+            // Isolated, tab-local visitor drafts only; never a fake account cloud save.
+            window.sessionStorage.setItem(`yb05f-guest:${owner}:${name}`,JSON.stringify(candidate))
+            domain.load(candidate); return result
+          }
+          const saved = await api05F(`/state/${name}`,'PUT',{rev:revisions.get(name)??0,value:candidate},crypto.randomUUID())
+          if(session?.user.id!==owner) throw new Error('账户已变化，请刷新')
+          revisions.set(name,saved.rev); domain.load(saved.value); return result
+        } catch(e) { domain.load(before); storageNotice(e instanceof Error?e.message:'保存失败'); return null }
+      }
+      const result=queue.then(task,task); queue=result; return result
+    }
+  }})
+}
+// Wrappers are synchronous in the unchanged design preview and awaitable in service mode.
+// UI callers always await mutation results; the prototype's synchronous audit API remains compatible.
+if(typeof window!=='undefined' && serviceMode05F) window.addEventListener('focus',()=> { void refreshEntitlements05F().catch(()=>storageNotice('账户状态刷新失败，请刷新页面重试')) })

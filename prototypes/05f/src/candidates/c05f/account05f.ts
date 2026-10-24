@@ -1,3 +1,5 @@
+import { serviceMode05F, serverAccount05F } from '../../shared/service05f'
+import type { Account05F } from './accountStore05f'
 /**
  * P05 我的账户 — prototype metadata only. Every price, quota and benefit here is a 示例 value used to
  * demonstrate the flows: no real authentication, payment or model API stands behind any of it.
@@ -16,7 +18,7 @@ export const tierMeta05F: Record<Tier05F, { label: string; plan: string; note: s
 /** Sample membership expiry, matching the shared prototype user (content.ts). */
 export const MEMBER_UNTIL = '2027.03.18'
 
-export type Quota05F = { limit: number; unit: string; period: '今日' | '本月' }
+export type Quota05F = { resetAt?: string; limit: number; unit: string; period: '今日' | '本月' }
 export type GateMeta05F = { id: Gate05F; name: string; desc: string; icon: string; quota: Record<Tier05F, Quota05F | null> }
 
 const day = (limit: number, unit: string): Quota05F => ({ limit, unit, period: '今日' })
@@ -51,7 +53,7 @@ export const gateById05F = Object.fromEntries(gates05F.map((g) => [g.id, g])) as
 /** The lowest identity that may use a gated feature. */
 export const minTier05F = (gate: Gate05F): Tier05F => tiers05F.find((t) => gateById05F[gate].quota[t]) ?? 'member'
 export const fmtQuota05F = (q: Quota05F) => `${q.period} ${q.limit.toLocaleString('zh-CN')} ${q.unit}`
-export const resetText05F = (q: Quota05F) => (q.period === '今日' ? '次日 00:00 重置' : '下月 1 日重置')
+export const resetText05F = (q: Quota05F) => q.resetAt ? `北京时间 ${new Date(q.resetAt).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai',hour12:false})} 重置` : (q.period === '今日' ? '次日 00:00 重置' : '下月 1 日重置')
 
 export type Benefit05F = { name: string; gated?: boolean; values: Record<Tier05F, boolean | string> }
 
@@ -67,8 +69,8 @@ export const benefits05F: Benefit05F[] = [
 ]
 
 export const plans05F = [
-  { id: 'year', name: '年度会员', price: '¥588', per: '/年', note: '折合 ¥49/月 · 比按月开通省 ¥228', tag: '推荐' },
-  { id: 'month', name: '月度会员', price: '¥68', per: '/月', note: '按月开通，可随时停止续费', tag: '' },
+  { id: 'year', name: '年度会员', get price() { return serviceMode05F ? `¥${serverAccount05F()?.user.tier === 'merchant' ? 899 : 329}` : '¥588' }, per: '/年', get note() { return serviceMode05F ? '按月发放权益 · 购买未开放' : '折合 ¥49/月 · 比按月开通省 ¥228' }, tag: '推荐' },
+  { id: 'month', name: '月度会员', get price() { return serviceMode05F ? `¥${serverAccount05F()?.user.tier === 'merchant' ? 99 : 39}` : '¥68' }, per: '/月', note: '按月开通，可随时停止续费', tag: '' },
 ] as const
 export type PlanId05F = (typeof plans05F)[number]['id']
 
@@ -227,3 +229,8 @@ export const videos05F = [
   { title: '品牌中心与作品库', length: '约 8 分钟' },
   { title: '营销分析：导入销售数据', length: '约 6 分钟' },
 ]
+
+export function quotaFor05F(acc: Account05F, gate: Gate05F): Quota05F | null {
+  const q = acc.server?.gates[gate]
+  return q ? q.limit ? {limit:q.limit,unit:gate==='image'?'张':gate==='solution'?'份':'份',period:q.daily?'今日':'本月',resetAt:q.resetAt}:null : gateById05F[gate].quota[acc.tier]
+}

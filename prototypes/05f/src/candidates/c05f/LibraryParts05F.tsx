@@ -37,6 +37,7 @@ export function PlatformBadge05F({ platform, kind }: { platform: string; kind?: 
 
 /** A library image. The live SVG is tagged so PNG export can rasterise exactly what is on screen. */
 export function Art05F({ im, label }: { im: LibImage05F; label?: string }) {
+  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) return <img src={im.url} alt={label ?? im.label} className="size-full object-contain" />
   if (im.expired) {
     return (
       <div className="p04-expired" role="img" aria-label={`${im.label}：图片已过期`}>
@@ -413,8 +414,8 @@ export function useGuard05F() {
       target={pending.target}
       verb={pending.verb}
       onClose={() => setPending(null)}
-      onSave={() => {
-        const saved = libraryActions05F.saveEditor()
+      onSave={async () => {
+        const saved = (await libraryActions05F.saveEditor())
         if (!saved) return
         setPending(null)
         pending.run(saved)

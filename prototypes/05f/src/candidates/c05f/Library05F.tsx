@@ -104,16 +104,16 @@ export default function Library05F() {
     return out.sort(by[sort])
   }, [works, tab, q, platform, imgF, sort])
 
-  const fav = (w: Work05F) => {
-    const on = libraryActions05F.toggleFavorite(w.id)
+  const fav = async (w: Work05F) => {
+    const on = (await libraryActions05F.toggleFavorite(w.id))
     if (on === null) return
     notify(on ? `已收藏「${short05(curOf(w).title, 10)}」· 在「我的收藏」中查看` : `已取消收藏「${short05(curOf(w).title, 10)}」`)
   }
   const restore = (w: Work05F, v: WorkVersion05F) => {
     const viewer = w.role !== 'owner'
     const target = `「${short05(v.title, 10)}」${v.label}`
-    guard(target, viewer ? '复制' : '恢复', (saved) => {
-      if (!libraryActions05F.restore(w.id, v.id, viewer)) return
+    guard(target, viewer ? '复制' : '恢复', async (saved) => {
+      if (!(await libraryActions05F.restore(w.id, v.id, viewer))) return
       // Saving first into this same work appends a version, so v is no longer its current version.
       const isCurrent = v.id === w.currentId && saved?.work.id !== w.id
       const tail = viewer ? ' · 这是你的新草稿，原作不受影响' : isCurrent ? '' : ` · 保存后生成新版本，${v.label} 保留`
@@ -129,14 +129,14 @@ export default function Library05F() {
     platform: cPlatform,
   })
   const openComposition = () =>
-    guard('组合内容', '打开', (saved) => {
-      if (!libraryActions05F.openComposition(composition())) return
+    guard('组合内容', '打开', async (saved) => {
+      if (!(await libraryActions05F.openComposition(composition()))) return
       setSel(emptySel05F)
       libraryActions05F.notify('create', `已将组合内容打开到创作工作台 · 尚未保存${saved ? ` · 原内容已存为 ${saved.version.label}` : ''}`)
       window.location.hash = '#/fusion'
     })
-  const saveComposition = () => {
-    const w = libraryActions05F.saveComposition(composition())
+  const saveComposition = async () => {
+    const w = (await libraryActions05F.saveComposition(composition()))
     if (!w) return
     setSel(emptySel05F)
     setTab('works')
@@ -351,8 +351,8 @@ export default function Library05F() {
                   setDialog(null)
                   notify('已取消删除，作品保持不变')
                 }}
-                onConfirm={() => {
-                  if (!libraryActions05F.removeWork(w.id)) return
+                onConfirm={async () => {
+                  if (!(await libraryActions05F.removeWork(w.id))) return
                   setDialog(null)
                   setOpenId(null)
                   notify(`已删除「${short05(curOf(w).title, 10)}」· 暂存片段已保留`)
@@ -373,8 +373,8 @@ export default function Library05F() {
                 <button
                   type="button"
                   className="p02-btn"
-                  onClick={() => {
-                    if (!libraryActions05F.reset()) return
+                  onClick={async () => {
+                    if (!(await libraryActions05F.reset())) return
                     setDialog(null)
                     setOpenId(null)
                     setSel(emptySel05F)
@@ -555,8 +555,8 @@ function SidePanel05F({ works, stashCount, onOpenWork, notify }: { works: Work05
   const favs = works.filter((w) => w.favorite).length
   const per = Object.keys(platformKinds05).map((p) => ({ p, n: works.filter((w) => w.platform === p).length }))
   const maxN = Math.max(1, ...per.map((x) => x.n))
-  const save = () => {
-    const r = libraryActions05F.saveEditor()
+  const save = async () => {
+    const r = (await libraryActions05F.saveEditor())
     if (r) notify(r.created ? `已保存为新作品「${short05(r.version.title, 10)}」v1` : `已保存到作品库 · ${r.version.label}`)
   }
   const today = works.filter((w) => updatedOf(w).startsWith(today05())).length

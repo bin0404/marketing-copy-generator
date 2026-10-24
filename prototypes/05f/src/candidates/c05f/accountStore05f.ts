@@ -1,3 +1,5 @@
+import { auth05F, profile05F, onAccount05F, serviceMode05F, type Entitlement05F } from '../../shared/service05f'
+import { storageNotice } from '../../shared/storage'
 import { saveStorage } from '../../shared/storage'
 import { useSyncExternalStore } from 'react'
 import { user } from '../../shared/content'
@@ -12,6 +14,7 @@ import type { Gate05F, Tier05F } from './account05f'
 export type Profile05F = { nickname: string; contact: string; role: string; brand: string; bio: string }
 export type Usage05F = Record<Tier05F, Record<Gate05F, number>>
 export type Account05F = {
+  server?: Entitlement05F
   tier: Tier05F
   /** Identity restored by 登录: the level of the account saved in this browser. */
   savedTier: Exclude<Tier05F, 'guest'>
@@ -107,7 +110,7 @@ function readPrefs(): Prefs05F {
 }
 
 const browser = typeof window !== 'undefined'
-let account: Account05F = browser ? readAccount() : seedAccount()
+let account: Account05F = serviceMode05F ? { ...seedAccount(), tier:'guest', savedTier:'free', profile:{nickname:'访客',contact:'',role:'',brand:'',bio:''},usage:{guest:zero(),free:zero(),member:zero()} } : browser ? readAccount() : seedAccount()
 let prefs: Prefs05F = browser ? readPrefs() : { ...defaultPrefs05F }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
@@ -147,7 +150,7 @@ if (browser) {
   window.addEventListener('storage', (e) => {
     if (e.storageArea && e.storageArea !== window.localStorage) return
     if (e.key !== null && e.key !== ACCOUNT_KEY && e.key !== PREFS_KEY) return
-    if (e.key !== PREFS_KEY) account = { ...readAccount(), failNext: account.failNext }
+    if (!serviceMode05F && e.key !== PREFS_KEY) account = { ...readAccount(), failNext: account.failNext }
     if (e.key !== ACCOUNT_KEY) {
       prefs = readPrefs()
       applyPrefs()
@@ -164,12 +167,15 @@ const today = () => {
 export const accountActions05F = {
   /** 原型测试 identity switch; a signed-in identity also becomes the saved one. */
   simulate(tier: Tier05F) {
+    if (serviceMode05F) { storageNotice('服务模式禁止模拟身份'); return false }
     return setAccount(tier === 'guest' ? { tier } : { tier, savedTier: tier })
   },
-  login() {
+  login(contact = '', password = '') {
+    if (serviceMode05F) return serviceAuth(() => auth05F('login', {contact,password}))
     return setAccount({ tier: account.savedTier })
   },
-  register(p: { nickname: string; contact: string }) {
+  register(p: { nickname: string; contact: string; password?: string }) {
+    if (serviceMode05F) return serviceAuth(() => auth05F('register', p))
     return setAccount({
       tier: 'free',
       savedTier: 'free',
@@ -179,20 +185,25 @@ export const accountActions05F = {
     })
   },
   logout() {
+    if (serviceMode05F) return serviceAuth(() => auth05F('logout'))
     return setAccount({ tier: 'guest' })
   },
   saveProfile(profile: Profile05F) {
+    if (serviceMode05F) return serviceAuth(() => profile05F(profile))
     return setAccount({ profile })
   },
   upgrade() {
+    if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }
     return setAccount({ tier: 'member', savedTier: 'member' })
   },
   use(gate: Gate05F) {
+    if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }
     const t = account.tier
     const cur = account.usage[t]
     return setAccount({ usage: { ...account.usage, [t]: { ...cur, [gate]: cur[gate] + 1 } } })
   },
   resetUsage() {
+    if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }
     return setAccount({ usage: { ...account.usage, [account.tier]: zero() } })
   },
   setFailNext(on: boolean) {
@@ -207,6 +218,7 @@ export const accountActions05F = {
     return true
   },
   reset() {
+    if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }
     return setAccount(seedAccount())
   },
 }
@@ -227,3 +239,12 @@ export const getPrefs05F = () => prefs
 
 /** New operations use the active identity; historical records are never rewritten. */
 export const currentAuthor05F = () => account.tier === 'guest' ? '访客' : account.profile.nickname
+
+async function serviceAuth(action:()=>Promise<void>) { try { await action(); return true } catch(e) { storageNotice(e instanceof Error ? e.message : '服务操作失败'); return false } }
+onAccount05F(server => {
+  const t = server.user.tier === 'professional' || server.user.tier === 'merchant' ? 'member' : server.user.tier
+  account = { ...account, server, tier: t, savedTier: t === 'guest' ? 'free' : t,
+    profile: { nickname: server.user.nickname, contact: server.user.contact ?? '', role:'', brand:'',bio:'',...server.user.profile },
+    since: new Date(server.user.since).toLocaleDateString('zh-CN'), usage: {guest:zero(),free:zero(),member:zero(),[t]:Object.fromEntries(Object.entries(server.gates).map(([k,v])=>[k,v.used+v.reserved]))}, failNext:false }
+  emit()
+})

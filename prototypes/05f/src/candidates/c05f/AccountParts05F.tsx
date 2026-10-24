@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../shared/service05f'
 import { STORAGE_FAILURE } from '../../shared/storage'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -225,10 +226,10 @@ export function useRun05F(delay = 900) {
     (ok: () => void, fail: () => void) => {
       window.clearTimeout(timer.current)
       setBusy(true)
-      timer.current = window.setTimeout(() => {
+      timer.current = window.setTimeout(async () => {
         setBusy(false)
         if (accountActions05F.takeFailure()) fail()
-        else ok()
+        else { setBusy(true); try { await ok() } catch { fail() } finally { setBusy(false) } }
       }, delay)
     },
     [delay],
@@ -302,14 +303,14 @@ export function AuthDialog05F({
     if (busy || Object.keys(err).length) return
     setFailed('')
     run(
-      () => {
+      async () => {
         if (reg) {
           const name = v.nickname.trim()
-          if (!accountActions05F.register({ nickname: name, contact: v.contact.trim() })) { setFailed(STORAGE_FAILURE); return }
-          feedback(`注册成功（模拟）· 欢迎你，${name}！当前为注册用户，已可使用 AI 图片生成`, 'success')
+          if (!(await accountActions05F.register({ nickname: name, contact: v.contact.trim(), password: v.password }))) { setFailed(STORAGE_FAILURE); return }
+          feedback(serviceMode05F ? `注册成功 · 欢迎你，${name}！` : `注册成功（模拟）· 欢迎你，${name}！当前为注册用户，已可使用 AI 图片生成`, 'success')
         } else {
-          if (!accountActions05F.login()) { setFailed(STORAGE_FAILURE); return }
-          feedback(`登录成功（模拟）· 欢迎回来，${savedName}`, 'success')
+          if (!(await accountActions05F.login(v.contact.trim(), v.password))) { setFailed(STORAGE_FAILURE); return }
+          feedback(serviceMode05F ? '登录成功' : `登录成功（模拟）· 欢迎回来，${savedName}`, 'success')
         }
         onClose()
       },
@@ -468,8 +469,8 @@ export function ProfileDialog05F({ profile, onClose, feedback }: { profile: Prof
     const next = { nickname: n, contact: v.contact.trim(), role: v.role, brand: v.brand.trim(), bio: v.bio.trim() }
     setFailed('')
     run(
-      () => {
-        if (!accountActions05F.saveProfile(next)) { setFailed(STORAGE_FAILURE); return }
+      async () => {
+        if (!(await accountActions05F.saveProfile(next))) { setFailed(STORAGE_FAILURE); return }
         feedback('资料已保存 · 页头头像与昵称已同步更新', 'success')
         onClose()
       },
@@ -588,8 +589,8 @@ export function LogoutDialog05F({ name, onClose, feedback }: { name: string; onC
   const go = () => {
     setFailed('')
     run(
-      () => {
-        if (!accountActions05F.logout()) { setFailed(STORAGE_FAILURE); return }
+      async () => {
+        if (!(await accountActions05F.logout())) { setFailed(STORAGE_FAILURE); return }
         feedback('已退出登录 · 当前为访客，仍可使用基础文案生成', 'success')
         onClose()
       },

@@ -77,7 +77,7 @@ export function StyleTab05F({
             去上传参考文案
           </button>
           {canEdit && (
-            <button type="button" className="c05-outline" onClick={() => brandActions05F.startDraft(bd.id)}>
+            <button type="button" className="c05-outline" onClick={async () => (await brandActions05F.startDraft(bd.id))}>
               <Icon name="pen" size={14} />
               从空白开始
             </button>
@@ -90,7 +90,7 @@ export function StyleTab05F({
   const style = (draft ? draft.style : ver!.style) as Style05F
   const base = draft ? (bd.versions.find((v) => v.id === draft.baseId)?.style ?? null) : null
   const editable = !!draft && canEdit
-  const edit = (fn: (s: Style05F) => Style05F) => brandActions05F.editDraft(bd.id, fn)
+  const edit = async (fn: (s: Style05F) => Style05F) => (await brandActions05F.editDraft(bd.id, fn))
   const onRules = style.rules.filter((x) => x.on).length
   const isNewRule = (id: string) => !!draft && !!base && !base.rules.some((x) => x.id === id)
   useAccount05F()
@@ -113,9 +113,9 @@ export function StyleTab05F({
                   type="button"
                   className="c05-ghost p03-sm"
                   data-danger={discard}
-                  onClick={() => {
+                  onClick={async () => {
                     if (!discard) return setDiscard(true)
-                    brandActions05F.setDraft(bd.id, null)
+                    ;(await brandActions05F.setDraft(bd.id, null))
                     notify(`已放弃 ${label} 草稿，${cur ? `仍使用 ${cur.label}` : '风格规则未建立'}`)
                   }}
                 >
@@ -155,8 +155,8 @@ export function StyleTab05F({
                 <button
                   type="button"
                   className="c05-outline"
-                  onClick={() => {
-                    brandActions05F.setCurrent(bd.id, viewed.id)
+                  onClick={async () => {
+                    ;(await brandActions05F.setCurrent(bd.id, viewed.id))
                     notify(`已恢复 ${viewed.label} 为当前版本，其他版本仍保留在记录中`)
                   }}
                 >
@@ -172,8 +172,8 @@ export function StyleTab05F({
                 <button
                   type="button"
                   className="c05-outline"
-                  onClick={() => {
-                    brandActions05F.startDraft(bd.id)
+                  onClick={async () => {
+                    ;(await brandActions05F.startDraft(bd.id))
                     onView(null)
                   }}
                 >
@@ -551,8 +551,8 @@ export function Versions05F({
                       <button
                         type="button"
                         className="c05-ghost p03-sm"
-                        onClick={() => {
-                          brandActions05F.setCurrent(bd.id, v.id)
+                        onClick={async () => {
+                          ;(await brandActions05F.setCurrent(bd.id, v.id))
                           setCmp(null)
                           notify(`已恢复 ${v.label} 为当前版本${linked && linked.version !== v.label ? `；P01 仍使用 ${linked.version}，下一次「用于创作」时生效` : ''}`)
                         }}
@@ -569,8 +569,8 @@ export function Versions05F({
                   <button
                     type="button"
                     className="c05-outline p03-sm ml-auto"
-                    onClick={() => {
-                      if (!brandActions05F.setBrief(briefOf05F(bd, v))) return
+                    onClick={async () => {
+                      if (!(await brandActions05F.setBrief(briefOf05F(bd, v)))) return
                       window.location.hash = '#/fusion'
                     }}
                   >
@@ -619,8 +619,8 @@ export function PublishDialog05F({ bd, brief, onClose, onDone }: { bd: Brand05F;
   const [saving, setSaving] = useState(false)
   useEffect(() => {
     if (!saving) return
-    const t = window.setTimeout(() => {
-      const v = brandActions05F.publish(bd.id, note.trim() || '确认风格规则', switchP01)
+    const t = window.setTimeout(async () => {
+      const v = (await brandActions05F.publish(bd.id, note.trim() || '确认风格规则', switchP01))
       if (!v) { setSaving(false); return }
       onDone(v, switchP01)
     }, 560)

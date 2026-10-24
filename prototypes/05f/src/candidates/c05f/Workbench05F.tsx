@@ -1,3 +1,7 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { useServiceGeneration05F, generationDraft05F, generateImages05F } from './generationService05f'
+import { useBrandStore05F } from './brandStore05f'
+import { useSalesStore05F } from './salesStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useEffect, useState } from 'react'
 import Icon from '../../shared/Icon'
@@ -23,8 +27,10 @@ const savedHM = (ed: Editor05F) => when05(ed.savedAt ?? '').replace('今天 ', '
  * The letter, history, favourite, export and save state read the shared P04 library store.
  */
 export default function Workbench05F() {
-  const gen = useGenerationDemo()
   const [versions, setVersions] = useState(versionRange05F.initial)
+  const [, refreshChannels] = useState(0)
+  const brandState = useBrandStore05F(), salesState = useSalesStore05F()
+  const gen = useServiceGeneration05F(versions, brandState.brief, salesState.brief)
   const plan = plan05F(versions)
   const lib = useLibrary05F()
   const { editor } = lib
@@ -36,7 +42,7 @@ export default function Workbench05F() {
 
   // A finished run is new content that is not in the library yet; the run timeline itself is untouched.
   useEffect(() => {
-    if (gen.runId > 0) libraryActions05F.markGenerated(plan.total)
+    if (!serviceMode05F && gen.runId > 0) libraryActions05F.markGenerated(plan.total)
   }, [gen.runId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (lib.notice?.to !== 'create') return
@@ -53,14 +59,14 @@ export default function Workbench05F() {
     kind: editor.kind,
     label: editor.dirty ? '未保存草稿' : (editor.baseLabel ?? '草稿'),
   }
-  const save = () => {
-    const r = libraryActions05F.saveEditor()
+  const save = async () => {
+    const r = (await libraryActions05F.saveEditor())
     if (r) notify(r.created ? '已保存为新作品 v1 · 可在作品库「历史作品」中查看' : `已保存到作品库 · ${r.version.label}`)
     return r
   }
-  const favorite = () => {
+  const favorite = async () => {
     if (!work) return notify('请先保存到作品库，再收藏', 'warn')
-    const on = libraryActions05F.toggleFavorite(work.id)
+    const on = (await libraryActions05F.toggleFavorite(work.id))
     if (on === null) return
     notify(on ? '已收藏 · 可在作品库「我的收藏」中查看' : '已取消收藏')
   }
@@ -72,8 +78,8 @@ export default function Workbench05F() {
     libraryActions05F.focus(editor.workId)
     window.location.hash = '#/fusion/library'
   }
-  const applyEdit = (title: string, lines: string[]) => {
-    const changed = libraryActions05F.editEditor(title, lines)
+  const applyEdit = async (title: string, lines: string[]) => {
+    const changed = (await libraryActions05F.editEditor(title, lines))
     if (changed === null) return
     setDialog(null)
     if (!changed) return notify('内容没有变化')
@@ -82,8 +88,8 @@ export default function Workbench05F() {
   }
   const restore = (w: Work05F, v: WorkVersion05F) => {
     setDialog(null)
-    guard(`「${short05(v.title, 10)}」${v.label}`, '恢复', (saved) => {
-      if (!libraryActions05F.restore(w.id, v.id)) return
+    guard(`「${short05(v.title, 10)}」${v.label}`, '恢复', async (saved) => {
+      if (!(await libraryActions05F.restore(w.id, v.id))) return
       // Saving first into this same work appends a version, so v is no longer its current version.
       const isCurrent = v.id === w.currentId && saved?.work.id !== w.id
       notify(`已恢复 ${v.label} 到工作台${isCurrent ? '' : ' · 保存后生成新版本，旧版本保留'}${saved ? ` · 原内容已存为 ${saved.version.label}` : ''}`)
@@ -125,7 +131,7 @@ export default function Workbench05F() {
       }
     >
       <div className="relative flex h-full">
-        <Brief05F gen={gen} plan={plan} onVersions={setVersions} />
+        <Brief05F gen={gen} plan={plan} onVersions={v => { setVersions(v); refreshChannels(n => n+1) }} />
         <section className="relative flex min-w-0 flex-1 flex-col bg-[var(--paper)]">
           <DeskBar05F plan={plan} ed={editor} busy={gen.busy} onEdit={() => setDialog('edit')} />
           <Orbit05F gen={gen} plan={plan} />
@@ -137,8 +143,8 @@ export default function Workbench05F() {
           {dialog === 'history' && (
             <HistoryDialog05F
               onClose={() => setDialog(null)}
-              onSave={() => {
-                if (save()) setDialog(null)
+              onSave={async () => {
+                if (await save()) setDialog(null)
               }}
               onRestore={restore}
             />
@@ -164,7 +170,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
         <section>
           <Label05 text="自然语言需求" meta={`${request.text.length} / ${request.limit}`} />
           <div className="c05-card px-3.5 py-3 text-[13px] leading-[1.8]">
-            {request.text}
+            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" onBlur={e => { generationDraft05F.prompt = e.currentTarget.textContent ?? '' }}>{request.text}</span> : request.text}
             <span className="c05-caret" />
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {tone.tags.map((t) => (
@@ -230,7 +236,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
           <Label05 text="发布平台 · 批量生成" meta={`${plan.platforms} × ${plan.versions} = ${plan.total} 篇`} />
           <div className="grid grid-cols-3 gap-1.5">
             {channels05F.map((c) => (
-              <span key={c.id} className="c05-plat c05f-plat" data-on={c.on}>
+              <span key={c.id} role={serviceMode05F ? "checkbox" : undefined} aria-checked={serviceMode05F ? c.on : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if (serviceMode05F && !gen.busy) { c.on = !c.on; orbit05F.splice(0, orbit05F.length, ...channels05F.filter(x => x.on)); onVersions(plan.versions) } }} className="c05-plat c05f-plat" data-on={c.on}>
                 {c.on && <Icon name="check" size={12} stroke={2.4} />}
                 {c.name}
               </span>
@@ -274,7 +280,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
 
 /** Editing bar above the paper, so no control ever floats over the letter's text. */
 function DeskBar05F({ plan, ed, busy, onEdit }: { plan: Plan05F; ed: Editor05F; busy: boolean; onEdit: () => void }) {
-  const lead = orbit05F.find((c) => c.name === ed.platform) ?? orbit05F[0]
+  const lead = orbit05F.find((c) => c.name === ed.platform) ?? channels05F[0]
   const picked = ed.paragraphs.flat().find((s) => s.mark === 'select')?.t ?? ''
   return (
     <div className="flex h-[48px] shrink-0 items-center gap-3 border-b border-[var(--line)] px-5">
@@ -447,6 +453,7 @@ function Images05F({
   notify: (t: string, tone?: 'ok' | 'warn') => void
   onDownload: () => void
 }) {
+  const { editor: imageEditor } = useLibrary05F()
   const loading = gen.phase === 'generating'
   return (
     <div className="c05-card p-4">
@@ -500,7 +507,7 @@ function Images05F({
           type="button"
           className="c05-field p04-fieldbtn flex-1 justify-center gap-1.5 text-[var(--mute)]"
           disabled={gen.busy}
-          onClick={() => notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn')}
+          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); try { await generateImages05F(imageEditor) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } }}
         >
           <Icon name="refresh" size={14} />
           重新生成

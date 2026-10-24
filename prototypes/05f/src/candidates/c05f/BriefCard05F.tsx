@@ -57,7 +57,7 @@ export default function BriefCard05F() {
         </a>
         <button
           type="button"
-          onClick={() => salesActions05F.setBrief(null)}
+          onClick={async () => (await salesActions05F.setBrief(null))}
           className="pg-focus flex h-8 items-center rounded-full px-3 text-[12.5px] text-[var(--pg-sub)] transition-colors hover:text-[var(--pg-ink)]"
         >
           移除

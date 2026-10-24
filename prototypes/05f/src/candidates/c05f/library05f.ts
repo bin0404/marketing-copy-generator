@@ -14,7 +14,7 @@ export const SEED_DAY = '2026-10-22'
 export const STASH_LIMIT = 30
 export const ME = '林知夏'
 
-export type LibImage05F = { id: string; scene: ArtScene; label: string; ratio: string; expired?: boolean }
+export type LibImage05F = { assetId?: string; url?: string; id: string; scene: ArtScene; label: string; ratio: string; expired?: boolean }
 export type Origin05F = 'ai' | 'edit' | 'restore' | 'combine'
 export type WorkVersion05F = {
   id: string

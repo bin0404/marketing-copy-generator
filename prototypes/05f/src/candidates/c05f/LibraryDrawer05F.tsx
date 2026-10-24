@@ -39,8 +39,8 @@ export default function LibraryDrawer05F({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const stash = (kind: StashKind05F, payload: Parameters<typeof libraryActions05F.addStash>[1], what: string) => {
-    const r = libraryActions05F.addStash(kind, payload, from, work.id)
+  const stash = async (kind: StashKind05F, payload: Parameters<typeof libraryActions05F.addStash>[1], what: string) => {
+    const r = (await libraryActions05F.addStash(kind, payload, from, work.id))
     if (r === 'failed') return
     if (r === 'ok') notify(`已暂存${what} · 在「暂存内容」中可重新组合（暂存不是保存，也不是收藏）`)
     else if (r === 'dup') notify(`这个${what}已经在暂存中`, 'warn')
@@ -50,8 +50,8 @@ export default function LibraryDrawer05F({
     const ok = await copyText05(exportText05(pieceOf(work, ver)))
     notify(ok ? `已复制 ${ver.label} 全文` : '复制失败：浏览器未允许访问剪贴板，请在「导出」中手动复制', ok ? 'ok' : 'warn')
   }
-  const fav = () => {
-    const on = libraryActions05F.toggleFavorite(work.id)
+  const fav = async () => {
+    const on = (await libraryActions05F.toggleFavorite(work.id))
     if (on === null) return
     notify(on ? '已收藏 · 收藏只是标记，不会复制作品' : '已取消收藏')
   }

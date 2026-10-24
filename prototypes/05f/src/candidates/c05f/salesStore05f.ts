@@ -1,3 +1,5 @@
+import { cloudActions05F, registerDomain05F, serviceMode05F } from '../../shared/service05f'
+import { products05F, categories05F, productById, catById } from './sales05f'
 import { readValidated, saveStorage } from '../../shared/storage'
 import { validSalesBrief05F } from './storageValidation05f'
 import { useSyncExternalStore } from 'react'
@@ -37,9 +39,9 @@ const subscribe = (l: () => void) => {
 /** Entering sales for a day replaces any earlier "¥0" mark for it. */
 const unclose = (dates: string[]) => state.closed.filter((c) => !dates.includes(c.date))
 
-export const salesActions05F = {
+const rawSalesActions05F = {
   add(input: RecordInput) {
-    const rec: SaleRecord = { ...input, id: `m${++seq}`, source: 'manual' }
+    const rec: SaleRecord = { ...input, id: serviceMode05F ? crypto.randomUUID() : `m${++seq}`, source: 'manual' }
     set({ records: [...state.records, rec], closed: unclose([input.date]) })
     return rec
   },
@@ -52,7 +54,7 @@ export const salesActions05F = {
   /** Valid preview rows only; new products / categories are registered here, on confirm. */
   importRows(rows: ImportRow[]) {
     const recs = rows.flatMap((r): SaleRecord[] =>
-      r.record ? [{ ...r.record, productId: r.newProduct ? ensureProduct05F(r.newProduct, r.record).id : r.record.productId, id: `i${++seq}`, source: 'import' }] : [],
+      r.record ? [{ ...r.record, productId: r.newProduct ? ensureProduct05F(r.newProduct, r.record).id : r.record.productId, id: serviceMode05F ? crypto.randomUUID() : `i${++seq}`, source: 'import' }] : [],
     )
     set({ records: [...state.records, ...recs], closed: unclose(recs.map((r) => r.date)) })
     return recs.length
@@ -61,7 +63,7 @@ export const salesActions05F = {
     set({ closed: [...unclose([date]), { date, note }] })
   },
   setBrief(brief: Brief05F | null) {
-    if (!saveStorage('sessionStorage', BRIEF_KEY, brief ? JSON.stringify(brief) : null)) return false
+    if (!serviceMode05F && !saveStorage('sessionStorage', BRIEF_KEY, brief ? JSON.stringify(brief) : null)) return false
     set({ brief })
     return true
   },
@@ -74,3 +76,18 @@ export function useSalesStore05F() {
     () => state,
   )
 }
+
+const originalProducts = structuredClone(products05F), originalCategories = structuredClone(categories05F)
+registerDomain05F('sales', {
+  read: () => ({ ...state, products: products05F, categories: categories05F }),
+  empty: () => ({ records: [], closed: [], brief: null, products: originalProducts, categories: originalCategories }),
+  load: (v) => {
+    products05F.splice(0, products05F.length, ...v.products); categories05F.splice(0, categories05F.length, ...v.categories)
+    for (const k of Object.keys(productById)) delete productById[k]
+    for (const k of Object.keys(catById)) delete catById[k]
+    Object.assign(productById, Object.fromEntries(products05F.map(p => [p.id,p])))
+    Object.assign(catById, Object.fromEntries(categories05F.map(p => [p.id,p])))
+    set({ records: v.records, closed: v.closed, brief: v.brief })
+  },
+})
+export const salesActions05F = cloudActions05F('sales', rawSalesActions05F)

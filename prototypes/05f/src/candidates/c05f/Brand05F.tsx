@@ -62,8 +62,8 @@ export default function Brand05F() {
     setTab(t)
     if (t !== 'style') setViewId(null)
   }
-  const pick = (id: string) => {
-    brandActions05F.select(id)
+  const pick = async (id: string) => {
+    ;(await brandActions05F.select(id))
     if (ai.run?.phase !== 'running') ai.reset()
   }
   const upgrade = () => notify('升级为本地演示：原型不连接支付，团队版可管理 20 个品牌档案', 'warn')

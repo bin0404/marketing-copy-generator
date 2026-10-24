@@ -1,3 +1,5 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { quotaFor05F } from './account05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -98,6 +100,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
   /** Simulated permission + quota check for one gated feature. */
   const tryGate = (gate: Gate05F) => {
     const g = gateById05F[gate]
+    if (serviceMode05F) { feedback('服务端权益已显示；请在工作台发起生成，权限检查不扣额度', 'info'); return }
     setChecking(gate)
     setAlert(null)
     window.clearTimeout(timer.current)
@@ -108,7 +111,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
         return
       }
       const a = getAccount05F()
-      const q = g.quota[a.tier]
+      const q = quotaFor05F(a, g.id)
       if (!q) {
         playCue05F('info')
         setDialog({ kind: 'denied', gate, reason: 'tier' })
@@ -394,7 +397,7 @@ function Glance({ icon, label, on }: { icon: ReactNode; label: string; on: boole
 
 function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
   const g = gateById05F[gate]
-  const q = g.quota[acc.tier]
+  const q = quotaFor05F(acc, g.id)
   const used = acc.usage[acc.tier][gate]
   const pct = q ? Math.min(100, (used / q.limit) * 100) : 0
   return (
@@ -404,7 +407,7 @@ function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
         <span className={q ? '' : 'text-[var(--mute)]'}>{g.name}</span>
         {q ? (
           <span className="ml-auto font-mono text-[11.5px] text-[var(--mute)]">
-            {used.toLocaleString('zh-CN')} / {q.limit.toLocaleString('zh-CN')}
+            {acc.server ? `剩余 ${acc.server.gates[gate].remaining.toLocaleString('zh-CN')}` : used.toLocaleString('zh-CN')} / {q.limit.toLocaleString('zh-CN')}
             <span className="ml-1 font-sans text-[var(--faint)]">{q.period}</span>
           </span>
         ) : (
@@ -416,6 +419,7 @@ function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
       </div>
       {q && (
         <div
+          title={q.resetAt ? resetText05F(q) : undefined}
           className="p05-bar mt-1.5"
           data-level={pct >= 100 ? 'full' : pct >= 80 ? 'high' : 'ok'}
           role="progressbar"
@@ -587,7 +591,7 @@ function remindersOf(acc: AccountState): Reminder[] {
   const out: Reminder[] = []
   const next = acc.tier === 'guest' ? 'auth' : acc.tier === 'free' ? 'upgrade' : undefined
   for (const g of gates05F) {
-    const q = g.quota[acc.tier]
+    const q = quotaFor05F(acc, g.id)
     if (!q) continue
     const left = q.limit - acc.usage[acc.tier][g.id]
     if (left <= 0) out.push({ key: `${g.id}-0`, tone: 'warn', text: `「${g.name}」${q.period}额度已用完，${resetText05F(q)}（示例）`, action: next })
