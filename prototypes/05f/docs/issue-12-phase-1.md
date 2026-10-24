@@ -1,6 +1,7 @@
 # Issue #12 第一阶段：非视觉技术准备
 
-作者：李斌  
+作者：李斌
+
 日期：2026-10-25
 
 基线为 PR #10 已审核的 `15719b095c41935abe93141a822bb121ad5b2a03`。分支 `feat/05f-complete-input-and-plans`，Draft PR 以 `feat/05f-service-entitlements-apimart` 为 base。本阶段不表示 Issue #12 全部完成；第二阶段等待用户确认 Issue #11 的 Figma P01/P05 设计。
