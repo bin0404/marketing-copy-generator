@@ -1,3 +1,6 @@
+import { serviceMode05F } from '../../shared/service05f'
+import { storageNotice } from '../../shared/storage'
+import { generateJob05F } from './generationService05f'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Icon, { type IconName } from '../../shared/Icon'
 import { fmtInt } from '../../shared/content'
@@ -22,6 +25,16 @@ export function useAnalysis05F() {
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
 
   const generate = (s: Summary05F, key: string) => {
+    if (serviceMode05F) {
+      if (run.phase === 'running') return
+      const facts = analyze05F(s); if (!facts) return
+      setRun(r => ({...r, phase:'running',step:0}))
+      void generateJob05F({kind:'solution',prompt:'依据当前销售事实生成营销建议，不编造利润、库存或客流。',count:1,context:{analysis:facts}}).then(job => {
+        const output=job.outputs[0]; if (!output?.strategies) throw new Error('营销方案结构不合法')
+        setRun({phase:'done',step:analysisSteps05F.length,key,result:{...facts,strategies:output.strategies}}); setPicked([])
+      }).catch(e => { setRun(r=>({...r,phase:r.result?'done':'idle'}));storageNotice(e instanceof Error?e.message:'方案生成失败') })
+      return
+    }
     timers.current.forEach((t) => window.clearTimeout(t))
     timers.current = []
     setRun((r) => ({ ...r, phase: 'running', step: 0 }))

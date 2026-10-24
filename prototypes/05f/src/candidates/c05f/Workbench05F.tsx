@@ -1,5 +1,5 @@
 import { serviceMode05F } from '../../shared/service05f'
-import { useServiceGeneration05F, generationDraft05F, generateImages05F } from './generationService05f'
+import { useServiceGeneration05F, generationDraft05F, generateImages05F, uploadReference05F } from './generationService05f'
 import { useBrandStore05F } from './brandStore05f'
 import { useSalesStore05F } from './salesStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
@@ -30,7 +30,9 @@ export default function Workbench05F() {
   const [versions, setVersions] = useState(versionRange05F.initial)
   const [, refreshChannels] = useState(0)
   const brandState = useBrandStore05F(), salesState = useSalesStore05F()
-  const gen = useServiceGeneration05F(versions, brandState.brief, salesState.brief)
+  const linkedBrand = brandState.brands.find(b => b.id === brandState.brief?.brandId)
+  const linkedVersion = linkedBrand?.versions.find(v => v.label === brandState.brief?.version)
+  const gen = useServiceGeneration05F(versions, linkedBrand && linkedVersion ? {brandId:linkedBrand.id,revisionId:linkedVersion.id} : null, salesState.brief)
   const plan = plan05F(versions)
   const lib = useLibrary05F()
   const { editor } = lib
@@ -160,6 +162,12 @@ export default function Workbench05F() {
 
 function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVersions: (v: number) => void }) {
   const { min, max } = versionRange05F
+  const [uploaded, setUploaded] = useState<string|null>(null)
+  const upload = () => {
+    if (!serviceMode05F) return
+    const input = document.createElement('input'); input.type='file'; input.accept='image/png,image/jpeg'
+    input.onchange=async () => { if(!input.files?.[0]) return; try { setUploaded(await uploadReference05F(input.files[0])) } catch(e) { import('../../shared/storage').then(m => m.storageNotice(e instanceof Error?e.message:'上传失败')) } }; input.click()
+  }
   return (
     <aside className="flex w-[296px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--foam)]">
       <div className="flex items-baseline justify-between px-5 pb-2.5 pt-[18px]">
@@ -191,9 +199,9 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
           <Label05 text="商品与产品图" meta="已关联商品" />
           <div className="flex gap-3">
             <div className="size-[74px] shrink-0 overflow-hidden rounded-[8px] border border-[var(--line)]">
-              <ProductArt scene="box" p={art05} label={`商品原图：${product.name}`} />
+              {serviceMode05F && uploaded ? <img src={uploaded} alt="已上传商品原图" className="size-full object-contain" /> : <ProductArt scene="box" p={art05} label={`商品原图：${product.name}`} />}
             </div>
-            <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-[8px] border border-dashed border-[#a9cbc4] bg-white/50 px-3">
+            <div onClick={upload} role={serviceMode05F ? "button" : undefined} tabIndex={serviceMode05F ? 0 : undefined} onKeyDown={e => { if(e.key==='Enter') upload() }} className="flex flex-1 flex-col justify-center gap-1.5 rounded-[8px] border border-dashed border-[#a9cbc4] bg-white/50 px-3">
               <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--tide)]">
                 <Icon name="upload" size={14} />
                 上传 / 替换产品图

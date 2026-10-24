@@ -56,13 +56,14 @@ export async function safeDownload(raw: string, allowed: string[], resolver = lo
 }
 type Asset = { id: string; owner: string; mime: string; path: string; digest: string }
 export class AssetStore implements Assets {
-  constructor(readonly store: Store, readonly directory: string, readonly download: (url: string) => Promise<Buffer> = url => safeDownload(url, ['upload.apimart.ai', 'cdn.apimart.ai'])) { mkdirSync(directory, { recursive: true, mode: 0o700 }) }
+  readonly store: Store; readonly directory: string; readonly download: (url: string) => Promise<Buffer>
+  constructor(store: Store, directory: string, download: (url: string) => Promise<Buffer> = url => safeDownload(url, ['upload.apimart.ai', 'cdn.apimart.ai'])) { this.store=store; this.directory=directory; this.download=download; mkdirSync(directory, { recursive: true, mode: 0o700 }) }
   get(owner: string, id: string) { const a = this.store.get<Asset>('SELECT * FROM assets WHERE owner=? AND id=?', owner,id); ensure(a,404,'NOT_FOUND','图片不存在'); return a }
   read(owner: string, id: string) { const a = this.get(owner,id); const bytes = readFileSync(a.path); ensure(hash(bytes) === a.digest,500,'ASSET_CORRUPT','图片文件校验失败'); return { ...a, bytes } }
   references(owner: string, ids: string[]) { return ids.map(id => { const a = this.read(owner,id); inspectImage(a.bytes); return `data:${a.mime};base64,${a.bytes.toString('base64')}` }) }
   save(owner: string, bytes: Buffer, job: string | null = null, slot: string | null = null) {
     const info = inspectImage(bytes), id = randomUUID(), digest = hash(bytes), path = resolve(this.directory, digest)
-    if (!existsSync(path)) writeFileSync(path, bytes, { mode: 0o600, flag: 'wx' })
+    if (!existsSync(path)) { try { writeFileSync(path, bytes, { mode: 0o600, flag: 'wx' }) } catch(e) { if (!(e && typeof e === 'object' && 'code' in e && e.code === 'EEXIST')) throw e } }
     this.store.run('INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?,?,?,?,?)',id,owner,job,slot,info.mime,bytes.length,digest,path,this.store.clock())
     const row = slot ? this.store.get<Asset>('SELECT * FROM assets WHERE slot=? AND owner=?',slot,owner)! : this.get(owner,id)
     return { assetId: row.id, url: `/api/05f/assets/${row.id}`, width: info.width, height: info.height, mime: info.mime }

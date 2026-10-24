@@ -25,3 +25,41 @@ P01 原稿无图片数量选择器；服务端接受 0–9，现有重新生成�
 ## 当前验证
 
 T1 初检：前端 TypeScript、服务端 TypeScript 通过；4 项基础服务端测试通过。原型旧回归 34 PASS / 3 DEFERRED 保留原始状态，不能因此声称服务模式完成。最终交付记录另列真实服务模式验证。
+
+## T2 供应商与资产
+
+APIMart 适配器实现提交、落库 task ID、轮询、图片转存；未知 POST 结果保留 `unknown`，不会自动重发。GET/转存失败重试原任务。取消停止用户交付和额度结算，并不承诺供应商免收费用；已提交供应商任务仍继续核对成本。超预算触发持久化关停。未确认成本的任务保持保守预算占用，需运营对账，不擅自计为零成本。
+
+核准依据：[Seedream 4.5 官方参数](https://docs.apimart.ai/cn/api-reference/images/seedream-4.5/generation)、[异步任务状态](https://docs.apimart.ai/cn/api-reference/tasks/status)。使用服务端固定 `api.apimart.ai`；Seedream 4.5 仅使用 2K/4K，请求数与参考图合计最多 15。0 张绕过供应商。参考图只接受当前账户资产，按原始字节提交，不裁剪/拉伸。返回外链由 HTTPS 精确主机白名单、公网 IPv4 校验及固定 DNS 解析地址下载，不跟随重定向。临时外链不进入作品。
+
+DeepSeek 采用[官方 Chat Completions JSON 输出接口](https://api-docs.deepseek.com/api/create-chat-completion/)，当前官方模型名通过 `DEEPSEEK_MODEL` 配置，默认 `deepseek-flash`。文案按每个平台/版本独立输出验证；截断或结构错误不算用户成功。未取得实际账单时保留成本预留，不能把请求估算冒充实际费用。
+
+真实供应商请求必须同时配置服务端 Key、预算和 `ENABLE_PAID_PROVIDERS=true`。本任务未提供或读取真实 Key，全部测试使用注入 HTTP Mock。`APIMART_COST_UNIT=USD` 只能在运营确认供应商 `cost` 的币种后设置；默认 unknown，保留预算并记录 credits。首次付费联调须用户另行授权。对外收费前另行完成[商用许可](https://apimart.ai/terms)、网络可达性、账户安全及部署审核。
+
+### 本机无付费启动
+
+在 `prototypes/05f`，Node 22、pnpm 10.34.3：
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build:service
+MOCK_PROVIDERS=true pnpm run serve:service
+```
+
+打开 `http://127.0.0.1:8787/#/fusion`。Mock 仅允许非 production 本机模式，不与 live 同开。默认监听 127.0.0.1，SQLite/资产写到忽略目录 `.data/`。此处启动本机预览不等于部署。
+
+### 配置与接口
+
+- `PUBLIC_ORIGIN`：同源地址；除 localhost 外必须 HTTPS，POST/PUT 校验 Origin 和 CSRF，不允许跨源凭据调用。
+- `DATA_DIR`：私有数据库/资产目录；不要放在静态 dist 或公开目录。
+- `APIMART_API_KEY`、`DEEPSEEK_API_KEY`：只由服务器环境安全注入，不写入 `VITE_*`。
+- `APIMART_IMAGE_MODEL=seedream-4-5`、`APIMART_TIMEOUT_MS=60000`。
+- `APIMART_IMAGE_RESERVE_MICRO_USD`、`DEEPSEEK_OUTPUT_RESERVE_MICRO_USD`：每交付单位的保守供应商预算；默认 0 拒绝真实调用。
+- `DAILY_PROVIDER_BUDGET_MICRO_USD`、`USER_DAILY_BUDGET_MICRO_USD`：全站/每用户北京时间日预算，默认 0。
+- `PROVIDER_CONCURRENCY=4`、`PROVIDER_REQUESTS_PER_MINUTE=30`：提交并发/速率限制。
+- `GET /api/05f/session`：会话、CSRF、服务端权益；`POST /auth/register|login|logout`；`PUT /profile`。
+- `GET /entitlements`；`GET|PUT /state/{sales,brands,library}`，写入 `{rev,value}` 并传 `Idempotency-Key`。
+- `GET /resources/{brands,library}/{id}`：逐项鉴权；`POST /assets` 上传 base64 图片，`GET /assets/{id}` 仅本人访问。
+- `POST /jobs`：类型、数量、完整需求、品牌修订及营销摘要；`GET /jobs/{id}` 查询；`POST /jobs/{id}/cancel` 停止用户交付。所有路径均在 `/api/05f` 下。
+
+本阶段未新增第三方运行时依赖；Node 内置 SQLite 在 Node 22 仍有实验性提示。上线前需固定运行时版本、备份/恢复演练及容量治理。本地 Mock PNG 为本任务自行生成的纯色测试夹具，无第三方图片许可。

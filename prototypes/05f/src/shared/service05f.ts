@@ -12,11 +12,11 @@ export const serverAccount05F = () => session
 export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string):Promise<T> {
   const res = await fetch(`/api/05f${path}`,{method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
   const data = await res.json()
-  if(!res.ok) throw new Error(data.error?.message ?? '服务请求失败，修改未确认保存')
+  if(!res.ok) { const error = new Error(data.error?.message ?? '服务请求失败，修改未确认保存'); Object.assign(error,{status:res.status,code:data.error?.code}); throw error }
   return data
 }
 function account(value:Entitlement05F) { session=value; if(value.csrf) csrf=value.csrf; accounts.forEach(fn=>fn(value)) }
-export async function refreshEntitlements05F() { account(await api05F('/entitlements')) }
+export async function refreshEntitlements05F() { const next=await api05F<Entitlement05F>('/entitlements'); if(next.user.id!==session?.user.id) { for(const d of domains.values()) d.load(d.empty()); await hydrate05F() } else account(next) }
 export async function hydrate05F() {
   const next = await api05F<Entitlement05F>('/session')
   const snapshots = await Promise.all([...domains].map(async ([name,d]) => [name,next.user.tier==='guest'?{rev:0,value:null}:await api05F(`/state/${name}`),d] as const))

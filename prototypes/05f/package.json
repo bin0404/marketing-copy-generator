@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "typecheck:server": "tsc -p tsconfig.server.json",
+    "test:server": "node --experimental-strip-types --test server/*.test.ts",
+    "serve:service": "node --experimental-strip-types server/start.ts",
+    "build:service": "VITE_05F_SERVER=true vite build"
   },
   "dependencies": {
     "react": "^19.0.0",

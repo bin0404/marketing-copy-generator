@@ -19,3 +19,7 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Private service state and reproducible validation output
+.data/
+evidence/

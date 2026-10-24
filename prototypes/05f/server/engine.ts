@@ -86,6 +86,7 @@ export class Engine {
     })
   }
   cost(part: Part, result: ProviderResult) {
+    if (result.credits !== undefined) this.store.run('UPDATE provider_costs SET credits=? WHERE part=?', result.credits, part.id)
     if (result.costMicros === undefined) return // Unknown costs stay conservatively reserved, even after cancellation.
     ensure(Number.isSafeInteger(result.costMicros) && result.costMicros >= 0, 502, 'PROVIDER_COST', '供应商费用格式不合法')
     this.store.transaction(() => {
@@ -133,6 +134,11 @@ export class Engine {
             ensure(version, 403, 'INVALID_REFERENCE', '品牌修订不存在')
             input.context = { supplied: input.context ?? null, brandRevision: version }
           }
+          if (input.kind === 'copy' && input.platforms?.length) {
+            const platform = input.platforms[Math.floor(part.ordinal / (input.versions ?? 1))]
+            input.context = { supplied: input.context ?? null, batchVersion: part.ordinal % (input.versions ?? 1) + 1 }
+            input.platforms = [platform]; input.versions = 1; input.count = 1
+          }
           const refs = this.assets.references(owner, input.referenceIds ?? [])
           await this.accept(job, part, await provider.submit(input, part.count, refs))
         } else if (part.state === 'submitted' && part.providerId) {
@@ -146,6 +152,7 @@ export class Engine {
           this.store.run('UPDATE parts SET state=?,error=?,updated=? WHERE id=?', uncertain ? 'unknown' : 'failed', code, this.store.clock(), part.id)
           if (!uncertain) this.cost(part, { state: 'failed', costMicros: 0 })
         } else if (current.state === 'ready') {
+          if (['GLOBAL_CONCURRENCY','RATE_LIMIT'].includes(code)) continue
           this.store.run("UPDATE parts SET state='failed',error=?,updated=? WHERE id=?", code, this.store.clock(), part.id)
         } else {
           // Poll/retention errors can safely retry GET or the saved output; never POST again.

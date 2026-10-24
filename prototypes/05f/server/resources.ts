@@ -94,7 +94,7 @@ export function validateState(store: Store, kind: string, previous: unknown, nex
     }
     for (const w of works) for (const v of list(w.versions)) checkImages(v.images)
     checkImages(obj(x.editor).images)
-    for (const s of list(x.stash, 30)) { if (s.kind === 'image') checkImages([s.image]); if (s.workId !== undefined) ensure(works.some(w => w.id === s.workId), 400, 'INVALID_REFERENCE', '暂存来源作品不存在') }
+    for (const s of list(x.stash, 30)) { if (s.kind === 'image') checkImages([s.image]); if (s.workId !== undefined) ensure(works.some(w => w.id === s.workId) || before.some(w => w.id === s.workId) || (old && list(old.stash,30).some(a => a.id === s.id && a.workId === s.workId)), 400, 'INVALID_REFERENCE', '暂存来源作品不存在') }
   }
   return x
 }

@@ -1,0 +1,62 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Store } from './database.ts'
+import { Engine, ProviderError } from './engine.ts'
+import { APIMart, DeepSeek, type HTTP } from './providers.ts'
+import { AssetStore, safeDownload, publicIPv4, inspectImage } from './assets.ts'
+import { generationInput } from './policy.ts'
+const fixture=readFileSync(new URL('./fixtures/mock.png',import.meta.url)),json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}})
+const input=(count=1,referenceIds:string[]=[])=>({kind:'image',prompt:'完整商品描述，不改变包装比例',count,referenceIds,size:'3:4',resolution:'2K'})
+const config={key:'mock-only-not-a-secret',live:true,unitBudgetMicros:100000,costUnit:'USD' as const}
+const engineConfig={enabled:true,dailyBudgetMicros:10000000,userDailyBudgetMicros:10000000,globalConcurrent:20,requestsPerMinute:100}
+function setup(http:HTTP){const dir=mkdtempSync(join(tmpdir(),'05f-api-'));const store=new Store(join(dir,'db'));const owner=store.register('test@local.example','password123','测试账户','local').user.id;store.grant(owner,'professional');const assets=new AssetStore(store,join(dir,'assets'),async()=>fixture);const provider=new APIMart(config,http);const engine=new Engine(store,{image:provider},assets,engineConfig);return {dir,store,owner,assets,engine,provider,close:()=>{store.close();rmSync(dir,{recursive:true,force:true})}}}
+test('无 Key / 未开启 live 时零网络；0 张返回 [] 且不预占/不收费',async()=>{
+ let calls=0;const http:HTTP=async()=>{calls++;throw Error()};const p=new APIMart({...config,key:undefined},http)
+ await assert.rejects(p.submit(generationInput(input()),1,[]),/NOT_CONFIGURED/);assert.equal(new APIMart({...config,live:false},http).enabled(),false)
+ const x=setup(http);try{const j=x.engine.create(x.owner,'zero-key',input(0));assert.deepEqual(x.engine.view(x.owner,j.id).outputs,[]);assert.equal(j.state,'completed');assert.equal(x.store.entitlement(x.owner).gates.image.remaining,25);assert.equal(calls,0)}finally{x.close()}
+})
+for(const n of [1,9])test(`${n} 张 Mock：官方提交/轮询契约、完整需求、持久化原图、幂等结算`,async()=>{
+ let posts=0,polls=0,submitted:any
+ const x=setup(async(url,init)=>{assert.match(url,/^https:\/\/api\.apimart\.ai\/v1\//);if(init.method==='POST'){posts++;submitted=JSON.parse(String(init.body));return json({code:200,data:[{status:'submitted',task_id:'task_mock'}]})}polls++;return json({code:200,data:{id:'task_mock',status:polls<3?'processing':'completed',cost:.02,credits_cost:.2,result:{images:[{url:Array.from({length:n},(_,i)=>`https://upload.apimart.ai/${i}.png`),expires_at:1}]}}})})
+ try{const j=x.engine.create(x.owner,'image-key',input(n));await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id)
+ const result=x.engine.view(x.owner,j.id);assert.equal(posts,1);assert.equal(submitted.n,n);assert.equal(submitted.prompt,input().prompt);assert.equal(submitted.model,'seedream-4-5');assert.equal(submitted.resolution,'2K');assert.equal(result.delivered,n);assert.equal(result.state,'completed');assert.equal(x.store.entitlement(x.owner).gates.image.used,n);assert.equal(x.store.all('SELECT * FROM usage_ledger').length,1)
+ const out=result.outputs[0];assert.equal(out.url,`/api/05f/assets/${out.assetId}`);assert.deepEqual(x.assets.read(x.owner,out.assetId).bytes,fixture);assert.throws(()=>x.assets.read('another-owner',out.assetId));assert.equal(x.engine.create(x.owner,'image-key',input(n)).id,j.id)
+ }finally{x.close()}
+})
+test('14 张授权参考图时 9 张结果拆为九次，每批 refs+n<=15',async()=>{
+ let posts=0;const x=setup(async(_url,init)=>{const b=JSON.parse(String(init.body));assert.equal(b.image_urls.length,14);assert.equal(b.n,1);posts++;return json({code:200,data:[{task_id:`task_${posts}`} ]})})
+ try{const ids=Array.from({length:14},()=>x.assets.save(x.owner,fixture).assetId);const j=x.engine.create(x.owner,'split-key',input(9,ids));await x.engine.process(x.owner,j.id);assert.equal(posts,9);assert.throws(()=>x.engine.create(x.owner,'wrong-owner',input(1,['unowned'])),/不存在/)}finally{x.close()}
+})
+for(const status of [401,402,429])test(`HTTP ${status} 明确失败释放用户预占，重复请求不重复调用`,async()=>{
+ let calls=0;const x=setup(async()=>{calls++;return json({},status)})
+ try{const j=x.engine.create(x.owner,`status-${status}`,input());await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);assert.equal(x.engine.view(x.owner,j.id).state,'failed');assert.equal(x.store.entitlement(x.owner).gates.image.used,0);assert.equal(x.store.entitlement(x.owner).gates.image.reserved,0);assert.equal(calls,1)}finally{x.close()}
+})
+for(const fault of ['timeout','500','malformed'])test(`${fault} 提交结果不确定：禁止自动重发；取消不抹去供应商成本预留`,async()=>{
+ let calls=0;const x=setup(async()=>{calls++;if(fault==='timeout')throw Error('network');return fault==='500'?json({},500):json({data:[]})})
+ try{const j=x.engine.create(x.owner,'unknown-key',input());await x.engine.process(x.owner,j.id);await x.engine.recover();assert.equal(x.engine.view(x.owner,j.id).state,'unknown');assert.equal(calls,1);x.engine.cancel(x.owner,j.id);assert.equal(x.store.entitlement(x.owner).gates.image.reserved,0);assert.equal(x.store.get('SELECT reserved FROM provider_costs')?.reserved,100000)}finally{x.close()}
+})
+test('部分成功只结算成功张数；审核失败不收用户额度',async()=>{
+ let failed=false;const x=setup(async(_u,i)=>i.method==='POST'?json({code:200,data:[{task_id:'task_partial'}]}):json({code:200,data:{status:failed?'failed':'completed',error:{code:'content_moderation'},cost:.02,result:{images:[{url:['https://upload.apimart.ai/one.png']}]}}}))
+ try{const j=x.engine.create(x.owner,'partial-key',input(3));await x.engine.process(x.owner,j.id);await x.engine.process(x.owner,j.id);assert.equal(x.engine.view(x.owner,j.id).state,'partial');assert.equal(x.store.entitlement(x.owner).gates.image.used,1);failed=true;const k=x.engine.create(x.owner,'moderation-key',input());await x.engine.process(x.owner,k.id);await x.engine.process(x.owner,k.id);assert.equal(x.engine.view(x.owner,k.id).error,'CONTENT_REJECTED');assert.equal(x.store.entitlement(x.owner).gates.image.used,1)}finally{x.close()}
+})
+test('服务重启后根据已落库 task ID 轮询，无新 POST',async()=>{
+ let posts=0;const http:HTTP=async(_u,i)=>i.method==='POST'?(posts++,json({code:200,data:[{task_id:'task_restart'}]})):json({code:200,data:{id:'task_restart',status:'completed',cost:.01,result:{images:[{url:['https://upload.apimart.ai/one.png']}]}}})
+ const x=setup(http);let replacement:Store|undefined
+ try{const j=x.engine.create(x.owner,'restart-key',input());await x.engine.process(x.owner,j.id);x.store.close();replacement=new Store(join(x.dir,'db'));const a=new AssetStore(replacement,join(x.dir,'assets'),async()=>fixture),engine=new Engine(replacement,{image:new APIMart(config,http)},a,engineConfig);await engine.recover();assert.equal(engine.view(x.owner,j.id).delivered,1);assert.equal(posts,1);replacement.close();replacement=undefined;rmSync(x.dir,{recursive:true,force:true})}catch(e){replacement?.close();throw e}
+})
+test('预算、关停、跨用户任务、格式与 SSRF 边界',async()=>{
+ let calls=0;const x=setup(async()=>{calls++;throw Error()})
+ try{const j=x.engine.create(x.owner,'budget-key',input());x.engine.config.dailyBudgetMicros=0;await x.engine.process(x.owner,j.id);assert.equal(calls,0);assert.equal(x.engine.view(x.owner,j.id).state,'failed');assert.throws(()=>x.engine.view('other',j.id));x.store.run("INSERT INTO settings VALUES('emergency-stop','true')");assert.throws(()=>x.engine.create(x.owner,'stop-key',input()),/暂停/)
+ for(const address of ['127.0.0.1','10.0.0.1','169.254.169.254','172.16.1.1','192.168.0.1','100.64.0.1','::1','::ffff:127.0.0.1'])assert.equal(publicIPv4(address),false)
+ for(const url of ['http://upload.apimart.ai/a','https://127.0.0.1/a','https://upload.apimart.ai.evil.test/a','https://user:pass@upload.apimart.ai/a'])await assert.rejects(safeDownload(url,['upload.apimart.ai']))
+ assert.throws(()=>inspectImage(Buffer.from('<svg onload="x"/>')));assert.throws(()=>generationInput({...input(),resolution:'1K'}));assert.throws(()=>generationInput(input(10)))
+ }finally{x.close()}
+})
+test('DeepSeek 单条输出保留完整上下文，格式失败不冒充交付',async()=>{
+ let request:any;const p=new DeepSeek({...config},async(_u,i)=>{request=JSON.parse(String(i.body));return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({title:'标题',paragraphs:['正文'],tags:[]})}}]})})
+ const v=await p.submit(generationInput({kind:'copy',count:1,prompt:'完整需求',platforms:['小红书'],versions:1,context:{product:'用户商品',brandRevision:'v7'}}),1)
+ assert.equal(v.outputs?.length,1);assert.match(request.messages[1].content,/用户商品/);assert.match(request.messages[1].content,/v7/);assert.equal((await new DeepSeek({...config},async()=>json({choices:[]})).submit(generationInput({kind:'solution',count:1,prompt:'方案'}),1)).state,'failed')
+})
