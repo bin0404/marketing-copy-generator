@@ -1,0 +1,10 @@
+{
+  "description": "AI-powered marketing assistant for e-commerce and content creators offering automated copywriting, brand-consistent visuals, and sales analytics.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

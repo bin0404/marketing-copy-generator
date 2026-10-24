@@ -1,0 +1,1868 @@
+/*
+ * 05F 动效实验室 (#/fusion/motion) — round-one motion concept.
+ * Every selector is scoped under .c05f-motion-lab, so nothing here reaches P01–P05.
+ * Resting styles are the confirmed static frames; keyframes only add an echo on top.
+ * Tiers (data-tier on the root): full · lite (ambient holds still) · off (no animation, no transition).
+ */
+.c05f-motion-lab {
+  --e-tide: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --e-buoy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --e-surge: cubic-bezier(0.6, 0, 0.4, 1);
+  --e-ink: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --e-ebb: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* ---------- page chrome ---------- */
+.c05f-motion-lab .mlab-pill {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  background: var(--pg-panel);
+  color: var(--pg-ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+.c05f-motion-lab a.mlab-pill:hover,
+.c05f-motion-lab button.mlab-pill:hover {
+  border-color: var(--pg-sub);
+}
+.c05f-motion-lab .mlab-pill[aria-pressed='true'],
+.c05f-motion-lab .mlab-pill[aria-current='page'] {
+  border-color: var(--pg-ink);
+  background: var(--pg-ink);
+  color: var(--pg-bg);
+}
+.c05f-motion-lab .mlab-tiers {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  background: var(--pg-panel);
+}
+.c05f-motion-lab .mlab-tiers button {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 999px;
+  color: var(--pg-sub);
+  font-size: 12.5px;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.c05f-motion-lab .mlab-tiers button:hover:not(:disabled) {
+  color: var(--pg-ink);
+}
+.c05f-motion-lab .mlab-tiers button[aria-pressed='true'] {
+  background: #0e6e6a;
+  color: #fff;
+}
+.c05f-motion-lab .mlab-tiers button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.c05f-motion-lab .mlab-jump {
+  display: inline-flex;
+  height: 30px;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--pg-sub);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.c05f-motion-lab .mlab-jump:hover {
+  background: var(--pg-panel);
+  color: var(--pg-ink);
+}
+.c05f-motion-lab .mlab-code {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  background: var(--pg-panel);
+  color: var(--pg-sub);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+:where(.c05f-motion-lab) :where(button, a, [tabindex]):focus-visible {
+  outline: 2px solid #0e6e6a;
+  outline-offset: 2px;
+}
+
+/* ---------- 01 构思: emblems and the rhythm strip ---------- */
+.c05f-motion-lab .mlab-emblem {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--foam);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.c05f-motion-lab .mlab-emb-tide {
+  animation: mlab-slide-22 2.4s linear infinite;
+}
+@keyframes mlab-slide-22 {
+  to {
+    transform: translateX(-22px);
+  }
+}
+.c05f-motion-lab .mlab-emb-ink {
+  stroke-dasharray: 1;
+  animation: mlab-emb-ink 3.2s var(--e-ink) infinite;
+}
+@keyframes mlab-emb-ink {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  55%,
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.c05f-motion-lab .mlab-emb-orbit {
+  transform-box: view-box;
+  transform-origin: 22px 22px;
+  animation: mlab-spin 6s linear infinite;
+}
+@keyframes mlab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.c05f-motion-lab .mlab-rhythm {
+  position: relative;
+  height: 14px;
+}
+.c05f-motion-lab .mlab-rhythm::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  left: 5px;
+  border-top: 1px dashed var(--line);
+}
+/* The wrapper is track − dot wide, so translateX(100%) lands the dot exactly at the far end. */
+.c05f-motion-lab .mlab-rhythm i {
+  position: absolute;
+  inset: 0 10px 0 0;
+  animation-name: mlab-rhythm;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.c05f-motion-lab .mlab-rhythm i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tide);
+  box-shadow: 0 0 0 3px rgba(47, 179, 163, 0.18);
+}
+@keyframes mlab-rhythm {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- 02 动效地图 ---------- */
+.c05f-motion-lab .mlab-table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.c05f-motion-lab .mlab-table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--mute);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.c05f-motion-lab .mlab-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line-2);
+  vertical-align: top;
+}
+.c05f-motion-lab .mlab-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.c05f-motion-lab .mlab-table tbody tr:hover td {
+  background: #fbfdfc;
+}
+.c05f-motion-lab .mlab-layer {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.c05f-motion-lab .mlab-layer[data-tone='env'] {
+  background: rgba(47, 179, 163, 0.12);
+  color: var(--tide);
+}
+.c05f-motion-lab .mlab-layer[data-tone='life'] {
+  background: rgba(242, 196, 109, 0.22);
+  color: #8a5f1c;
+}
+.c05f-motion-lab .mlab-layer[data-tone='act'] {
+  background: rgba(14, 110, 106, 0.1);
+  color: var(--deep);
+}
+.c05f-motion-lab .mlab-layer[data-tone='gen'] {
+  background: var(--abyss);
+  color: var(--sand);
+}
+.c05f-motion-lab .mlab-layer[data-tone='data'] {
+  background: #e9eff6;
+  color: #2f5d7c;
+}
+.c05f-motion-lab .mlab-layer[data-tone='nav'] {
+  background: var(--deep);
+  color: #e6f2ef;
+}
+.c05f-motion-lab .mlab-demo-link {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(47, 179, 163, 0.12);
+  color: var(--tide);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background-color 0.16s;
+}
+.c05f-motion-lab .mlab-demo-link:hover {
+  background: rgba(47, 179, 163, 0.22);
+}
+
+/* ---------- D1 · 一封信的涨潮 ---------- */
+/* M08 ink bloom: the span is the bloom (its animationend removes it), the <i> a sand ring. */
+.c05f-motion-lab .mlab-cta-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.c05f-motion-lab .mlab-ink {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 196, 109, 0.55) 0%, rgba(47, 179, 163, 0.35) 55%, rgba(47, 179, 163, 0) 72%);
+  mix-blend-mode: screen;
+  animation: mlab-ink 0.6s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-ink i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(242, 196, 109, 0.8);
+  border-radius: 50%;
+  animation: mlab-ink-ring 0.6s var(--e-tide) 0.06s both;
+}
+@keyframes mlab-ink {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(9);
+  }
+}
+@keyframes mlab-ink-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+/* The star on the button hops once as writing starts. */
+.c05f-motion-lab .mlab-cta .c05f-gen[data-phase='generating'] .c05f-gen-spark {
+  animation: mlab-star-hop 0.72s var(--e-buoy) both;
+}
+@keyframes mlab-star-hop {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  40% {
+    transform: translateY(-16px) rotate(140deg) scale(1.35);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg) scale(1);
+  }
+}
+
+/* Timeline beats */
+.c05f-motion-lab .mlab-beat {
+  display: flex;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  transition:
+    background-color 0.3s,
+    opacity 0.3s;
+}
+.c05f-motion-lab .mlab-beat[data-state='on'] {
+  background: rgba(47, 179, 163, 0.1);
+}
+.c05f-motion-lab .mlab-beat[data-state='skip'] {
+  opacity: 0.6;
+}
+.c05f-motion-lab .mlab-beat-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-top: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.c05f-motion-lab .mlab-beat[data-state='on'] .mlab-beat-dot {
+  border-color: var(--crest);
+  background: var(--crest);
+}
+.c05f-motion-lab .mlab-beat[data-state='on'] .mlab-beat-dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid var(--crest);
+  border-radius: 50%;
+  animation: mlab-dot-ping 1.2s var(--e-tide) infinite;
+}
+.c05f-motion-lab .mlab-beat[data-state='past'] .mlab-beat-dot {
+  border-color: var(--tide);
+  background: var(--tide);
+}
+.c05f-motion-lab .mlab-beat[data-state='skip'] .mlab-beat-dot {
+  border-style: dashed;
+}
+@keyframes mlab-dot-ping {
+  from {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.c05f-motion-lab .mlab-track {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.c05f-motion-lab .mlab-track-head {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--tide), var(--crest) 70%, var(--sand));
+  transform-origin: left;
+  animation-name: mlab-track;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes mlab-track {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.c05f-motion-lab .mlab-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.c05f-motion-lab .mlab-count {
+  display: inline-block;
+  animation: mlab-pop 0.42s var(--e-buoy) both;
+}
+@keyframes mlab-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* M13 笔迹书写: the skeleton bars are inked line by line (520ms each, 170ms apart).
+   Transform-only: the ink (::before) and nib (::after) slide in under the bar's own
+   overflow clip. Animated clip-path / filter froze software-composited Chromium here. */
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer {
+  background: rgba(220, 235, 231, 0.4);
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer::before,
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  animation: mlab-write 0.52s var(--e-ink) both;
+  animation-delay: inherit;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer::before {
+  background: #cfe5e0;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer::after {
+  background: radial-gradient(circle at calc(100% - 5px) 50%, #0e6e6a 0 3px, rgba(47, 179, 163, 0.25) 3.5px 6px, transparent 6.5px);
+  opacity: 0;
+  animation-name: mlab-nib;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(2) {
+  animation-delay: 0.17s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(3) {
+  animation-delay: 0.34s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(4) {
+  animation-delay: 0.51s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(5) {
+  animation-delay: 0.68s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(6) {
+  animation-delay: 0.85s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(7) {
+  animation-delay: 1.02s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(8) {
+  animation-delay: 1.19s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(9) {
+  animation-delay: 1.36s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(10) {
+  animation-delay: 1.53s;
+}
+.c05f-motion-lab .mlab-gen[data-step='write'] .c05-shimmer:nth-child(11) {
+  animation-delay: 1.7s;
+}
+@keyframes mlab-write {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes mlab-nib {
+  0% {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+/* M14 潮涌浮字: copy surfaces like a buoy — lifts from below the waterline, settles, then still.
+   Transform / opacity only, so it stays on the compositor next to the ambient layers. */
+.c05f-motion-lab .mlab-gen .c05-rise {
+  transform-origin: 50% 100%;
+  animation: mlab-surface 0.95s var(--e-tide) both;
+}
+@keyframes mlab-surface {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.94);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scaleY(1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* M02 ambient: caustic light and star sand on the outer ring. */
+.c05f-motion-lab .mlab-caustic {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  opacity: 0.55;
+  will-change: transform, opacity;
+  animation: mlab-caustic 8s ease-in-out infinite alternate;
+}
+.c05f-motion-lab .mlab-caustic-b {
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+.c05f-motion-lab .mlab-caustic-c {
+  animation-duration: 9.5s;
+  animation-delay: -7s;
+}
+@keyframes mlab-caustic {
+  from {
+    opacity: 0.3;
+    transform: translate(-14px, 4px) scale(0.92);
+  }
+  to {
+    opacity: 0.8;
+    transform: translate(16px, -6px) scale(1.08);
+  }
+}
+.c05f-motion-lab .mlab-speck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  offset-rotate: 0deg;
+  animation-name: mlab-orbit;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.c05f-motion-lab .mlab-speck svg {
+  display: block;
+}
+@keyframes mlab-orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* M15 星轨投递: the logo star rides one lap behind the cards and draws the pen trail. */
+.c05f-motion-lab .mlab-courier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  offset-rotate: auto;
+  animation: mlab-orbit 2.4s linear both;
+}
+.c05f-motion-lab .mlab-courier-tail {
+  position: absolute;
+  top: -1.5px;
+  right: 4px;
+  width: 96px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(242, 196, 109, 0), rgba(242, 196, 109, 0.95));
+}
+.c05f-motion-lab .mlab-courier-glow {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 196, 109, 0.55), rgba(242, 196, 109, 0) 70%);
+}
+.c05f-motion-lab .mlab-courier-star {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  animation: mlab-spin 1.2s linear infinite;
+}
+.c05f-motion-lab .mlab-trail {
+  stroke-dasharray: 1;
+  animation: mlab-trail 2.4s linear both;
+}
+@keyframes mlab-trail {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.c05f-motion-lab .mlab-gen[data-step='seal'] .mlab-trail-g {
+  animation: mlab-fade-out 0.9s ease 0.8s both;
+}
+@keyframes mlab-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Each card's check waits for the courier, then stamps; the card bows once. */
+.c05f-motion-lab .mlab-gen[data-courier='on'][data-step='rise'] .c05f-done {
+  opacity: 0;
+  scale: 0;
+}
+.c05f-motion-lab .mlab-gen[data-courier='on'][data-step='deliver'] .c05f-sat {
+  animation: mlab-sat-hit 0.7s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-gen[data-courier='on'][data-step='deliver'] .c05f-done {
+  animation: mlab-stamp 0.5s var(--e-buoy) both;
+}
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(1),
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(1) .c05f-done {
+  animation-delay: var(--arr1);
+}
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(2),
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(2) .c05f-done {
+  animation-delay: var(--arr2);
+}
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(3),
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(3) .c05f-done {
+  animation-delay: var(--arr3);
+}
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(4),
+.c05f-motion-lab .mlab-gen[data-step='deliver'] .c05f-sat:nth-of-type(4) .c05f-done {
+  animation-delay: var(--arr4);
+}
+@keyframes mlab-sat-hit {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.045;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes mlab-stamp {
+  0% {
+    opacity: 0;
+    scale: 1.8;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.85;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* Seal: the tide seal presses down, the postmark lands on the stamp. */
+.c05f-motion-lab .mlab-gen[data-step='seal'] .c05f-rule > svg:last-child {
+  animation: mlab-seal 0.6s var(--e-buoy) both;
+}
+.c05f-motion-lab .mlab-gen[data-step='seal'] .c05f-perf + svg {
+  animation: mlab-postmark 0.5s var(--e-tide) 0.15s both;
+}
+@keyframes mlab-seal {
+  0% {
+    opacity: 0;
+    scale: 1.7;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.9;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes mlab-postmark {
+  from {
+    opacity: 0;
+    scale: 1.25;
+    translate: -8px 0;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- D2 · 潮汐换页 ---------- */
+.c05f-motion-lab .mlab-rail-btn {
+  position: relative;
+  display: flex;
+  width: 54px;
+  height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 10px;
+  color: #86a9a5;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.c05f-motion-lab .mlab-rail-btn:hover:not([aria-current='page']) {
+  background: rgba(47, 179, 163, 0.1);
+  color: #fff;
+}
+.c05f-motion-lab .mlab-rail-btn[aria-current='page'] {
+  color: #fff;
+}
+.c05f-motion-lab .mlab-rail-btn:focus-visible {
+  outline: 2px solid var(--crest);
+  outline-offset: 1px;
+}
+/* M19: a single tile glides to the target the moment it is clicked. */
+.c05f-motion-lab .mlab-glide {
+  position: absolute;
+  top: 12px;
+  left: 7px;
+  width: 54px;
+  height: 54px;
+  pointer-events: none;
+  transition: transform 0.46s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.c05f-motion-lab .mlab-glide-tile {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: rgba(47, 179, 163, 0.18);
+  animation: mlab-glide 0.46s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-glide-tile::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: -7px;
+  width: 3px;
+  height: 28px;
+  border-radius: 0 3px 3px 0;
+  background: var(--crest);
+}
+@keyframes mlab-glide {
+  0% {
+    background: rgba(47, 179, 163, 0.34);
+    transform: scaleY(1.18);
+  }
+  100% {
+    background: rgba(47, 179, 163, 0.18);
+    transform: scaleY(1);
+  }
+}
+.c05f-motion-lab .mlab-crumb {
+  display: inline-block;
+  animation: mlab-crumb 0.3s var(--e-tide) both;
+}
+@keyframes mlab-crumb {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.c05f-motion-lab .mlab-nav[data-fx='tide'] .mlab-page {
+  animation: mlab-page-surface 0.38s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-nav[data-fx='lite'] .mlab-page {
+  animation: mlab-fade-in 0.2s ease-out both;
+}
+@keyframes mlab-page-surface {
+  from {
+    opacity: 0.7;
+    transform: translateY(8px);
+  }
+}
+@keyframes mlab-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* M18: the band (1812 wide) sweeps the 1372 × 844 content area: cover by 44%, hold, recede by 100%. */
+.c05f-motion-lab .mlab-tide {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  left: 68px;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.c05f-motion-lab .mlab-tide-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: mlab-tide 0.76s both;
+}
+@keyframes mlab-tide {
+  0% {
+    transform: translateX(-1750px);
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+  44% {
+    transform: translateX(-122px);
+    animation-timing-function: linear;
+  }
+  56% {
+    transform: translateX(-82px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6);
+  }
+  100% {
+    transform: translateX(1432px);
+  }
+}
+
+/* ---------- D3 · 六个回声 ---------- */
+.c05f-motion-lab .mlab-spec-stage {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f1f8f6, #e6f2ef);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.c05f-motion-lab .mlab-btn {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--abyss);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 0.16s;
+}
+.c05f-motion-lab .mlab-btn:hover {
+  background: var(--deep);
+}
+.c05f-motion-lab .mlab-btn-ghost {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tide);
+  font-size: 12.5px;
+  transition: background-color 0.16s;
+}
+.c05f-motion-lab .mlab-btn-ghost:hover {
+  background: var(--foam);
+}
+.c05f-motion-lab .mlab-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: #eaf3f0;
+}
+.c05f-motion-lab .mlab-seg button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--mute);
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+.c05f-motion-lab .mlab-seg button:hover {
+  color: var(--ink);
+}
+.c05f-motion-lab .mlab-seg button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(6, 43, 47, 0.12);
+}
+
+/* M09 收藏星爆 */
+.c05f-motion-lab .mlab-fav-card {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--mute);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.c05f-motion-lab .mlab-fav-ic {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.c05f-motion-lab .mlab-fav-glyph {
+  display: grid;
+  place-items: center;
+}
+.c05f-motion-lab .mlab-fav[data-on='true'] {
+  color: var(--ink);
+}
+.c05f-motion-lab .mlab-fav[data-on='true'] .mlab-fav-glyph svg {
+  fill: var(--sand);
+  stroke: var(--abyss);
+}
+.c05f-motion-lab .mlab-fav[data-on='true'] .mlab-fav-glyph {
+  animation: mlab-fav 0.52s var(--e-buoy) both;
+}
+@keyframes mlab-fav {
+  0% {
+    transform: scale(0.4) rotate(-40deg);
+  }
+  60% {
+    transform: scale(1.3) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.c05f-motion-lab .mlab-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.c05f-motion-lab .mlab-burst b {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--sand);
+  border-radius: 50%;
+  opacity: 0;
+  animation: mlab-burst-ring 0.52s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-burst i {
+  position: absolute;
+  top: -3.5px;
+  left: -3.5px;
+  opacity: 0;
+  animation: mlab-burst 0.62s var(--e-tide) 0.06s both;
+}
+.c05f-motion-lab .mlab-burst i svg {
+  display: block;
+}
+@keyframes mlab-burst-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes mlab-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1);
+  }
+}
+
+/* M10 封缄入库 */
+.c05f-motion-lab .mlab-mrail {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  color: #86a9a5;
+}
+.c05f-motion-lab .mlab-mrail[data-on='true'] {
+  background: rgba(47, 179, 163, 0.18);
+  color: #fff;
+}
+.c05f-motion-lab .mlab-land {
+  animation: mlab-land 0.42s var(--e-buoy) 0.76s both;
+}
+@keyframes mlab-land {
+  0% {
+    color: #86a9a5;
+    transform: scale(1);
+  }
+  45% {
+    color: var(--sand);
+    transform: scale(1.35);
+  }
+  100% {
+    color: #86a9a5;
+    transform: scale(1);
+  }
+}
+.c05f-motion-lab .mlab-plus {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--sand);
+  color: var(--abyss);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  opacity: 0;
+  animation: mlab-plus 0.9s var(--e-tide) 0.8s both;
+}
+@keyframes mlab-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  25%,
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.c05f-motion-lab .mlab-save {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--tide);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.c05f-motion-lab .mlab-save[data-on='true'] {
+  background: rgba(47, 179, 163, 0.14);
+  color: var(--tide);
+  cursor: default;
+}
+/* Two axes, two curves: x eases evenly while y lifts then drops into the rail. */
+.c05f-motion-lab .mlab-fly {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: mlab-fly-x 0.76s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+.c05f-motion-lab .mlab-fly-y {
+  position: absolute;
+  animation: mlab-fly-y 0.76s linear both;
+}
+.c05f-motion-lab .mlab-fly-y svg {
+  display: block;
+  margin: -8px 0 0 -11px;
+  animation: mlab-fly-s 0.76s ease-in-out both;
+}
+@keyframes mlab-fly-x {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes mlab-fly-y {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  40% {
+    transform: translateY(calc(var(--dy) * 0.4 - 34px));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: translateY(var(--dy));
+  }
+}
+@keyframes mlab-fly-s {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-10deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-4deg);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(0.72) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+}
+
+/* M11 潮水开关 */
+.c05f-motion-lab .mlab-sw {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #dde8e5;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.c05f-motion-lab .mlab-sw:focus-visible {
+  outline: 2px solid var(--tide);
+  outline-offset: 2px;
+}
+.c05f-motion-lab .mlab-sw-water {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+  transition: transform 0.42s var(--e-tide);
+}
+.c05f-motion-lab .mlab-sw[data-on='true'] .mlab-sw-water {
+  transform: translateY(-4px);
+}
+.c05f-motion-lab .mlab-sw-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: mlab-slide-23 1.6s linear infinite;
+}
+.c05f-motion-lab .mlab-sw[data-on='false'] .mlab-sw-wave {
+  animation-play-state: paused;
+}
+@keyframes mlab-slide-23 {
+  to {
+    transform: translateX(-23px);
+  }
+}
+.c05f-motion-lab .mlab-sw-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.38s var(--e-buoy);
+}
+.c05f-motion-lab .mlab-sw[data-on='true'] .mlab-sw-knob {
+  transform: translateX(20px);
+}
+.c05f-motion-lab .mlab-sw-knob i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(6, 43, 47, 0.3);
+}
+.c05f-motion-lab .mlab-sw[data-on='true'] .mlab-sw-knob i {
+  box-shadow:
+    0 1px 3px rgba(6, 43, 47, 0.3),
+    inset 0 0 0 4px rgba(242, 196, 109, 0.35);
+}
+.c05f-motion-lab .mlab-sw-bob {
+  animation: mlab-bob 0.5s var(--e-tide) 0.3s both;
+}
+@keyframes mlab-bob {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  35% {
+    transform: translateY(2px) scale(1.08, 0.9);
+  }
+  70% {
+    transform: translateY(-1px) scale(0.97, 1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* M12 退潮回弹 — alternate keyframe names restart the shake without remounting the input. */
+.c05f-motion-lab .mlab-field {
+  position: relative;
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--faint);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.c05f-motion-lab .mlab-field:focus-within {
+  border-color: var(--tide);
+  box-shadow: 0 0 0 3px rgba(47, 179, 163, 0.18);
+}
+.c05f-motion-lab .mlab-field input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  outline: none;
+}
+.c05f-motion-lab .mlab-field input::placeholder {
+  color: var(--faint);
+}
+.c05f-motion-lab .mlab-field[data-state='ok'] {
+  border-color: var(--tide);
+}
+.c05f-motion-lab .mlab-field[data-state='error'] {
+  border-color: #c9694d;
+  background: #fdf7f4;
+  color: #c9694d;
+}
+.c05f-motion-lab .mlab-field[data-state='error']:focus-within {
+  box-shadow: 0 0 0 3px rgba(201, 105, 77, 0.16);
+}
+.c05f-motion-lab .mlab-field[data-state='error'][data-n='0'] {
+  animation: mlab-shake-a 0.42s var(--e-ebb) both;
+}
+.c05f-motion-lab .mlab-field[data-state='error'][data-n='1'] {
+  animation: mlab-shake-b 0.42s var(--e-ebb) both;
+}
+.c05f-motion-lab .mlab-field[data-state='error']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(201, 105, 77, 0), rgba(201, 105, 77, 0.16) 60%, rgba(201, 105, 77, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+.c05f-motion-lab .mlab-field[data-state='error'][data-n='0']::after {
+  animation: mlab-ebb-a 0.6s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-field[data-state='error'][data-n='1']::after {
+  animation: mlab-ebb-b 0.6s var(--e-tide) both;
+}
+@keyframes mlab-shake-a {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+@keyframes mlab-shake-b {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+@keyframes mlab-ebb-a {
+  0% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+@keyframes mlab-ebb-b {
+  0% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+.c05f-motion-lab .mlab-err {
+  display: inline-block;
+  color: #b4533a;
+  animation: mlab-sink 0.3s var(--e-tide) both;
+}
+@keyframes mlab-sink {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* M16 数字涨潮 */
+.c05f-motion-lab .mlab-odo {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.c05f-motion-lab .mlab-digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+}
+.c05f-motion-lab .mlab-digit-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.7s var(--e-tide);
+}
+.c05f-motion-lab .mlab-digit-strip > span {
+  display: block;
+  height: 1.15em;
+}
+.c05f-motion-lab .mlab-delta {
+  display: inline-flex;
+  height: 18px;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(47, 179, 163, 0.14);
+  color: var(--tide);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  animation: mlab-pop 0.42s var(--e-buoy) 0.3s both;
+}
+.c05f-motion-lab .mlab-area {
+  animation: mlab-fade-in 0.7s var(--e-tide) 0.3s both;
+}
+.c05f-motion-lab .mlab-draw {
+  stroke-dasharray: 1;
+  animation: mlab-trail 1.1s var(--e-ink) both;
+}
+.c05f-motion-lab .mlab-buoy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  offset-distance: 100%;
+  offset-rotate: 0deg;
+  animation: mlab-orbit 1.1s var(--e-ink) both;
+}
+.c05f-motion-lab .mlab-buoy i {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--tide);
+  border-radius: 50%;
+  background: #fff;
+}
+.c05f-motion-lab .mlab-buoy i::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1.5px solid var(--crest);
+  border-radius: 50%;
+  opacity: 0;
+  animation: mlab-dot-ping 0.8s var(--e-tide) 1.1s both;
+}
+
+/* M17 雷达绽放 */
+.c05f-motion-lab .mlab-radar-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mlab-radar-ring 0.9s var(--e-tide) both;
+}
+@keyframes mlab-radar-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+.c05f-motion-lab .mlab-vertex {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mlab-vertex 0.42s var(--e-buoy) both;
+}
+@keyframes mlab-vertex {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ---------- D4 · 潮汐时钟 ---------- */
+.c05f-motion-lab .mlab-greet {
+  animation: mlab-crumb 0.5s var(--e-tide) both;
+}
+.c05f-motion-lab .mlab-scene {
+  min-height: 380px;
+  --sky-top: #bfe3dc;
+  --sky-bot: #eef7f4;
+}
+.c05f-motion-lab .mlab-sky-top,
+.c05f-motion-lab .mlab-sky-bot {
+  transition: stop-color 1.6s var(--e-ink);
+}
+.c05f-motion-lab .mlab-sky-top {
+  stop-color: #bfe3dc;
+}
+.c05f-motion-lab .mlab-sky-bot {
+  stop-color: #eef7f4;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sky-top {
+  stop-color: #cfe4e4;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sky-bot {
+  stop-color: #f8dcc2;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sky-top {
+  stop-color: #2c5a66;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sky-bot {
+  stop-color: #ecb98a;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sky-top {
+  stop-color: #041e21;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sky-bot {
+  stop-color: #0b3a3e;
+}
+/* Sun and moon share one arc; positions are user units of the 1000 × 380 scene. */
+.c05f-motion-lab .mlab-sun,
+.c05f-motion-lab .mlab-moon,
+.c05f-motion-lab .mlab-stars,
+.c05f-motion-lab .mlab-gulls,
+.c05f-motion-lab .mlab-glow {
+  transition:
+    transform 1.6s var(--e-ink),
+    opacity 1.6s var(--e-ink);
+}
+.c05f-motion-lab .mlab-sun {
+  transform: translate(760px, 78px);
+}
+.c05f-motion-lab .mlab-sun-disc {
+  fill: #f8e6b0;
+  transition: fill 1.6s var(--e-ink);
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sun {
+  transform: translate(190px, 236px);
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sun-disc {
+  fill: #f7c98a;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sun {
+  transform: translate(850px, 238px);
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sun-disc {
+  fill: #f2a65e;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sun {
+  opacity: 0;
+  transform: translate(930px, 330px);
+}
+.c05f-motion-lab .mlab-moon {
+  opacity: 0;
+  transform: translate(110px, 330px);
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-moon {
+  opacity: 0.35;
+  transform: translate(180px, 150px);
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-moon {
+  opacity: 1;
+  transform: translate(780px, 86px);
+}
+.c05f-motion-lab .mlab-stars {
+  opacity: 0;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-stars {
+  opacity: 0.18;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-stars {
+  opacity: 0.4;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-stars {
+  opacity: 1;
+}
+.c05f-motion-lab .mlab-tw {
+  animation: mlab-tw 3.2s ease-in-out infinite alternate;
+}
+@keyframes mlab-tw {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+.c05f-motion-lab .mlab-sea {
+  transition: fill 1.6s var(--e-ink);
+}
+.c05f-motion-lab .mlab-sea-far {
+  fill: #8fd2c6;
+}
+.c05f-motion-lab .mlab-sea-mid {
+  fill: #2fb3a3;
+}
+.c05f-motion-lab .mlab-sea-near {
+  fill: #0e6e6a;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sea-far {
+  fill: #a9d8cf;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sea-mid {
+  fill: #4fb5a6;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dawn'] .mlab-sea-near {
+  fill: #127a72;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sea-far {
+  fill: #487f80;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sea-mid {
+  fill: #1f6a6c;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-sea-near {
+  fill: #0b4a4d;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sea-far {
+  fill: #14494d;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sea-mid {
+  fill: #0b3a3e;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-sea-near {
+  fill: #062b2f;
+}
+.c05f-motion-lab .mlab-wave {
+  animation-name: mlab-wave;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes mlab-wave {
+  to {
+    transform: translateX(var(--p));
+  }
+}
+/* M04 paper boat: resting pose sits at x = 280. */
+.c05f-motion-lab .mlab-boat-drift {
+  animation: mlab-boat-drift 40s ease-in-out infinite alternate;
+}
+@keyframes mlab-boat-drift {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(380px);
+  }
+}
+.c05f-motion-lab .mlab-boat-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mlab-boat-bob 4.6s ease-in-out infinite alternate;
+}
+@keyframes mlab-boat-bob {
+  from {
+    transform: translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+.c05f-motion-lab .mlab-lantern {
+  opacity: 0.55;
+  transition: opacity 1.6s;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-lantern,
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-lantern {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #f2c46d);
+}
+/* M05 gulls: rest at x0, sweep --a → --b; gone at night. */
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-gulls {
+  opacity: 0;
+}
+.c05f-motion-lab .mlab-gull {
+  animation-name: mlab-gull;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes mlab-gull {
+  from {
+    transform: translateX(var(--a));
+  }
+  to {
+    transform: translateX(var(--b));
+  }
+}
+.c05f-motion-lab .mlab-gull-bob {
+  animation: mlab-gull-bob 2.6s ease-in-out infinite alternate;
+}
+@keyframes mlab-gull-bob {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.c05f-motion-lab .mlab-gull-wing {
+  stroke: #0b3a3e;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mlab-flap 0.5s ease-in-out infinite alternate;
+}
+.c05f-motion-lab .mlab-scene[data-mode='dusk'] .mlab-gull-wing {
+  stroke: #062b2f;
+}
+@keyframes mlab-flap {
+  to {
+    transform: scaleY(0.45);
+  }
+}
+/* M06 fish: hidden under the near sea at rest; leaps 0–14.4% of a 9s cycle. */
+.c05f-motion-lab .mlab-fish-x,
+.c05f-motion-lab .mlab-fish-y,
+.c05f-motion-lab .mlab-fish-r,
+.c05f-motion-lab .mlab-splash {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+}
+.c05f-motion-lab .mlab-fishes[data-j='0'] :is(.mlab-fish-x, .mlab-fish-y, .mlab-fish-r),
+.c05f-motion-lab .mlab-splashes[data-j='0'] .mlab-splash {
+  animation-delay: -7s;
+}
+.c05f-motion-lab .mlab-fish-x {
+  animation-name: mlab-fish-x;
+  animation-timing-function: linear;
+}
+.c05f-motion-lab .mlab-fish-y {
+  animation-name: mlab-fish-y;
+}
+.c05f-motion-lab .mlab-fish-r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: mlab-fish-r;
+  animation-timing-function: linear;
+}
+@keyframes mlab-fish-x {
+  0% {
+    transform: translateX(0);
+  }
+  14.4%,
+  100% {
+    transform: translateX(110px);
+  }
+}
+@keyframes mlab-fish-y {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  7.2% {
+    transform: translateY(-118px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  14.4%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes mlab-fish-r {
+  0% {
+    transform: rotate(-55deg);
+  }
+  14.4%,
+  100% {
+    transform: rotate(55deg);
+  }
+}
+.c05f-motion-lab .mlab-splash {
+  fill: none;
+  stroke: #e6f2ef;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: var(--e-tide);
+}
+.c05f-motion-lab .mlab-splash-a {
+  animation-name: mlab-splash-a;
+}
+.c05f-motion-lab .mlab-splash-b {
+  animation-name: mlab-splash-b;
+}
+@keyframes mlab-splash-a {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  7%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes mlab-splash-b {
+  0%,
+  13.6% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  14.4% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.c05f-motion-lab .mlab-ripple {
+  fill: none;
+  stroke: #f8fbfa;
+  stroke-width: 1.6;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mlab-ripple 0.9s var(--e-tide) both;
+}
+@keyframes mlab-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+/* M07 sea grass and night plankton */
+.c05f-motion-lab .mlab-weed {
+  stroke: #0e6e6a;
+  stroke-opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: stroke 1.6s;
+  animation-name: mlab-weed;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-weed {
+  stroke: #1f8f84;
+}
+@keyframes mlab-weed {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.c05f-motion-lab .mlab-glow {
+  opacity: 0;
+}
+.c05f-motion-lab .mlab-scene[data-mode='night'] .mlab-glow {
+  opacity: 1;
+}
+.c05f-motion-lab .mlab-plankton {
+  fill: #8ff3e1;
+  animation: mlab-tw 2.4s ease-in-out infinite alternate;
+}
+
+/* ---------- tiers ---------- */
+/* 精简: ambient and living layers hold their resting frame; extra particles drop out. */
+.c05f-motion-lab[data-tier='lite'] .mlab-amb,
+.c05f-motion-lab[data-tier='lite'] .mlab-amb::before,
+.c05f-motion-lab[data-tier='lite'] .mlab-amb::after,
+.c05f-motion-lab[data-tier='lite'] .mlab-amb * {
+  animation: none !important;
+}
+.c05f-motion-lab[data-tier='lite'] .mlab-extra {
+  display: none;
+}
+.c05f-motion-lab[data-tier='lite'] .mlab-gen .c05-rise {
+  animation: c05-rise 0.6s var(--e-tide) both;
+}
+/* 关闭 (also forced by the TopBar switch or the OS setting): every state switches instantly. */
+.c05f-motion-lab[data-tier='off'] *,
+.c05f-motion-lab[data-tier='off'] *::before,
+.c05f-motion-lab[data-tier='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='on']) .c05f-motion-lab *,
+  html:not([data-motion='on']) .c05f-motion-lab *::before,
+  html:not([data-motion='on']) .c05f-motion-lab *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

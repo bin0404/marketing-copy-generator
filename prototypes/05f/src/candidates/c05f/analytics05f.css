@@ -1,0 +1,354 @@
+/*
+ * P02 营销分析 (05F fusion). Scoped to .p02-root / p02-* classes (no shared names with c05f.css) and built on 05's tokens
+ * from c05.css; motion is transform/opacity only and every rest state is a complete pose,
+ * so html[data-motion='off'] and [data-inview='false'] leave the data fully readable.
+ */
+.p02-root button,
+.p02-root select,
+.p02-root input[type='date'],
+.p02-root label[for] {
+  cursor: pointer;
+}
+.p02-root button:disabled {
+  cursor: not-allowed;
+}
+.p02-root :is(button, select, input, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--crest);
+  outline-offset: 1px;
+}
+
+.p02-mock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid #efd9a3;
+  background: #fbf1d8;
+  color: #7a5410;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.p02-dataset {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 12.5px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.p02-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 7px;
+  background: var(--tide);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    0 8px 16px -12px rgba(14, 110, 106, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: background-color 0.2s ease;
+}
+.p02-btn:hover {
+  background: #0b5f5b;
+}
+.p02-btn:disabled {
+  background: #9db8b3;
+  box-shadow: none;
+}
+.p02-btn-sand {
+  background: var(--sand);
+  color: var(--abyss);
+  box-shadow: 0 10px 20px -14px rgba(242, 196, 109, 0.9);
+}
+.p02-btn-sand:hover {
+  background: #f5cf85;
+}
+.p02-btn-sand:disabled {
+  background: rgba(242, 196, 109, 0.55);
+  color: var(--abyss);
+}
+
+.p02-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--line-2);
+}
+.p02-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.p02-seg-btn:hover {
+  color: var(--ink);
+}
+.p02-seg-btn[data-on='true'] {
+  background: #fff;
+  color: var(--tide);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(6, 43, 47, 0.12);
+}
+
+.p02-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 4px 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--faint);
+}
+.p02-range[data-on='true'] {
+  border-color: var(--tide);
+  color: var(--tide);
+}
+.p02-date {
+  height: 26px;
+  width: 114px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  background: transparent;
+}
+
+.p02-fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.p02-fchip[data-on='true'] {
+  border-color: var(--tide);
+  background: rgba(47, 179, 163, 0.13);
+  color: var(--tide);
+  font-weight: 500;
+}
+
+.p02-select,
+.p02-input {
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background-color: #fff;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.p02-select {
+  appearance: none;
+  padding: 0 26px 0 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B7472' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+.p02-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.p02-dialog .p02-select {
+  width: 100%;
+  height: 34px;
+  font-size: 13px;
+}
+.p02-input[aria-invalid='true'],
+.p02-select[aria-invalid='true'] {
+  border-color: #c9694a;
+}
+.p02-input[readonly] {
+  background: var(--paper);
+  color: var(--mute);
+}
+.p02-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.p02-err {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #b5573a;
+}
+
+.p02-tab {
+  gap: 6px;
+  white-space: nowrap;
+}
+.p02-tab[data-on='true'] {
+  color: var(--tide);
+}
+
+.p02-row {
+  transition: background-color 0.15s ease;
+}
+.p02-row:hover {
+  background: var(--foam);
+}
+.p02-row[data-on='true'] {
+  background: rgba(47, 179, 163, 0.12);
+}
+
+.p02-hatch {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(135deg, rgba(138, 163, 160, 0.26) 0 2px, transparent 2px 7px);
+}
+.p02-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* Calendar cell states: sales (heat) · entered ¥0 · not entered · future. */
+.p02-cell {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-align: left;
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.p02-cell:not(:disabled):hover {
+  box-shadow: 0 6px 14px -10px rgba(6, 43, 47, 0.6);
+  transform: translateY(-1px);
+}
+.p02-cell[data-status='zero'] {
+  background: #fff;
+  border: 1.5px solid #d49b3a;
+}
+.p02-cell[data-status='missing'] {
+  border: 1px dashed #a9c4bf;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(135deg, rgba(138, 163, 160, 0.2) 0 2px, transparent 2px 7px);
+}
+.p02-cell[data-status='future'] {
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--faint);
+}
+.p02-cell[data-out='true'] {
+  opacity: 0.42;
+}
+.p02-cell[data-selected='true'] {
+  outline: 2px solid var(--abyss);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+.p02-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c4d8d4 transparent;
+}
+
+/* ---------- motion (transform / opacity only) ---------- */
+.p02-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: p02-draw 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.p02-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: p02-grow 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.p02-bar {
+  transform-origin: 0 50%;
+  animation: p02-bar 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.p02-fade {
+  animation: p02-fade 0.6s ease both;
+}
+@keyframes p02-fade {
+  from {
+    opacity: 0;
+  }
+}
+.p02-in {
+  animation: p02-in 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.p02-pop {
+  animation: p02-pop 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+.p02-toast {
+  animation: p02-toast 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes p02-toast {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
