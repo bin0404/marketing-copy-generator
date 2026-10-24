@@ -1,9 +1,13 @@
 # PR #10 审核补修记录
 
-作者：李斌  
-日期：2026-10-25（北京时间）  
-补修前提交：`f4f4cc7bc5cb24724988818c0024bc07a97200da`  
-开发分支：`feat/05f-service-entitlements-apimart`  
+作者：李斌
+
+日期：2026-10-25（北京时间）
+
+补修前提交：`f4f4cc7bc5cb24724988818c0024bc07a97200da`
+
+开发分支：`feat/05f-service-entitlements-apimart`
+
 PR 基线仍为 `ci/05f-independent`，保持 Draft，不合并。
 
 依据：[ChatGPT 完整 Review](https://github.com/bin0404/marketing-copy-generator/pull/10#pullrequestreview-5639110311)。本次只处理三项技术补修。
