@@ -145,7 +145,7 @@ export class Store {
       ensure(Number(this.get("SELECT count(*) AS n FROM jobs WHERE owner=? AND state IN ('reserved','running','unknown')", owner)?.n) < 2, 429, 'CONCURRENCY_LIMIT', '已有生成任务正在处理中')
       this.run('INSERT OR IGNORE INTO quotas VALUES(?,?,?,?,0,0)', owner, input.kind, p.start, p.end)
       const q = this.get<{ used: number; reserved: number }>('SELECT used,reserved FROM quotas WHERE owner=? AND gate=? AND start=?', owner, input.kind, p.start)!
-      ensure(q.used + q.reserved + input.count <= limit, 409, 'QUOTA_EXHAUSTED', '额度不足，请减少生成数量或等待重置')
+      ensure(input.count === 0 || q.used + q.reserved + input.count <= limit, 409, 'QUOTA_EXHAUSTED', '额度不足，请减少生成数量或等待重置')
       const id = randomUUID(), now = this.clock()
       this.run("INSERT INTO jobs(id,owner,key,digest,input,gate,count,period,end,state,created,updated) VALUES(?,?,?,?,?,?,?,?,?,'reserved',?,?)", id, owner, key, digest, JSON.stringify(input), input.kind, input.count, p.start, p.end, now, now)
       this.run('UPDATE quotas SET reserved=reserved+? WHERE owner=? AND gate=? AND start=?', input.count, owner, input.kind, p.start)

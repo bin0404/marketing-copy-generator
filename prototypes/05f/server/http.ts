@@ -6,6 +6,7 @@ import { Store, type Session } from './database.ts'
 import { Engine } from './engine.ts'
 import { AssetStore } from './assets.ts'
 import { ensure, object, ServiceError, text, integer } from './policy.ts'
+import { estimateCreation05F, type CreationQuantity05F } from '../src/shared/creationEstimate05f.ts'
 import { validateState, ownedResource } from './resources.ts'
 async function body(req: IncomingMessage, max = 2_100_000) {
   const chunks: Buffer[] = []; let size = 0
@@ -51,6 +52,11 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       if (path === '/api/05f/auth/logout' && method === 'POST') { store.logout(token); res.setHeader('Set-Cookie',`yb05f=; HttpOnly; SameSite=Strict; Path=/api/05f; Max-Age=0`); send(200,{ok:true}); return }
       if (path === '/api/05f/profile' && method === 'PUT') { ensure(session.user.tier !== 'guest',403,'LOGIN_REQUIRED','请先登录'); store.profile(owner,input); send(200,store.entitlement(owner)); return }
       if (path === '/api/05f/entitlements' && method === 'GET') { send(200,store.entitlement(owner)); return }
+      if (path === '/api/05f/creation/estimate' && method === 'POST') {
+        try { const current=store.entitlement(owner);send(200,{...estimateCreation05F(input as unknown as CreationQuantity05F,current,owner),timezone:current.timezone,policyVersion:current.policyVersion}) }
+        catch(error) { throw new ServiceError(400,'INVALID_ESTIMATE',error instanceof Error?error.message:'数量不合法') }
+        return
+      }
       const state = /^\/api\/05f\/state\/(sales|brands|library)$/.exec(path)
       if (state) {
         if (method === 'GET') { send(200,store.state(owner,state[1])); return }

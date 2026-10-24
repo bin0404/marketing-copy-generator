@@ -1,6 +1,6 @@
 // Author: 李斌. Approved Issue #9 policy; prices do not enable payment.
 import { createHash } from 'node:crypto'
-import { creationTextFields05F, creationListFields05F, type CreationFields05F } from '../src/shared/creationInput05f.ts'
+import { creationTextFields05F, creationListFields05F, validateCreationFields05F, imageRatios05F, type CreationFields05F } from '../src/shared/creationInput05f.ts'
 
 export type Tier = 'guest' | 'free' | 'professional' | 'merchant'
 export type Gate = 'copy' | 'image' | 'solution'
@@ -53,19 +53,22 @@ export type GenerationInput = CreationFields05F & {
 export function generationInput(raw: unknown): GenerationInput {
   ensure(object(raw), 400, 'INVALID_INPUT', '请求格式不合法')
   ensure(['copy', 'image', 'solution'].includes(String(raw.kind)), 400, 'INVALID_INPUT', '功能不合法')
+  const fieldIssues=validateCreationFields05F({...raw,prompt:raw.prompt===undefined?'':raw.prompt})
+  ensure(!fieldIssues.length,400,'INVALID_INPUT',fieldIssues.map(x=>`${x.field}：${x.message}`).join('；'))
   const kind = raw.kind as Gate
-  const prompt = text(raw.prompt, 16000)
-  ensure(prompt.trim() || (kind === 'image' && raw.count === 0), 400, 'INVALID_INPUT', '请输入生成需求')
+  const prompt = text(raw.prompt===undefined?'':raw.prompt, 16000)
+  const hasFields=creationTextFields05F.some(k=>typeof raw[k]==='string'&&raw[k].trim())||creationListFields05F.some(k=>Array.isArray(raw[k])&&raw[k].some(x=>typeof x==='string'&&x.trim()))
+  ensure(prompt.trim() || hasFields || (kind === 'image' && raw.count === 0), 400, 'INVALID_INPUT', '请输入生成需求')
   const out: GenerationInput = { kind, prompt, count: integer(raw.count, kind === 'image' ? 0 : 1, kind === 'image' ? 9 : 40) }
   if (kind === 'copy' || raw.platforms !== undefined) {
     ensure(Array.isArray(raw.platforms) && raw.platforms.length >= (kind === 'copy' ? 1 : 0) && raw.platforms.length <= 8, 400, 'INVALID_INPUT', '请选择发布平台')
-    out.platforms = raw.platforms.map(x => text(x, 60)); out.versions = integer(raw.versions, 1, 5)
+    out.platforms = raw.platforms.map(x => { const platform=text(x,60);ensure(platform.trim(),400,'INVALID_INPUT','发布平台不能为空');return platform }); out.versions = integer(raw.versions, 1, 5)
     ensure(new Set(out.platforms).size === out.platforms.length && (kind !== 'copy' || out.count === out.platforms.length * out.versions), 400, 'INVALID_INPUT', '平台与版本计量不一致')
   }
   if (kind === 'image') {
     out.size = typeof raw.size === 'string' ? raw.size : '1:1'
     out.resolution = typeof raw.resolution === 'string' ? raw.resolution : '2K'
-    ensure(['1:1','4:3','3:4','16:9','9:16','3:2','2:3','2:1','1:2','21:9','9:21','auto'].includes(out.size), 400, 'IMAGE_SIZE', '图片比例不受支持')
+    ensure((imageRatios05F as readonly string[]).includes(out.size), 400, 'IMAGE_SIZE', '图片比例不受支持')
     ensure(['2K', '4K'].includes(out.resolution), 400, 'IMAGE_RESOLUTION', 'Seedream 4.5 仅支持 2K/4K')
   }
   if (kind === 'image' || raw.referenceIds !== undefined) {
@@ -78,7 +81,9 @@ export function generationInput(raw: unknown): GenerationInput {
     ensure(idOK(raw.brandId) && idOK(raw.brandRevision), 400, 'INVALID_REFERENCE', '品牌引用不合法')
     out.brandId = raw.brandId; out.brandRevision = raw.brandRevision
   }
-  for (const key of creationTextFields05F) if (raw[key] !== undefined) out[key] = text(raw[key], 2000)
+  for (const key of ['minWords','maxWords'] as const) if(raw[key]!==undefined) out[key]=raw[key] as number
+  if(raw.unlimitedWords!==undefined) out.unlimitedWords=raw.unlimitedWords as boolean
+  for (const key of creationTextFields05F) if (raw[key] !== undefined) out[key] = text(raw[key], key==='facts'?16000:2000)
   for (const key of creationListFields05F) if (raw[key] !== undefined) {
     ensure(Array.isArray(raw[key]) && raw[key].length <= 100, 400, 'INVALID_INPUT', '创作字段列表不合法')
     out[key] = raw[key].map(value => text(value, 1000))
