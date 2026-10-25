@@ -1,4 +1,5 @@
 // Author: 李斌. SQLite is the local durable adapter; no cloud resources are provisioned.
+import { ABUSE, consume, pair } from './abuse.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, chmodSync } from 'node:fs'
@@ -21,6 +22,7 @@ export class Store {
     if (path !== ':memory:') chmodSync(path, 0o600)
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,contact TEXT UNIQUE,nickname TEXT NOT NULL,password TEXT,tier TEXT NOT NULL,expires INTEGER,profile TEXT NOT NULL,created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS guest_sources(owner TEXT PRIMARY KEY REFERENCES users(id),source TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES users(id),csrf TEXT NOT NULL,expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS states(owner TEXT NOT NULL REFERENCES users(id),kind TEXT NOT NULL,rev INTEGER NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,kind));
       CREATE TABLE IF NOT EXISTS state_history(owner TEXT NOT NULL,kind TEXT NOT NULL,rev INTEGER NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(owner,kind,rev));
@@ -46,10 +48,9 @@ export class Store {
     try { const result = fn(); this.db.exec('COMMIT'); return result } catch (error) { this.db.exec('ROLLBACK'); throw error }
   }
   rate(key: string, limit: number, ms = 60_000) {
-    const p = Math.floor(this.clock() / ms)
-    const n = Number(this.get('SELECT count FROM limits WHERE key=? AND period=?', key, p)?.count ?? 0)
-    ensure(n < limit, 429, 'RATE_LIMIT', '请求过于频繁，请稍后再试')
-    this.run('INSERT INTO limits VALUES(?,?,1) ON CONFLICT(key,period) DO UPDATE SET count=count+1', key, p)
+    const window=Math.floor(this.clock()/ms)
+    const row=this.get('INSERT INTO limits VALUES(?,?,1) ON CONFLICT(key,period) DO UPDATE SET count=count+1 WHERE count<? RETURNING count',key,window,limit)
+    ensure(row,429,'RATE_LIMIT','请求过于频繁，请稍后再试')
   }
   user(id: string): User {
     const u = this.get<User>('SELECT id,contact,nickname,tier,expires,profile,created FROM users WHERE id=?', id)
@@ -70,8 +71,10 @@ export class Store {
   logout(token: string) { this.run('DELETE FROM sessions WHERE hash=?', hash(token)) }
   guest(ip: string) {
     return this.transaction(() => {
-      this.rate(`guest:${hash(ip)}`, 10, 86400_000)
+      pair(this,'guest-minute',ip,ABUSE.guestMinute)
+      pair(this,'guest-day',ip,ABUSE.guestDay,1,86400_000,true,'ANONYMOUS_ISSUANCE_LIMIT')
       const id = randomUUID(); this.run('INSERT INTO users VALUES(?,?,?,NULL,?,NULL,?,?)', id, null, '访客', 'guest', '{}', this.clock())
+      this.run('INSERT INTO guest_sources VALUES(?,?)',id,hash(ip))
       return this.session(id)
     })
   }
@@ -79,7 +82,7 @@ export class Store {
     contact = contact.trim().toLowerCase(); nickname = nickname.trim()
     ensure(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|1\d{10})$/.test(contact) && contact.length <= 200 && nickname.length >= 2 && nickname.length <= 32, 400, 'INVALID_ACCOUNT', '账号或昵称不合法')
     ensure(password.length >= 8 && password.length <= 128, 400, 'PASSWORD_LENGTH', '密码需要 8–128 位')
-    this.rate(`register:${hash(ip)}`, 10, 3600_000)
+    this.transaction(()=>pair(this,'register',ip,ABUSE.registerHour,1,3600_000))
     const salt = randomBytes(16).toString('hex'), encoded = `${salt}:${scryptSync(password, salt, 64).toString('hex')}`
     return this.transaction(() => {
       ensure(!this.get('SELECT id FROM users WHERE contact=?', contact), 409, 'ACCOUNT_EXISTS', '账号不可注册，请尝试登录')
@@ -88,7 +91,8 @@ export class Store {
     })
   }
   login(contact: string, password: string, ip: string) {
-    this.rate(`login-ip:${hash(ip)}`, 20); this.rate(`login-contact:${hash(contact.toLowerCase())}`, 10)
+    contact=contact.trim().toLowerCase()
+    this.transaction(()=>{pair(this,'login',ip,ABUSE.loginMinute);this.rate(`login-contact:${hash(contact)}`,10)})
     ensure(password.length <= 128, 400, 'INVALID_ACCOUNT', '账号或密码不正确')
     const u = this.get<{ id: string; password: string }>('SELECT id,password FROM users WHERE contact=?', contact.trim().toLowerCase())
     const [salt, expected] = (u?.password ?? `${'0'.repeat(32)}:${'0'.repeat(128)}`).split(':')
@@ -135,7 +139,7 @@ export class Store {
     }))
     return { user: { id: user.id, tier: user.tier, nickname: user.nickname, contact: user.contact, profile: JSON.parse(user.profile), since: user.created, expiresAt: user.expires }, gates, plan, plans: PLANS, policyVersion: POLICY_VERSION, timezone: 'Asia/Shanghai', paymentEnabled: false }
   }
-  reserve(owner: string, key: string, input: GenerationInput): Job {
+  reserve(owner: string, key: string, input: GenerationInput, source?: string): Job {
     return this.transaction(() => {
       const digest = hash(canonical(input)), old = this.get<Job>('SELECT * FROM jobs WHERE owner=? AND key=?', owner, key)
       if (old) { ensure(old.digest === digest, 409, 'IDEMPOTENCY_CONFLICT', '幂等键不能更换生成内容'); return old }
@@ -146,6 +150,13 @@ export class Store {
       this.run('INSERT OR IGNORE INTO quotas VALUES(?,?,?,?,0,0)', owner, input.kind, p.start, p.end)
       const q = this.get<{ used: number; reserved: number }>('SELECT used,reserved FROM quotas WHERE owner=? AND gate=? AND start=?', owner, input.kind, p.start)!
       ensure(input.count === 0 || q.used + q.reserved + input.count <= limit, 409, 'QUOTA_EXHAUSTED', '额度不足，请减少生成数量或等待重置')
+      if(user.tier==='guest' && input.count>0) {
+        const original=this.get<{source:string}>('SELECT source FROM guest_sources WHERE owner=?',owner)?.source
+        // A legacy guest without a binding shares a conservative migration bucket.
+        const sources=new Set([original??'legacy-unbound',...(source?[hash(source)]:[])])
+        for(const binding of sources)consume(this,`anonymous-units:${binding}`,ABUSE.anonymousUnitsDay[0],input.count,86400_000,true,'ANONYMOUS_SOURCE_LIMIT')
+        consume(this,'anonymous-units:global',ABUSE.anonymousUnitsDay[1],input.count,86400_000,true,'ANONYMOUS_GLOBAL_LIMIT')
+      }
       const id = randomUUID(), now = this.clock()
       this.run("INSERT INTO jobs(id,owner,key,digest,input,gate,count,period,end,state,created,updated) VALUES(?,?,?,?,?,?,?,?,?,'reserved',?,?)", id, owner, key, digest, JSON.stringify(input), input.kind, input.count, p.start, p.end, now, now)
       this.run('UPDATE quotas SET reserved=reserved+? WHERE owner=? AND gate=? AND start=?', input.count, owner, input.kind, p.start)

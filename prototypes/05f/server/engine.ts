@@ -26,11 +26,11 @@ const terminal = (state: string) => ['completed','partial','failed','canceled'].
 export class Engine {
   store: Store; providers: Partial<Record<Gate, Provider>>; assets: Assets; config: EngineConfig
   constructor(store: Store, providers: Partial<Record<Gate, Provider>>, assets: Assets, config: EngineConfig) { this.store = store; this.providers = providers; this.assets = assets; this.config = config }
-  create(owner: string, key: string, raw: unknown) {
+  create(owner: string, key: string, raw: unknown, source?: string) {
     ensure(/^[\w:-]{8,128}$/.test(key), 400, 'IDEMPOTENCY_REQUIRED', '需要有效的幂等键')
     const input = generationInput(raw)
     const existing = this.store.get<Job>('SELECT * FROM jobs WHERE owner=? AND key=?', owner, key)
-    if (existing) return this.store.reserve(owner, key, input)
+    if (existing) return this.store.reserve(owner, key, input, source)
     if (input.count > 0) {
       const provider = this.providers[input.kind]
       ensure(this.config.enabled && this.store.get('SELECT value FROM settings WHERE key=?', 'emergency-stop')?.value !== 'true', 503, 'GENERATION_DISABLED', '生成服务未启用或已暂停')
@@ -45,7 +45,7 @@ export class Engine {
       ensure(state?.brief && JSON.stringify(state.brief) === JSON.stringify(input.marketing), 403, 'INVALID_REFERENCE', '营销摘要必须由当前账户明确关联')
     }
     this.assets.references(owner, input.referenceIds ?? []) // Ownership checked before quota reservation.
-    const job = this.store.reserve(owner, key, input)
+    const job = this.store.reserve(owner, key, input, source)
     if (input.count === 0) return this.store.settle(owner, job.id, [], 'completed')
     return job
   }
