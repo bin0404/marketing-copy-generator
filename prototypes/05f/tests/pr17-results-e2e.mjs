@@ -79,8 +79,9 @@ try {
       } else {
         assert.equal(await result.locator('h4').textContent(),title)
         await copyAndCheck(result,'复制标题',title)
-        await copyAndCheck(result,'复制正文',body)
       }
+      assert.ok(await result.getByRole('button',{name:'复制正文',exact:true}).isVisible())
+      await copyAndCheck(result,'复制正文',platform==='B站'?title+'\n\n'+body:body)
       const full=platform==='B站'?title+'\n\n'+body:hidden?body+'\n\n'+tags:title+'\n\n'+body+'\n\n'+tags
       await copyAndCheck(result,'复制当前文案',full)
       assert.ok(await result.getByAltText('已交付配图 1').isVisible())

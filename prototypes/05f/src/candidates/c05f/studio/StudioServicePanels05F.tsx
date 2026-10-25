@@ -37,7 +37,8 @@ export function StudioResults05F({copy,image}:{copy?:Job05F;image?:Job05F}) {
     {copy&&<p>文案任务 {copy.id} · {copy.state} · {copy.delivered}/{copy.requested}</p>}
     {result&&<><label>平台与版本<select className="st-input" aria-label="查看交付平台与版本" value={`${output.platform}:${output.versionIndex}`} onChange={e=>{setSelected(e.target.value);setNotice('')}}>{outputs.map((x:any)=><option key={`${x.platform}:${x.versionIndex}`} value={`${x.platform}:${x.versionIndex}`}>{x.platform} · 第 {x.versionIndex+1} 版</option>)}</select></label>
     {result.title!==undefined&&<h4>{result.title}</h4>}<div aria-label="交付正文" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{result.body}</div>{result.tags.length>0&&<p aria-label="交付标签">{result.tags.join(' ')}</p>}
-    {result.title!==undefined&&<><button className="st-mini" onClick={()=>copyText(result.title!,'标题')}>复制标题</button><button className="st-mini" onClick={()=>copyText(result.body,'正文')}>复制正文</button></>}
+    {result.title!==undefined&&<button className="st-mini" onClick={()=>copyText(result.title!,'标题')}>复制标题</button>}
+    <button className="st-mini" onClick={()=>copyText(result.body,'正文')}>复制正文</button>
     <button className="st-mini" onClick={()=>copyText(result.fullText,'全文')}>复制当前文案</button><span role="status">{notice}</span></>}
     {image&&<><p>图片任务 {image.id} · {image.state} · {image.delivered}/{image.requested}</p><div className="st-opts">{image.outputs.map((x:any,i:number)=><a key={x.assetId} href={x.url} target="_blank" rel="noreferrer"><img src={x.url} alt={`已交付配图 ${i+1}`} width="160"/></a>)}</div></>}
   </section>
