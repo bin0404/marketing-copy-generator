@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {Worker} from 'node:worker_threads'
+import {DatabaseSync} from 'node:sqlite'
 import {spawnSync} from 'node:child_process'
 import {Store} from './database.ts'
 import {Engine} from './engine.ts'
@@ -114,4 +115,17 @@ test('C01 真实入口 fail closed：未验证的付费模式/非法代理在数
  try{for(const config of [{ENABLE_PAID_PROVIDERS:'true'},{TRUSTED_PROXY:'*',TRUSTED_PROXY_HOPS:'1'}]){
   const result=spawnSync(process.execPath,['--experimental-strip-types',fileURLToPath(new URL('./start.ts',import.meta.url))],{env:{PATH:process.env.PATH,DATA_DIR:join(dir,'data'),...config},encoding:'utf8',timeout:10000});assert.notEqual(result.status,0);assert.match(result.stderr,/CONTACT_VERIFICATION_REQUIRED|TRUSTED_PROXY_CONFIG/);assert.equal(existsSync(join(dir,'data')),false)
  }}finally{rmSync(dir,{recursive:true,force:true})}
+})
+
+test('C01 并发启动先安装 busy_timeout；外部锁释放后再初始化 WAL/表结构',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'05f-open-lock-')),path=join(dir,'db'),lock=new DatabaseSync(path)
+ lock.exec('PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE; CREATE TABLE startup_probe(id INTEGER)')
+ let released=false,timer:ReturnType<typeof setTimeout>|undefined
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const worker=new Worker(`const {parentPort,workerData}=require('node:worker_threads');(async()=>{const {Store}=await import(workerData.url);parentPort.postMessage('starting');const s=new Store(workerData.path);const timeout=s.get('PRAGMA busy_timeout').timeout;s.close();parentPort.postMessage(timeout)})().catch(e=>{throw e})`,{eval:true,workerData:{url:new URL('./database.ts',import.meta.url).href,path}})
+   worker.on('message',value=>{if(value==='starting')timer=setTimeout(()=>{lock.exec('COMMIT');released=true},200);else{try{assert.equal(released,true);assert.equal(value,5000);resolve()}catch(e){reject(e)}}})
+   worker.once('error',reject);worker.once('exit',code=>{if(code)reject(new Error('startup worker failed'))})
+  })
+ }finally{if(timer)clearTimeout(timer);if(!released)lock.exec('ROLLBACK');lock.close();rmSync(dir,{recursive:true,force:true})}
 })

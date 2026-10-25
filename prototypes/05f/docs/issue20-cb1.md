@@ -62,7 +62,7 @@
 - 每个匿名任务同时计入初始来源和当前来源（相同则去重）及全局份数。换 Cookie 不重置来源计数；持同一 Cookie 换 IP 仍受初始来源约束。旧数据库没有绑定的访客共享保守的 `legacy-unbound` 桶，同时计入当前来源，不推断历史 IP。
 - 每次任务预占和安全份数计数处于同一 SQLite `BEGIN IMMEDIATE` 事务。拒绝不产生新任务、不扣产品额度、不留下半笔安全计数。
 - 已有任务同幂等键重放不重复扣产品额度或匿名份数；HTTP 请求频率仍计数。0 图片不计匿名份数、不调用供应商。失败/取消不退还防刷份数，避免通过故意失败刷任务；原产品额度结算保持不变。
-- 原 `Store.rate` 改为单条条件 UPSERT；新计数同样使用条件 UPSERT/RETURNING。保留旧 key/period 格式，使已有计数不会因升级被抹掉。参考 [SQLite UPSERT 文档](https://www.sqlite.org/lang_upsert.html)。
+- 原 `Store.rate` 改为单条条件 UPSERT；新计数同样使用条件 UPSERT/RETURNING。保留旧 key/period 格式，使已有计数不会因升级被抹掉。远程 CI 首次发现并发打开数据库在 WAL 初始化阶段发生锁竞争：现将原有 5 秒 busy_timeout 提前到 WAL 和表初始化之前，并增加“外部独占锁→释放→成功打开”的确定性 worker 测试；没有跳过并发用例或放宽阈值。参考 [SQLite UPSERT 文档](https://www.sqlite.org/lang_upsert.html)。
 - 新保护返回 429、错误码（如 `ANONYMOUS_SOURCE_LIMIT`）及 `Retry-After` 秒数；复用已有“请求过于频繁，请稍后再试”提示。恢复方式是等待对应窗口结束；不建议通过换账号/网络绕过。
 
 安全上限可以减少无成本滥用，但不能证明“一人一号”；分布式代理仍可能分散来源，固定窗口边界允许短时突发。共享 NAT 的 11 人各生成 1 份已通过，超过 40 份/日的同一出口仍可能受限；这是当前非视觉安全折中，不能声称所有 NAT 规模都无误伤。未来需要 C02、挑战机制及实际容量数据再评审。
@@ -100,8 +100,8 @@ Mock 使用 5 分钟有效期、5 次错误、60 秒重发冷却，仅为测试�
 | 根测试 | 14 PASS | root-tests.log |
 | 05F 前端及服务端 TypeScript | PASS | frontend-types.log / server-types.log |
 | 05F 原型/服务生产构建 | 均 PASS | prototype-build.log / service-build.log |
-| 服务端免费 Mock | 72 PASS = 原有54 + C01新增15 + C02新增3 | server-mock.log |
-| 新安全测试单独运行 | 15 PASS | security.log |
+| 服务端免费 Mock | 73 PASS = 原有54 + C01新增16 + C02新增3 | server-mock.log |
+| 新安全测试单独运行 | 16 PASS | security.log |
 | 业务回归 | 34 PASS，3 DEFERRED（U07/U11/U26） | regression.log / unit-results.json |
 | 现有浏览器 | 51 PASS = 23 + 24 + 4 | targeted、existing-e2e、existing-links |
 | 真实浏览器剪贴板 | 43 次逐字相等 | targeted/results.json |
@@ -110,7 +110,7 @@ Mock 使用 5 分钟有效期、5 次错误、60 秒重发冷却，仅为测试�
 
 新增安全用例覆盖默认/合法/非法代理配置、伪造及重复/冲突转发头、IPv4/IPv6、同代理多来源、共享 NAT、Cookie 重置、来源轮换、北京日边界、幂等与 0 图片、配额/owner/CSRF/Host/Origin、登录登出、禁用付费入口。四个 Node worker 并行连接同一 SQLite：48 次尝试中原子计数恰好允许 17 次；匿名任务恰好允许 40 份，重开数据库仍保留计数。
 
-新浏览器用例通过实际 Chromium 和隔离 HTTP 服务验证 21 个来源、第 11 个访客不误封、同源 20 个新 Cookie 共 40 份后拒绝、错误提示沿用旧组件、其他来源仍可生成。使用请求头模拟代理，未部署真实代理。初次新增浏览器用例在表单改变后未等待异步额度预估，提示断言超时；只修正测试等待，重新执行 4 项全部通过，没有更改页面逻辑。
+新浏览器用例通过实际 Chromium 和隔离 HTTP 服务验证 21 个来源、第 11 个访客不误封、同源 20 个新 Cookie 共 40 份后拒绝、错误提示沿用旧组件、其他来源仍可生成。使用请求头模拟代理，未部署真实代理。首次 PR 事件 CI 的 72 项中 1 项并发启动失败（原始日志 ci-initial-failure.log）；修复初始化顺序后新增 1 项，共 73 项，并重跑最终 CI。初次新增浏览器用例在表单改变后未等待异步额度预估，提示断言超时；只修正测试等待，重新执行 4 项全部通过，没有更改页面逻辑。
 
 `screenshots` 原图保留于各套件目录；`visual-source-hashes.json` 对比全部原有 05F src 代码/样式/Logo/字体/动效/资源，以及原 D 款源文件和业务策略/配置，要求内容哈希完全相等。此轮不宣称重做像素差分；采用冻结源码哈希＋本批浏览器截图，不覆盖之前的 21 像素差异证据。
 

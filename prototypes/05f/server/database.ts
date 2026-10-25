@@ -18,7 +18,8 @@ export class Store {
   constructor(path: string, clock = Date.now) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
     this.db = new DatabaseSync(path); this.clock = clock
-    this.db.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;')
+    // Install the bounded lock wait before WAL/schema initialization (concurrent openers).
+    this.db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;')
     if (path !== ':memory:') chmodSync(path, 0o600)
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,contact TEXT UNIQUE,nickname TEXT NOT NULL,password TEXT,tier TEXT NOT NULL,expires INTEGER,profile TEXT NOT NULL,created INTEGER NOT NULL);
