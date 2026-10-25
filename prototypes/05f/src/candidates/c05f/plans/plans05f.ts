@@ -42,7 +42,7 @@ export const tiers05W: Tier05W[] = [
 export type Cell05W = { text: string; kind?: 'none' | 'tbd' }
 
 const NONE: Cell05W = { text: '不提供', kind: 'none' }
-const TBD: Cell05W = { text: '—（待定）', kind: 'tbd' }
+const ZERO: Cell05W = { text: '0 份', kind: 'none' }
 
 export type Row05W = { id: string; label: string; unit: string; note?: number; cells: Record<TierId05W, Cell05W> }
 
@@ -54,7 +54,8 @@ export const rows05W: Row05W[] = [
     cells: { guest: { text: '2 篇 / 天' }, free: { text: '30 篇 / 月' }, pro: { text: '300 篇 / 月' }, biz: { text: '1,000 篇 / 月' } },
   },
   { id: 'image', label: 'AI 配图', unit: '张', note: 3, cells: { guest: NONE, free: NONE, pro: { text: '25 张 / 月' }, biz: { text: '60 张 / 月' } } },
-  { id: 'plan', label: '营销方案', unit: '份', note: 4, cells: { guest: TBD, free: TBD, pro: { text: '12 份 / 月' }, biz: { text: '40 份 / 月' } } },
+  { id: 'plan', label: '营销方案', unit: '份', note: 4, cells: { guest: ZERO, free: ZERO, pro: { text: '12 份 / 月' }, biz: { text: '40 份 / 月' } } },
+  { id:'brands',label:'品牌数量',unit:'个',cells:{guest:{text:'0 个'},free:{text:'1 个'},pro:{text:'3 个'},biz:{text:'10 个'}} },
   {
     id: 'reset',
     label: '额度周期',
@@ -74,8 +75,8 @@ export const notes05W = [
   { n: 1, title: '计费切换', text: '月付 / 年付切换后，两档付费方案的价格与折合月价同步更新；免费档不受影响。' },
   { n: 2, title: '年付折算', text: '年付显示折合月价与较 12 个月月付的差额，均由确认价格计算，不另设折扣。' },
   { n: 3, title: '免费档配图', text: '访客与注册免费不提供真实 AI 配图。' },
-  { n: 4, title: '待定额度', text: '免费档营销方案额度尚未确定，标为「—（待定）」，不代表 0 或不限。' },
-  { n: 5, title: '按钮去向', text: '免费注册进入注册流程；付费按钮进入支付确认，本线框不含支付与权益变更。' },
+  { n: 4, title: '营销方案额度', text: '访客与注册免费营销方案均为 0；年付权益仍按北京时间自然月发放。' },
+  { n: 5, title: '按钮去向', text: '购买/支付尚未开放；按钮不改变账户档位，不发起付款。' },
 ]
 
 export const yearSaving05W = (p: { month: number; year: number }) => p.month * 12 - p.year

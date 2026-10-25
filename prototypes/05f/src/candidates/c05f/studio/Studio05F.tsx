@@ -11,7 +11,14 @@ import Shell05F from '../Shell05F'
 import { BatchMatrix, BrandLink, DataLink, Launch, type LastRun05S } from './StudioLinks05F'
 import { ChipField, Field, FactList, ImageFrames, LetterNote, Palette, SectionHead, Sentence, cssVars } from './StudioParts05F'
 import { LIMITS05S, checks05S, initialBrief05S, themeSuggestions05S, type Brief05S, type Check05S, type Token05S } from './studio05f'
+import { serviceMode05F } from '../../../shared/service05f'
+import { creationDraft05F } from '../generationService05f'
+import { useSalesStore05F } from '../salesStore05f'
+import { useStudioAccount05F, useStudioDraft05F, useStudioEstimate05F, useStudioGeneration05F } from './studioService05f'
+import { ImageSettings05F, StudioResults05F, beijing05F } from './StudioServicePanels05F'
+import { channels05F } from '../channels05f'
 import './studio05f.css'
+import './studioService05f.css'
 
 /**
  * #/fusion/studio — the P01 creation input re-imagined as a 母稿 (manuscript) on the confirmed 05F
@@ -26,15 +33,22 @@ export default function Studio05F() {
     const versionId = bd ? ((linked && bd.versions.find((v) => v.label === linked.version)?.id) ?? bd.currentId) : null
     return initialBrief05S({ brandId: bd?.id ?? null, versionId })
   }
-  const [b, setB] = useState<Brief05S>(defaults)
-  const patch = (p: Partial<Brief05S>) => setB((x) => ({ ...x, ...p }))
+  const [local, setB] = useState<Brief05S>(defaults)
+  const service = useStudioDraft05F(), account=useStudioAccount05F(), task=useStudioGeneration05F()
+  const sales=useSalesStore05F(), root=useRef<HTMLDivElement>(null)
+  const b=serviceMode05F?service.b:local
+  const patch = (p: Partial<Brief05S>) => serviceMode05F?service.patch(p):setB(x=>({...x,...p}))
+  const estimate=useStudioEstimate05F(b.platforms,b.versions,b.images,task.state.runId)
+  const [validation,setValidation]=useState('')
+  useEffect(()=>{setValidation('')},[account?.user.id])
   const [editing, setEditing] = useState<Token05S>('audience')
   const [nudge, setNudge] = useState(0)
   const [last, setLast] = useState<LastRun05S | null>(null)
   const pending = useRef<Omit<LastRun05S, 'at'> | null>(null)
   const frameRef = useRef<HTMLButtonElement>(null)
-  const gen = useGenerationDemo({ generating: 2600, reveal: 900, done: 1500 })
+  const demo = useGenerationDemo({ generating: 2600, reveal: 900, done: 1500 })
 
+  const gen=serviceMode05F?task.gen:demo
   const plan = plan05F(b.versions, b.platforms.length)
   const checks = checks05S(b)
   const ready = checks.every((c) => c.ok)
@@ -47,6 +61,17 @@ export default function Studio05F() {
 
   const run = () => {
     if (gen.busy) return
+    if(serviceMode05F){
+      setValidation('')
+      if(task.state.status==='unknown'){void task.run({platforms:[],versions:1});return}
+      const invalid=Array.from(root.current?.querySelectorAll<HTMLInputElement>('input,textarea,select')??[]).find(x=>!x.checkValidity())
+      if(invalid){invalid.reportValidity();invalid.focus();setValidation(invalid.validationMessage);return}
+      if(service.snapshot.issues.length){setValidation(service.snapshot.issues.map(x=>`${x.field}：${x.message}`).join('；'));return}
+      if(!ready||!('value' in estimate)||!estimate.value?.allowed){setNudge(n=>n+1);setValidation('请补齐必填项，并等待当前账户额度预估通过');return}
+      if(b.useData&&!sales.brief){setValidation('请先在 P02 确认本账户营销摘要；不会提交示例数据');return}
+      void task.run({platforms:b.platforms.map(id=>channels05F.find(c=>c.id===id)?.name??id),versions:b.versions,brand:creationDraft05F.value.brand,marketing:b.useData?sales.brief:undefined})
+      return
+    }
     if (!ready) {
       setNudge((n) => n + 1)
       return
@@ -56,7 +81,7 @@ export default function Studio05F() {
   }
   // runId advances when the mock run lands; record what was generated at that moment.
   useEffect(() => {
-    if (gen.runId && pending.current) setLast({ ...pending.current, at: nowHM() })
+    if (!serviceMode05F && gen.runId && pending.current) setLast({ ...pending.current, at: nowHM() })
   }, [gen.runId])
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -66,13 +91,13 @@ export default function Studio05F() {
     }
   }
   const reset = () => {
+    if(serviceMode05F)return
     setB(defaults())
     setNudge(0)
     setEditing('audience')
   }
   const stale = !!last && last.sig !== sig
-  const togglePlatform = (id: string) =>
-    setB((x) => ({ ...x, platforms: x.platforms.includes(id) ? x.platforms.filter((p) => p !== id) : [...x.platforms, id] }))
+  const togglePlatform = (id: string) => patch({platforms:b.platforms.includes(id)?b.platforms.filter(p=>p!==id):[...b.platforms,id]})
 
   return (
     <Shell05F
@@ -81,22 +106,22 @@ export default function Studio05F() {
       status={
         <span className="ml-2 inline-flex h-[22px] items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 text-[11.5px] text-[var(--mute)]">
           <span className="size-1.5 rounded-full bg-[var(--crest)]" aria-hidden="true" />
-          原型 · 本地模拟
+          {serviceMode05F?`服务模式 · ${account?`${account.user.nickname}（${account.user.tier}）`:'未连接'}`:'原型 · 本地模拟'}
         </span>
       }
       actions={
         <>
-          <button type="button" className="c05-ghost" onClick={reset}>
+          {!serviceMode05F && <button type="button" className="c05-ghost" onClick={reset}>
             <Icon name="undo" size={15} />
             恢复示例
-          </button>
+          </button>}
           <a href="#/fusion" className="c05-outline">
             现有工作台
           </a>
         </>
       }
     >
-      <div className="c05f-studio" data-phase={gen.phase} onKeyDown={onKey}>
+      <div key={serviceMode05F?creationDraft05F.epoch():0} ref={root} data-service={serviceMode05F||undefined} className="c05f-studio" data-phase={gen.phase} onKeyDown={onKey}>
         <section className="st-col st-rise" style={cssVars({ '--d': 0 })} aria-label="商品与主题">
           <SectionHead no="01" title="商品与主题" note="写什么" />
           <div className="st-card st-product">
@@ -108,14 +133,13 @@ export default function Studio05F() {
                 id="st-name"
                 className="st-input st-input-title"
                 value={b.name}
-                maxLength={30}
                 placeholder="例如：桂花乌龙冷泡茶礼盒"
                 onChange={(e) => patch({ name: e.target.value })}
               />
             </Field>
           </div>
           <Field label="主题" htmlFor="st-theme" hint="本次创作的主线" missing={miss('theme')} nudge={nudge}>
-            <input id="st-theme" className="st-input" value={b.theme} maxLength={30} placeholder="例如：双11预售 · 秋日冷泡" onChange={(e) => patch({ theme: e.target.value })} />
+            <input id="st-theme" className="st-input" value={b.theme} placeholder="例如：双11预售 · 秋日冷泡" onChange={(e) => patch({ theme: e.target.value })} />
           </Field>
           <div className="st-suggest" role="group" aria-label="主题建议">
             {themeSuggestions05S.map((t) => (
@@ -150,14 +174,16 @@ export default function Studio05F() {
           </header>
           <Sentence b={b} active={editing} onPick={setEditing} onImages={() => frameRef.current?.focus()} />
           <Palette field={editing} b={b} patch={patch} brandTraits={brandTraits} />
+          {serviceMode05F&&<Field label="独立写作风格" htmlFor="st-writing-style"><input id="st-writing-style" className="st-input" value={service.snapshot.value.writingStyle??''} onChange={e=>creationDraft05F.update('writingStyle',e.target.value)}/></Field>}
           <LetterNote value={b.extra} onChange={(extra) => patch({ extra })} />
           <ImageFrames value={b.images} onChange={(images) => patch({ images })} frameRef={frameRef} />
+          {serviceMode05F&&<><ImageSettings05F value={service.snapshot.value}/><StudioResults05F copy={task.state.copy} image={task.state.image}/></>}
         </section>
 
         <section className="st-col st-rise" style={cssVars({ '--d': 2 })} aria-label="关联与起笔">
           <SectionHead no="03" title="关联与起笔" note="用什么写 · 写多少" />
           <BrandLink brandId={b.brandId} versionId={b.versionId} onChange={(brandId, versionId) => patch({ brandId, versionId })} />
-          <DataLink on={b.useData} onToggle={() => patch({ useData: !b.useData })} />
+          <DataLink service={serviceMode05F} on={b.useData} onToggle={() => patch({ useData: !b.useData })} />
           <BatchMatrix
             platforms={b.platforms}
             versions={b.versions}
@@ -166,9 +192,26 @@ export default function Studio05F() {
             missing={miss('platforms')}
             nudge={nudge}
             onTogglePlatform={togglePlatform}
+            service={serviceMode05F}
             onVersions={(versions) => patch({ versions })}
           />
-          <Launch checks={checks} gen={gen} plan={plan} last={last} dirty={stale} onRun={run} />
+          {serviceMode05F&&<section className="st-card st-link" aria-label="额度预估">
+            <h3>当前账户额度预估</h3>
+            {'value' in estimate&&estimate.value?<>{(['copy','image'] as const).map(kind=>{const g=estimate.value.gates[kind];return <p key={kind}>{kind==='copy'?'文案':'图片'}：剩余 {g.remaining} · 预计消耗 {g.required} · 预计剩余 {g.remainingAfterEstimate}<br/>北京时间 {beijing05F(g.resetAt)} 重置{!g.enough?' · 额度不足或无权益':''}</p>})}</>:<p role="status">{'error' in estimate?estimate.error:'正在读取预估…'}</p>}
+            <p className="st-muted">额度 ≠ 人民币消费；预估 ≠ 预占或保证，以服务端最终许可与实际交付为准。</p>
+            {service.snapshot.issues.map((x,i)=><p role="alert" key={`${x.field}:${i}`}>{x.field}：{x.message}</p>)}
+            {validation&&<p role="alert">{validation}</p>}
+          </section>}
+          <Launch checks={checks} gen={{...gen,busy:gen.busy||(serviceMode05F&&!account)}} plan={serviceMode05F&&gen.phase==='done'?{...plan,total:task.state.copy?.delivered??0}:plan} last={serviceMode05F?null:last} dirty={stale} onRun={run} status={serviceMode05F?task.state.message:undefined} />
+          {serviceMode05F&&task.state.status==='unknown'&&<p role="status">再次起笔只恢复原任务；期间请保留原输入。刷新也不会自动重发。</p>}
+          {serviceMode05F&&<details><summary>完整创作字段与平台附加要求</summary>
+            {([['specification','商品规格'],['wordCount','既有文字篇幅要求'],['contentKind','内容类型'],['imageStyle','图片风格']] as const).map(([key,label])=><Field key={key} label={label} htmlFor={`st-${key}`}><input id={`st-${key}`} className="st-input" value={service.snapshot.value[key]??''} onChange={e=>creationDraft05F.update(key,e.target.value)}/></Field>)}
+            <Field label="商品卖点" htmlFor="st-selling-points"><ChipField id="st-selling-points" max={100} values={service.snapshot.value.sellingPoints??[]} placeholder="回车添加卖点" onChange={v=>creationDraft05F.update('sellingPoints',v)}/></Field>
+            {(service.snapshot.value.toneTraits??[]).map((trait,i)=><label key={i}>{trait.label}语气强度<input type="number" aria-label={`${trait.label}语气强度`} value={trait.value} onChange={e=>creationDraft05F.update('toneTraits',service.snapshot.value.toneTraits!.map((t,j)=>j===i?{...t,value:Number(e.target.value)}:t))}/></label>)}
+            <Field label="营销场景" htmlFor="st-campaign"><input id="st-campaign" className="st-input" value={service.snapshot.value.campaign??''} onChange={e=>creationDraft05F.update('campaign',e.target.value)}/></Field>
+            {b.platforms.map(id=>{const name=channels05F.find(c=>c.id===id)?.name??id,r=service.snapshot.value.platformRequirements?.find(x=>x.platform===name);return <div key={id}>{(['kind','length'] as const).map(field=><label key={field}>{name}{field==='kind'?'内容类型':'附加长度要求'}<input className="st-input" aria-label={`${name}${field==='kind'?'内容类型':'附加长度要求'}`} value={r?.[field]??''} onChange={e=>creationDraft05F.update('platformRequirements',[...(service.snapshot.value.platformRequirements??[]).filter(x=>x.platform!==name),{platform:name,kind:r?.kind??'',length:r?.length??'',[field]:e.target.value}])}/></label>)}</div>})}
+            <Field label="其他平台（逗号分隔，最多共 8 个）" htmlFor="st-other-platforms"><input id="st-other-platforms" className="st-input" value={b.platforms.filter(id=>!channels05F.some(c=>c.id===id)).join(',')} onChange={e=>patch({platforms:[...b.platforms.filter(id=>channels05F.some(c=>c.id===id)),...(e.target.value===''?[]:e.target.value.split(','))]})}/></Field>
+          </details>}
         </section>
       </div>
     </Shell05F>

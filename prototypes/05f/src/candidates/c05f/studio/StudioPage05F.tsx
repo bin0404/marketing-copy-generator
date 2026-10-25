@@ -1,3 +1,4 @@
+import { serviceMode05F } from '../../../shared/service05f'
 import TopBar from '../../../app/TopBar'
 import { themeVars } from '../../../app/theme'
 import Artboard from '../../../shared/Artboard'
@@ -18,9 +19,9 @@ export default function StudioPage05F() {
       <main className="mx-auto max-w-[1600px] px-8 pb-24">
         <header className="flex flex-wrap items-end justify-between gap-6 pt-10">
           <div>
-            <p className="font-mono text-[11.5px] tracking-[0.14em] text-[var(--pg-sub)]">FUSION · 05F · P01 · PROTOTYPE</p>
+            <p className="font-mono text-[11.5px] tracking-[0.14em] text-[var(--pg-sub)]">FUSION · 05F · P01 · {serviceMode05F?'SERVICE':'PROTOTYPE'}</p>
             <h1 className="mt-2 text-[32px] font-bold leading-tight" style={{ fontFamily: 'var(--pg-display)' }}>
-              {base.name} · 创作输入原型
+              {base.name} · {serviceMode05F?'创作工作台':'创作输入原型'}
             </h1>
             <p className="mt-2 max-w-[720px] text-[14px] leading-relaxed text-[var(--pg-sub)]">
               高保真交互预览：把创作输入写成一份「母稿」。商品素材在左，整份需求在中间读成一句可点选修改的话，品牌、营销数据、平台与版本在右侧汇成本次起笔。独立路由，现有 P01 保持不变。
@@ -50,7 +51,7 @@ export default function StudioPage05F() {
             )}
           </div>
           <p className="mt-2 text-[13px] text-[var(--pg-sub)]">
-            「起笔·生成」或 ⌘/Ctrl + Enter 预览生成流程；必填项缺失时会提示对应输入。生成为本地模拟，不调用模型或付费 API，品牌与营销数据读取 P02 / P03 的原型数据。
+            {serviceMode05F?'「起笔·生成」或 ⌘/Ctrl + Enter 提交服务端任务；实际交付后才显示成功。此阶段使用免费 Mock 服务验证，品牌和营销摘要仅使用当前账户明确关联的数据。':'「起笔·生成」或 ⌘/Ctrl + Enter 预览生成流程；必填项缺失时会提示对应输入。生成为本地模拟，不调用模型或付费 API，品牌与营销数据读取 P02 / P03 的原型数据。'}
           </p>
         </section>
       </main>

@@ -173,6 +173,7 @@ export default function Workbench05F() {
 function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVersions: (v: number) => void }) {
   const creationEpoch = useCreationEpoch05F()
   const initialPrompt = useRef(generationDraft05F.prompt)
+  const [promptEmpty, setPromptEmpty] = useState(!initialPrompt.current.trim())
   const { min, max } = versionRange05F
   const [uploaded, setUploaded] = useState<string|null>(null)
   const upload = () => {
@@ -190,7 +191,15 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
         <section>
           <Label05 text="自然语言需求" meta={`${request.text.length} / ${request.limit}`} />
           <div className="c05-card px-3.5 py-3 text-[13px] leading-[1.8]">
-            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" onInput={e => creationDraft05F.setPrompt(e.currentTarget.innerText, creationEpoch)}>{initialPrompt.current.split('\n').map((line,i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</span> : request.text}
+            {serviceMode05F ? <span contentEditable suppressContentEditableWarning role="textbox" aria-label="自然语言需求" aria-multiline="true" style={promptEmpty ? {display:'inline-block',minWidth:'1ch'} : undefined} onPaste={e => {
+              // Insert plain text through the native editor to preserve selection/undo without pasted block markup.
+              e.preventDefault()
+              document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
+            }} onInput={e => {
+              const prompt=e.currentTarget.innerText
+              creationDraft05F.setPrompt(prompt, creationEpoch)
+              setPromptEmpty(!prompt.trim())
+            }}>{initialPrompt.current.split('\n').map((line,i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</span> : request.text}
             <span className="c05-caret" />
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {tone.tags.map((t) => (

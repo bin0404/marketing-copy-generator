@@ -26,7 +26,7 @@ export default function PlansPage05F() {
             <PlansWire05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            价格与额度均为确认数值；标注「—（待定）」的额度尚未确定，上线前需产品确认。按钮只演示选择状态，不发起注册或支付。
+            服务模式读取当前账户的服务端策略；原型模式仅展示样例。购买/支付尚未开放，月付与年付切换只改变价格展示。
           </p>
         </section>
       </main>
