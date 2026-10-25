@@ -6,6 +6,9 @@ import BrandPage05F from './candidates/c05f/BrandPage05F'
 import FusionPage05F from './candidates/c05f/FusionPage05F'
 import LibraryPage05F from './candidates/c05f/LibraryPage05F'
 import MotionLab05F from './candidates/c05f/lab/MotionLab05F'
+import PlansPage05F from './candidates/c05f/plans/PlansPage05F'
+import { wirePage05F } from './candidates/c05f/plans/plans05f'
+import StudioPage05F from './candidates/c05f/studio/StudioPage05F'
 import { MotionProvider } from './shared/motion'
 import CandidatePage from './app/CandidatePage'
 import Overview from './app/Overview'
@@ -23,7 +26,9 @@ export default function App() {
     route.name === 'brand' ||
     route.name === 'library' ||
     route.name === 'account' ||
-    route.name === 'motion'
+    route.name === 'motion' ||
+    route.name === 'studio' ||
+    route.name === 'plans'
       ? candidateById['05']
       : null
   const fusionSub = {
@@ -32,13 +37,16 @@ export default function App() {
     library: ' · 作品库',
     account: ' · 我的账户',
     motion: ' · 动效实验室',
+    studio: ' · 创作输入原型',
+    plans: ' · 会员方案线框',
   } as Record<string, string>
   const title = candidate
     ? `${candidate.id} ${candidate.name} · 云笔工坊AI V2.0`
     : fusion
       ? `${fusion.name} · 融合版${fusionSub[route.name] ?? ''} · 云笔工坊AI V2.0`
       : '云笔工坊AI V2.0 · 视觉候选方案 05–08'
-  const pageBg = (candidate ?? fusion)?.page.bg ?? neutralPage.bg
+  // The plans wireframe is deliberately grayscale, so it skips 05's page colour.
+  const pageBg = route.name === 'plans' ? wirePage05F.bg : ((candidate ?? fusion)?.page.bg ?? neutralPage.bg)
 
   useEffect(() => {
     document.documentElement.lang = 'zh-CN'
@@ -67,6 +75,10 @@ export default function App() {
         <AccountPage05F section={route.section} />
       ) : route.name === 'motion' ? (
         <MotionLab05F />
+      ) : route.name === 'studio' ? (
+        <StudioPage05F />
+      ) : route.name === 'plans' ? (
+        <PlansPage05F />
       ) : (
         <Overview />
       )}

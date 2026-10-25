@@ -13,6 +13,8 @@ export type Route =
   | { name: 'library' }
   | { name: 'account'; section: AccountSection }
   | { name: 'motion' }
+  | { name: 'studio' }
+  | { name: 'plans' }
   | { name: 'candidate'; id: CandidateId; tab: DetailTab }
 
 const ids = candidates.map((c) => c.id) as string[]
@@ -22,6 +24,7 @@ const tabs = detailTabs.map((t) => t.id) as string[]
  * `#/` → overview, `#/c/06/analytics` → candidate 06 on its analytics tab, `#/fusion` → the 05 × 08 × 06 fusion,
  * `#/fusion/analytics` → the fusion's P02 营销分析, `#/fusion/brand` → its P03 品牌中心, `#/fusion/library` → its P04 作品库,
  * `#/fusion/account[/plan|prefs|help]` → its P05 我的账户, `#/fusion/motion` → the 05F 动效实验室 (isolated prototype).
+ * `#/fusion/studio` → the P01 创作输入 prototype and `#/fusion/plans` → the P05 会员方案 wireframe (both isolated).
  */
 export function parseHash(hash: string): Route {
   const [kind, id, tab] = hash.replace(/^#\/?/, '').split('/')
@@ -33,6 +36,8 @@ export function parseHash(hash: string): Route {
     if (id === 'brand') return { name: 'brand' }
     if (id === 'library') return { name: 'library' }
     if (id === 'motion') return { name: 'motion' }
+    if (id === 'studio') return { name: 'studio' }
+    if (id === 'plans') return { name: 'plans' }
     if (id === 'account') {
       return { name: 'account', section: (accountSections as readonly string[]).includes(tab) ? (tab as AccountSection) : 'profile' }
     }
@@ -47,6 +52,8 @@ export function routeHref(route: Route) {
   if (route.name === 'brand') return '#/fusion/brand'
   if (route.name === 'library') return '#/fusion/library'
   if (route.name === 'motion') return '#/fusion/motion'
+  if (route.name === 'studio') return '#/fusion/studio'
+  if (route.name === 'plans') return '#/fusion/plans'
   if (route.name === 'account') return route.section === 'profile' ? '#/fusion/account' : `#/fusion/account/${route.section}`
   return route.name === 'fusion' ? '#/fusion' : '#/'
 }
