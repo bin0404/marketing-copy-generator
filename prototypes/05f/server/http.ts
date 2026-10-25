@@ -2,6 +2,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { resolve, extname, sep } from 'node:path'
+import { networkIdentity, type NetworkIdentity } from './network.ts'
+import { requestLimit, AbuseLimit } from './abuse.ts'
 import { Store, type Session } from './database.ts'
 import { Engine } from './engine.ts'
 import { AssetStore } from './assets.ts'
@@ -13,8 +15,8 @@ async function body(req: IncomingMessage, max = 2_100_000) {
   for await (const part of req) { size += part.length; ensure(size <= max,413,'BODY_SIZE','请求内容过大'); chunks.push(part) }
   try { const v: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8')); ensure(object(v),400,'BODY','请求必须为对象'); return v } catch (e) { if (e instanceof ServiceError) throw e; throw new ServiceError(400,'JSON','请求格式错误') }
 }
-export function createApp(store: Store, engine: Engine, assets: AssetStore, config: { origin: string; staticDir?: string }) {
-  const origin = new URL(config.origin)
+export function createApp(store: Store, engine: Engine, assets: AssetStore, config: { origin: string; staticDir?: string; network?: NetworkIdentity }) {
+  const origin = new URL(config.origin), identify=config.network??networkIdentity()
   ensure(origin.protocol === 'https:' || ['127.0.0.1','localhost','[::1]'].includes(origin.hostname),500,'ORIGIN','非本机服务必须使用 HTTPS')
   const cookie = (s: Session) => `yb05f=${s.token}; HttpOnly; SameSite=Strict; Path=/api/05f; Max-Age=604800${origin.protocol === 'https:' ? '; Secure' : ''}`
   return createServer(async (req,res) => {
@@ -33,16 +35,19 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       ensure(req.headers.host === origin.host,403,'HOST','服务地址不匹配')
       const mutating = !['GET','HEAD'].includes(method)
       if (mutating) ensure(req.headers.origin === config.origin && req.headers['content-type']?.split(';')[0] === 'application/json',403,'ORIGIN','请求来源不匹配')
+      const ip=identify(req)
+      requestLimit(store,ip,'api')
       const token = /(?:^|;\s*)yb05f=([^;]+)/.exec(req.headers.cookie ?? '')?.[1] ?? ''
       let session = store.authenticate(token)
       if (path === '/api/05f/session' && method === 'GET') {
-        if (!session) { session = store.guest(req.socket.remoteAddress ?? 'unknown'); res.setHeader('Set-Cookie',cookie(session)) }
+        if (!session) { session = store.guest(ip); res.setHeader('Set-Cookie',cookie(session)) }
         send(200,{ csrf:session.csrf,...store.entitlement(session.user.id) }); return
       }
       ensure(session,401,'SESSION_EXPIRED','请刷新后重新登录')
       if (mutating) ensure(req.headers['x-csrf-token'] === session.csrf,403,'CSRF','会话校验失败，请刷新')
       if (mutating && req.headers['x-05f-owner'] !== undefined) ensure(req.headers['x-05f-owner'] === session.user.id,409,'ACCOUNT_CHANGED','账户已变化，原请求未执行；请刷新后重试')
-      const owner = session.user.id, ip = req.socket.remoteAddress ?? 'unknown'
+      const owner = session.user.id
+      if(mutating)requestLimit(store,ip,path==='/api/05f/jobs'?'jobs':path==='/api/05f/assets'?'upload':'write')
       const input = mutating ? await body(req,path === '/api/05f/assets' ? 14_000_000 : 2_100_000) : {}
       if (path === '/api/05f/auth/login' || path === '/api/05f/auth/register') {
         ensure(method === 'POST',405,'METHOD','方法不支持')
@@ -67,7 +72,7 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       }
       const resource = /^\/api\/05f\/resources\/(brands|library)\/([\w-]+)$/.exec(path)
       if (resource && method === 'GET') { send(200,ownedResource(store,owner,resource[1],resource[2])); return }
-      if (path === '/api/05f/jobs' && method === 'POST') { const j = engine.create(owner,text(req.headers['idempotency-key'],128),input); send(202,engine.view(owner,j.id)); return }
+      if (path === '/api/05f/jobs' && method === 'POST') { const j = engine.create(owner,text(req.headers['idempotency-key'],128),input,ip); send(202,engine.view(owner,j.id)); return }
       const job = /^\/api\/05f\/jobs\/([\w-]+)(\/cancel)?$/.exec(path)
       if (job) {
         if (method === 'POST' && job[2]) { send(200,engine.cancel(owner,job[1])); return }
@@ -84,6 +89,7 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       if (asset && method === 'GET') { const a = assets.read(owner,asset[1]); res.setHeader('Content-Type',a.mime); res.setHeader('Content-Disposition','inline'); res.end(a.bytes); return }
       throw new ServiceError(404,'NOT_FOUND','接口不存在')
     } catch (error) {
+      if(error instanceof AbuseLimit && !res.headersSent)res.setHeader('Retry-After',String(error.retryAfter))
       if (!res.headersSent) send(error instanceof ServiceError ? error.status : 500,{ error:{code:error instanceof ServiceError ? error.code : 'SERVER_ERROR',message:error instanceof ServiceError ? error.message : '服务暂时不可用，修改未确认保存，请重试'} })
       else res.destroy()
     }
