@@ -26,7 +26,7 @@ export type CreationFields05F = {
 }
 export const creationTextFields05F = ['product','topic','goal','wordCount','specification','audience','campaign','contentKind','imageStyle','facts','writingStyle'] as const
 export const creationListFields05F = ['keywords','tags','sellingPoints','tone'] as const
-export type CreationDraft05F = CreationFields05F & { references: string[]; imageCount: number; imageSize?: string; imageResolution?: string }
+export type CreationDraft05F = CreationFields05F & { references: string[]; imageCount: number; imageSize?: string; imageResolution?: string; platforms?: string[]; versions?: number; brand?: {brandId:string;revisionId:string} | null; useData?: boolean }
 export type CreationSelection05F = {
   platforms: string[]; versions: number
   brand?: { brandId: string; revisionId: string } | null
@@ -37,7 +37,7 @@ export type CreationSelection05F = {
 export function buildCreationInput05F(kind: 'copy'|'image', draft: CreationDraft05F, selection: CreationSelection05F) {
   const issues = validateCreationDraft05F(draft)
   if (issues.length) throw new Error(issues.map(issue => `${issue.field}：${issue.message}`).join('；'))
-  const { references, imageCount, imageSize, imageResolution, ...fields } = structuredClone(draft)
+  const { references, imageCount, imageSize, imageResolution, platforms: _platforms, versions: _versions, brand: _brand, useData: _useData, ...fields } = structuredClone(draft)
   const { brand, marketing, ...selected } = structuredClone(selection)
   const amounts=creationAmounts05F({...selected,imageCount})
   if(kind==='copy' && !selected.platforms.length)throw new Error('请选择至少一个发布平台')
@@ -78,7 +78,7 @@ export function createCreationDraft05F(initial: CreationDraft05F, persistence?: 
   const changed = () => { revision++; edits.forEach(fn=>fn()); save() }
   const update = <K extends keyof CreationDraft05F>(field:K,next:CreationDraft05F[K],expected=epoch) => {
     if(expected!==epoch)return false
-    const allowed=new Set(['prompt',...creationTextFields05F,...creationListFields05F,'toneTraits','imageDimensions','platformRequirements','minWords','maxWords','unlimitedWords','references','imageCount','imageSize','imageResolution'])
+    const allowed=new Set(['prompt',...creationTextFields05F,...creationListFields05F,'toneTraits','imageDimensions','platformRequirements','minWords','maxWords','unlimitedWords','references','imageCount','imageSize','imageResolution','platforms','versions','brand','useData'])
     if(!allowed.has(field))throw new Error('未知创作字段')
     if(next===undefined)delete value[field];else value[field]=structuredClone(next)
     if(['imageCount','minWords','maxWords'].includes(field))delete numbers[field as NumericInput05F]
@@ -118,7 +118,7 @@ export function createCreationDraft05F(initial: CreationDraft05F, persistence?: 
           raw=persistence.storage().getItem(draftKey05F(owner))
           if(raw!==null){
             const saved=JSON.parse(raw)
-            const allowed=new Set([...Object.keys(initial),...creationTextFields05F,...creationListFields05F,'prompt','toneTraits','imageDimensions','platformRequirements','minWords','maxWords','unlimitedWords','references','imageCount','imageSize','imageResolution'])
+            const allowed=new Set([...Object.keys(initial),...creationTextFields05F,...creationListFields05F,'prompt','toneTraits','imageDimensions','platformRequirements','minWords','maxWords','unlimitedWords','references','imageCount','imageSize','imageResolution','platforms','versions','brand','useData'])
             if(saved.version!==1||saved.owner!==owner||!saved.value||typeof saved.value!=='object'||Array.isArray(saved.value)||Object.keys(saved.value).some(k=>!allowed.has(k))||!saved.numbers||typeof saved.numbers!=='object'||Array.isArray(saved.numbers)||Object.entries(saved.numbers).some(([k,v])=>!['imageCount','minWords','maxWords'].includes(k)||typeof v!=='string'||v.length>64))throw Error('SHAPE')
             // Restore invalid numeric edits as edits, never trust them as generation values.
             const candidate={...saved.value}
@@ -172,6 +172,9 @@ export function validateCreationFields05F(raw: Record<string, unknown>): InputIs
 }
 export function validateCreationDraft05F(draft:CreationDraft05F): InputIssue05F[] {
   const issues=validateCreationFields05F(draft as unknown as Record<string,unknown>)
+  if(draft.platforms!==undefined || draft.versions!==undefined)try{creationAmounts05F({platforms:draft.platforms??[],versions:draft.versions??1,imageCount:0})}catch(e){issues.push({field:'platforms',message:(e as Error).message})}
+  if(draft.brand!=null && (!/^[-\w]{1,120}$/.test(draft.brand.brandId)||!/^[-\w]{1,120}$/.test(draft.brand.revisionId)))issues.push({field:'brand',message:'品牌与修订 ID 不合法'})
+  if(draft.useData!==undefined && typeof draft.useData!=='boolean')issues.push({field:'useData',message:'营销摘要开关不合法'})
   if (!Number.isInteger(draft.imageCount) || draft.imageCount<0 || draft.imageCount>9) issues.push({field:'imageCount',message:'图片数量必须为 0–9 的整数'})
   if (!Array.isArray(draft.references) || draft.references.length>14 || new Set(draft.references).size!==draft.references.length || draft.references.some(x=>typeof x!=='string'||!/^[-\w]{1,120}$/.test(x))) issues.push({field:'references',message:'参考图必须是最多 14 个不同的合法资产 ID'})
   if (draft.imageSize!==undefined && !(imageRatios05F as readonly string[]).includes(draft.imageSize)) issues.push({field:'imageSize',message:'请选择受支持的宽高比'})

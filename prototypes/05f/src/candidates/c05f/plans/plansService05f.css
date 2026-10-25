@@ -1,0 +1,3 @@
+/* Author: 李斌. Keep the approved grayscale board; scroll the added policy/usage rows. */
+.c05f-wire .w-main { overflow-y: auto; }
+.c05f-wire .w-main > * { flex-shrink: 0; }

@@ -83,7 +83,7 @@ export function BrandLink({ brandId, versionId, onChange }: { brandId: string | 
 }
 
 /** P02's handed-over brief when present, otherwise the same analysis run over the sample dataset. */
-export function DataLink({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+export function DataLink({ on, onToggle, service=false }: { on: boolean; onToggle: () => void; service?:boolean }) {
   const { brief, records, closed } = useSalesStore05F()
   const analysis = useMemo(() => (brief ? null : analyze05F(summarize({ records, closed }, defaultFilters05F))), [brief, records, closed])
   const scope = brief?.scope ?? analysis?.scope ?? ''
@@ -94,12 +94,12 @@ export function DataLink({ on, onToggle }: { on: boolean; onToggle: () => void }
       <div className="st-card-head">
         <Icon name="lineChart" size={14} />
         <h3 id="st-data-h">营销数据</h3>
-        <span className="st-mock">模拟数据</span>
+        <span className="st-mock">{service?(brief?'本账户已确认摘要':'未关联摘要'):'模拟数据'}</span>
         <button type="button" role="switch" aria-checked={on} aria-label="参考营销数据" className="st-switch" onClick={onToggle}>
           <i />
         </button>
       </div>
-      {on ? (
+      {on && (!service||brief) ? (
         <div key="on" className="st-data">
           <p className="st-data-line">
             <span className="font-mono">{scope}</span>
@@ -143,7 +143,9 @@ export function BatchMatrix({
   nudge,
   onTogglePlatform,
   onVersions,
+  service=false,
 }: {
+  service?: boolean
   platforms: string[]
   versions: number
   images: number
@@ -154,6 +156,7 @@ export function BatchMatrix({
   onVersions: (n: number) => void
 }) {
   let k = 0
+  const letters=service?Array.from({length:Math.max(3,versions)},(_,i)=>String.fromCharCode(65+i)):LETTERS
   return (
     <section className="st-card st-matrix" aria-labelledby="st-mx-h" data-missing={missing || undefined} data-nudge={missing && nudge ? (nudge % 2 ? 'a' : 'b') : undefined}>
       <div className="st-card-head">
@@ -167,13 +170,13 @@ export function BatchMatrix({
           <span aria-live="polite">
             每平台 <Roll value={versions} /> 版
           </span>
-          <button type="button" aria-label="增加版本" disabled={versions >= versionRange05F.max} onClick={() => onVersions(versions + 1)}>
+          <button type="button" aria-label="增加版本" disabled={versions >= (service?5:versionRange05F.max)} onClick={() => onVersions(versions + 1)}>
             +
           </button>
         </div>
       </div>
-      <div className="st-mx-cols" aria-hidden="true">
-        {LETTERS.map((L, i) => (
+      <div className="st-mx-cols" aria-hidden="true" style={service?{gridTemplateColumns:`repeat(${letters.length}, 24px)`}:undefined}>
+        {letters.map((L, i) => (
           <span key={L} data-on={i < versions || undefined}>
             {L}
           </span>
@@ -199,8 +202,8 @@ export function BatchMatrix({
                   {c.kind} · {c.limit}
                 </span>
               </button>
-              <span className="st-mx-cells" aria-hidden="true">
-                {LETTERS.map((L, i) => {
+              <span className="st-mx-cells" aria-hidden="true" style={service?{gridTemplateColumns:`repeat(${letters.length}, 24px)`}:undefined}>
+                {letters.map((L, i) => {
                   const live = on && i < versions
                   const order = live ? k++ : 0
                   return (
@@ -235,11 +238,11 @@ export function BatchMatrix({
 export type LastRun05S = { total: number; images: number; sig: string; at: string }
 
 /** Readiness meter + the confirmed 起笔 button; blocked runs nudge the missing inputs instead. */
-export function Launch({ checks, gen, plan, last, dirty, onRun }: { checks: Check05S[]; gen: GenDemo; plan: Plan05F; last: LastRun05S | null; dirty: boolean; onRun: () => void }) {
+export function Launch({ checks, gen, plan, last, dirty, onRun, status }: { status?:string; checks: Check05S[]; gen: GenDemo; plan: Plan05F; last: LastRun05S | null; dirty: boolean; onRun: () => void }) {
   const done = checks.filter((c) => c.ok).length
   const missing = checks.filter((c) => !c.ok)
   const full = missing.length === 0
-  const msg = !full
+  const msg = status ?? (!full
     ? `还差：${missing.map((m) => m.label).join('、')}`
     : gen.phase === 'generating'
       ? '生成中，可继续修改，改动用于下一次起笔'
@@ -247,7 +250,7 @@ export function Launch({ checks, gen, plan, last, dirty, onRun }: { checks: Chec
         ? dirty
           ? `已修改 · 上次 ${last.at} 生成 ${last.total} 篇，可再次起笔`
           : `${last.at} 已生成 ${last.total} 篇 · ${last.images ? `${last.images} 张图` : '不配图'}`
-        : '就绪，可以起笔'
+        : '就绪，可以起笔')
   return (
     <div className="st-launch">
       <div className="st-ready" data-full={full || undefined}>

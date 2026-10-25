@@ -4,12 +4,18 @@ import { storageNotice } from './storage'
 export const serviceMode05F = import.meta.env?.VITE_05F_SERVER === 'true'
 export type Entitlement05F = { user: { id: string; tier: 'guest'|'free'|'professional'|'merchant'; nickname: string; contact: string|null; profile: Record<string,string>; since: number; expiresAt: number|null }; gates: Record<'copy'|'image'|'solution',{limit:number;used:number;reserved:number;remaining:number;resetAt:string;daily:boolean}>; plan: {monthCny:number;yearCny:number;brands:number}; csrf?:string }
 let session: Entitlement05F | null = null, csrf = ''
+let identityRevision = 0
+const boundaries = new Set<()=>void>()
+export function onIdentityBoundary05F(fn:()=>void) { boundaries.add(fn); return () => { boundaries.delete(fn) } }
+export const accountRevision05F = () => identityRevision
+export function subscribeAccount05F(fn:()=>void) { const off=onAccount05F(fn), boundary=onIdentityBoundary05F(fn);return ()=>{off();boundary()} }
+function invalidateIdentity05F() { identityRevision++;session=null;boundaries.forEach(fn=>fn()) }
 const accounts = new Set<(value:Entitlement05F)=>void>()
 type Domain = { read:()=>unknown; load:(value:any)=>void; empty:()=>unknown }
 const domains = new Map<string,Domain>(), revisions = new Map<string,number>()
 let queue: Promise<unknown> = Promise.resolve()
 export function registerDomain05F(name:string,domain:Domain) { domains.set(name,domain); if(serviceMode05F) domain.load(domain.empty()) }
-export function onAccount05F(fn:(value:Entitlement05F)=>void) { accounts.add(fn); if(session) fn(session) }
+export function onAccount05F(fn:(value:Entitlement05F)=>void) { accounts.add(fn); if(session) fn(session); return () => { accounts.delete(fn) } }
 export const serverAccount05F = () => session
 export async function api05F<T = any>(path:string,method='GET',value?:unknown,key?:string,expectedOwner=session?.user.id):Promise<T> {
   const res = await fetch(`/api/05f${path}`,{signal:AbortSignal.timeout(30000),method,credentials:'same-origin',headers:{...(method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf}),...(key?{'Idempotency-Key':key}:{}),...(method!=='GET'&&expectedOwner?{'X-05F-Owner':expectedOwner}:{})},...(value!==undefined?{body:JSON.stringify(value)}:{})})
@@ -18,16 +24,19 @@ export async function api05F<T = any>(path:string,method='GET',value?:unknown,ke
   return data
 }
 function account(value:Entitlement05F) { session=value; if(value.csrf) csrf=value.csrf; accounts.forEach(fn=>fn(value)) }
-export async function refreshEntitlements05F() { const next=await api05F<Entitlement05F>('/entitlements'); if(next.user.id!==session?.user.id) { for(const d of domains.values()) d.load(d.empty()); await hydrate05F() } else account(next) }
+export async function refreshEntitlements05F() { const revision=identityRevision; const next=await api05F<Entitlement05F>('/entitlements'); if(revision!==identityRevision)return; if(next.user.id!==session?.user.id) { invalidateIdentity05F(); for(const d of domains.values()) d.load(d.empty()); await hydrate05F() } else account(next) }
 export async function hydrate05F() {
+  const revision=identityRevision
   const next = await api05F<Entitlement05F>('/session')
   const snapshots = await Promise.all([...domains].map(async ([name,d]) => [name,next.user.tier==='guest'?{rev:0,value:null}:await api05F(`/state/${name}`),d] as const))
+  if(revision!==identityRevision)return
   account(next)
   for(const [name,s,d] of snapshots) { revisions.set(name,s.rev); let value=s.value ?? d.empty(); if(next.user.tier==='guest') { try { value=JSON.parse(window.sessionStorage.getItem(`yb05f-guest:${next.user.id}:${name}`) ?? 'null') ?? value } catch { storageNotice('访客草稿损坏，已恢复空草稿') } } d.load(value) }
 }
 export async function auth05F(kind:'login'|'register'|'logout',value:unknown={}) {
   await queue
   await api05F(`/auth/${kind}`,'POST',value)
+  invalidateIdentity05F()
   // Never import the previous browser identity's drafts into a different account.
   for(const d of domains.values()) d.load(d.empty())
   await hydrate05F()

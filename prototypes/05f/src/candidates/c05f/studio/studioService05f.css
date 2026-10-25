@@ -1,0 +1,12 @@
+/* Author: 李斌. Only service additions need overflow; original art, tracks and keyframes stay intact. */
+.c05f-studio[data-service] .st-col,
+.c05f-studio[data-service] .st-letter { overflow-y: auto; }
+.c05f-studio[data-service] .st-col > *,
+.c05f-studio[data-service] .st-letter > * { flex-shrink: 0; }
+.c05f-studio[data-service] .st-note { flex: none; gap: 8px; }
+.c05f-studio[data-service] .st-paperwrap { flex: none; height: 180px; }
+.c05f-studio[data-service] .st-chip { height: auto; min-height: 23px; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.c05f-studio[data-service] .st-chip-x { flex-shrink: 0; }
+.c05f-studio[data-service] .st-token { max-width: 100%; }
+.c05f-studio[data-service] .st-token-val { overflow-wrap: anywhere; }
+.c05f-studio[data-service] .st-note > p { overflow-wrap: anywhere; }

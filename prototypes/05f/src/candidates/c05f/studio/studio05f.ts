@@ -27,7 +27,7 @@ export const lengthPresets05S = [
   { label: '长文', min: 800, max: 1200, note: '公众号推文' },
 ]
 
-export const LIMITS05S = { keywords: 8, tags: 10, facts: 10, styles: 3, images: 9, extra: 1000, lenMin: 50, lenMax: 2000, lenStep: 10 }
+export const LIMITS05S = { keywords: 100, tags: 100, facts: 100, styles: 100, images: 9, extra: 16000, lenMin: 50, lenMax: 2000, lenStep: 10 }
 
 /** The four sample scenes cycle across the nine image frames. */
 export const frameScenes05S = ['box', 'desk', 'ice', 'flower'] as const
@@ -41,11 +41,12 @@ export type Brief05S = {
   keywords: string[]
   tags: string[]
   audience: string
-  goal: GoalId
+  goal: string
   styles: string[]
   facts: Fact05S[]
-  min: number
-  max: number
+  min: number | string
+  max: number | string
+  unlimited?: boolean
   extra: string
   images: number
   /** null = create without a brand style. */

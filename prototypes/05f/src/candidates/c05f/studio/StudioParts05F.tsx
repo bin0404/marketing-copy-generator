@@ -111,18 +111,17 @@ export function ChipField({
   placeholder: string
 }) {
   const [draft, setDraft] = useState('')
+  const [error, setError] = useState('')
+  const composing = useRef(false)
   const norm = (raw: string) => {
-    const t = prefix ? raw.replace(/\s+/g, '').replace(/^#+/, '') : raw.trim().replace(/\s+/g, ' ')
+    const t = prefix ? raw.replace(/^#+/, '') : raw
     return t ? `${prefix}${t}` : ''
   }
   const add = (raw: string) => {
-    let next = values
-    for (const part of raw.split(/[,，、\n]/)) {
-      const v = norm(part).slice(0, 16)
-      if (v && !next.includes(v) && next.length < max) next = [...next, v]
-    }
-    if (next !== values) onChange(next)
-    setDraft('')
+    const additions = raw.split(/[,，、\n]/).map(norm).filter(v=>v && !values.includes(v))
+    const next = [...new Set([...values, ...additions])]
+    if(next.length > max || next.some(v=>v.length>1000)) { setError(`最多 ${max} 项，每项最多 1000 字；完整编辑文本已保留`);setDraft(raw);return }
+    onChange(next); setDraft(''); setError('')
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -146,13 +145,17 @@ export function ChipField({
       <input
         id={id}
         value={draft}
-        disabled={full}
+        aria-invalid={!!error}
+        ref={node=>{node?.setCustomValidity(error || (draft ? '请按回车添加完整关键词或标签' : ''))}}
+        onCompositionStart={()=>{composing.current=true}}
+        onCompositionEnd={()=>{composing.current=false}}
         placeholder={full ? `已达上限 ${max} 个` : placeholder}
-        onChange={(e) => (/[,，、]$/.test(e.target.value) ? add(e.target.value) : setDraft(e.target.value))}
+        onChange={(e) => { setDraft(e.target.value);setError('');if(!composing.current && /[,，、]$/.test(e.target.value))add(e.target.value) }}
         onKeyDown={onKey}
         onBlur={() => draft && add(draft)}
         className="st-chip-input"
       />
+      {error && <span role="alert" className="st-req">{error}</span>}
     </div>
   )
 }
@@ -161,9 +164,9 @@ export function FactList({ facts, onChange, missing, nudge }: { facts: Fact05S[]
   const [draft, setDraft] = useState('')
   const full = facts.length >= LIMITS05S.facts
   const add = () => {
-    const t = draft.trim()
+    const t = draft
     if (!t || full) return
-    onChange([...facts, { id: factId05S(), text: t.slice(0, 60) }])
+    onChange([...facts, { id: factId05S(), text: t }])
     setDraft('')
   }
   return (
@@ -175,7 +178,6 @@ export function FactList({ facts, onChange, missing, nudge }: { facts: Fact05S[]
             <input
               aria-label={`商品事实 ${i + 1}`}
               value={f.text}
-              maxLength={60}
               onChange={(e) => onChange(facts.map((x) => (x.id === f.id ? { ...x, text: e.target.value } : x)))}
               className="st-fact-input"
             />
@@ -190,8 +192,8 @@ export function FactList({ facts, onChange, missing, nudge }: { facts: Fact05S[]
         <input
           aria-label="新增商品事实"
           value={draft}
+          ref={node=>{node?.setCustomValidity(draft ? '请添加商品事实或清空编辑框后起笔' : '')}}
           disabled={full}
-          maxLength={60}
           placeholder={full ? `最多 ${LIMITS05S.facts} 条` : missing ? '至少写一条可核实的事实' : '补充一条可核实的事实，回车添加'}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -249,8 +251,8 @@ export function Sentence({ b, active, onPick, onImages }: { b: Brief05S; active:
   return (
     <p className="st-sentence">
       为「<Echo text={b.name.trim()} fallback="未命名商品" />」写一组「<Echo text={b.theme.trim()} fallback="未定主题" />」主题的文案，写给
-      {token('audience', '目标受众', b.audience.trim() || '未定读者')}，为了{token('goal', '营销目标', goalById05S[b.goal].label)}，用
-      {token('style', '文案风格', b.styles.length ? b.styles.join('、') : '自然')}的语气，每篇{token('length', '字数范围', `${b.min}–${b.max} 字`)}，
+      {token('audience', '目标受众', b.audience.trim() || '未定读者')}，为了{token('goal', '营销目标', (goalById05S[b.goal as keyof typeof goalById05S]?.label ?? b.goal) || '未选择目标')}，用
+      {token('style', '文案风格', b.styles.length ? b.styles.join('、') : '自然')}的语气，每篇{token('length', '字数范围', b.unlimited ? '不限' : `${b.min === '' ? '未设下限' : b.min}–${b.max === '' ? '未设上限' : b.max} 字`)}，
       <button type="button" className="st-token" aria-label={`配图数量：${images}，前往配图设置`} onClick={onImages}>
         <span key={images} className="st-token-val">
           {images}
@@ -267,8 +269,8 @@ export function Sentence({ b, active, onPick, onImages }: { b: Brief05S; active:
 const paletteMeta: Record<Token05S, { title: string; note: string }> = {
   audience: { title: '目标受众', note: '选一个常用人群，或直接改写成你的读者' },
   goal: { title: '营销目标', note: '决定文案的结构与结尾的行动引导' },
-  style: { title: '文案风格', note: `最多 ${LIMITS05S.styles} 个 · 再选会替换最早的一项` },
-  length: { title: '字数范围', note: '每篇文案的目标篇幅，平台上限仍会生效' },
+  style: { title: '文案风格', note: `最多 ${LIMITS05S.styles} 个 · 保留每一个已选风格` },
+  length: { title: '字数范围', note: '每篇文案的目标篇幅，上下限可独立留空，不限与上下限冲突时需自行确认' },
 }
 
 const { lenMin, lenMax, lenStep } = LIMITS05S
@@ -281,7 +283,7 @@ const fromPos = (p: number) => Math.min(lenMax, Math.max(lenMin, Math.round((R0 
 function LengthEditor({ b, patch }: { b: Brief05S; patch: (p: Partial<Brief05S>) => void }) {
   return (
     <div className="st-length">
-      <div className="st-range" style={cssVars({ '--a': `${toPos(b.min) / 10}%`, '--b': `${toPos(b.max) / 10}%` })}>
+      <div className="st-range" style={cssVars({ '--a': `${toPos(Number(b.min)||lenMin) / 10}%`, '--b': `${toPos(Number(b.max)||lenMax) / 10}%` })}>
         <span className="st-range-track" aria-hidden="true">
           <i className="st-range-fill" />
         </span>
@@ -291,8 +293,8 @@ function LengthEditor({ b, patch }: { b: Brief05S; patch: (p: Partial<Brief05S>)
           aria-valuetext={`最少 ${b.min} 字`}
           min={0}
           max={1000}
-          value={toPos(b.min)}
-          onChange={(e) => patch({ min: Math.min(fromPos(+e.target.value), b.max - lenStep) })}
+          value={toPos(Number(b.min)||lenMin)}
+          onChange={(e) => patch({ min: fromPos(+e.target.value) })}
         />
         <input
           type="range"
@@ -300,8 +302,8 @@ function LengthEditor({ b, patch }: { b: Brief05S; patch: (p: Partial<Brief05S>)
           aria-valuetext={`最多 ${b.max} 字`}
           min={0}
           max={1000}
-          value={toPos(b.max)}
-          onChange={(e) => patch({ max: Math.max(fromPos(+e.target.value), b.min + lenStep) })}
+          value={toPos(Number(b.max)||lenMax)}
+          onChange={(e) => patch({ max: fromPos(+e.target.value) })}
         />
       </div>
       <div className="st-range-scale" aria-hidden="true">
@@ -310,6 +312,11 @@ function LengthEditor({ b, patch }: { b: Brief05S; patch: (p: Partial<Brief05S>)
             {v}
           </span>
         ))}
+      </div>
+      <div className="st-opts">
+        <label>字数下限<input className="st-input st-input-sm" aria-label="字数下限" inputMode="numeric" value={b.min} onChange={e=>patch({min:e.target.value})}/></label>
+        <label>字数上限<input className="st-input st-input-sm" aria-label="字数上限" inputMode="numeric" value={b.max} onChange={e=>patch({max:e.target.value})}/></label>
+        <label><input type="checkbox" checked={!!b.unlimited} onChange={e=>patch({unlimited:e.target.checked})}/>不限字数</label>
       </div>
       <div className="st-opts">
         {lengthPresets05S.map((p) => (
@@ -329,7 +336,7 @@ export function Palette({ field, b, patch, brandTraits }: { field: Token05S; b: 
   const meta = paletteMeta[field]
   const toggleStyle = (s: string) => {
     if (b.styles.includes(s)) patch({ styles: b.styles.filter((x) => x !== s) })
-    else patch({ styles: [...b.styles, s].slice(-LIMITS05S.styles) })
+    else patch({ styles: [...b.styles, s] })
   }
   return (
     <div id="st-palette" className="st-palette" role="group" aria-label={`编辑${meta.title}`}>
@@ -351,7 +358,6 @@ export function Palette({ field, b, patch, brandTraits }: { field: Token05S; b: 
               <input
                 aria-label="自定义目标受众"
                 value={b.audience}
-                maxLength={24}
                 placeholder="用一句话描述你的读者"
                 onChange={(e) => patch({ audience: e.target.value })}
                 className="st-input st-input-sm"
@@ -409,7 +415,7 @@ export function LetterNote({ value, onChange }: { value: string; onChange: (v: s
   const insert = (p: string) => {
     if (value.includes(p)) return
     const sep = value.trim() && !/[。；;，,！？\s]$/.test(value) ? '；' : ''
-    onChange(`${value}${sep}${p}`.slice(0, LIMITS05S.extra))
+    onChange(`${value}${sep}${p}`)
     setInserted((n) => n + 1)
   }
   return (
@@ -423,7 +429,6 @@ export function LetterNote({ value, onChange }: { value: string; onChange: (v: s
           id="st-extra"
           className="st-paper"
           value={value}
-          maxLength={LIMITS05S.extra}
           placeholder="例如：开头先写一个办公室午后的小场景；价格只提一次；结尾提醒大家收藏。"
           onChange={(e) => onChange(e.target.value)}
         />
@@ -471,7 +476,7 @@ export function ImageFrames({ value, onChange, frameRef }: { value: number; onCh
         <span className="st-imgs-count">
           <Roll value={value} className="st-imgs-num" /> 张
         </span>
-        <span className="st-hint">0–9 张 · 风格跟随品牌 · 尺寸跟随平台</span>
+        <span className="st-hint">0–9 张 · 画框为数量示意</span>
         <button type="button" className="st-mini ml-auto" aria-pressed={value === 0} onClick={() => onChange(0)}>
           不配图
         </button>

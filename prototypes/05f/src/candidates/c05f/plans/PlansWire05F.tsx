@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { notes05W, perMonth05W, rows05W, tiers05W, yearSaving05W, type Billing05W, type Tier05W, type TierId05W } from './plans05f'
 import './plans05f.css'
+import './plansService05f.css'
+import { usePlansService05F } from './plansService05f'
+import { beijing05F } from '../studio/StudioServicePanels05F'
 
 /** Numbered annotation marker; the numbers match the 线框批注 list below the table. */
 function Mark({ n }: { n: number }) {
@@ -56,22 +59,14 @@ function Price({ tier, billing }: { tier: Tier05W; billing: Billing05W }) {
   )
 }
 
-const nextStep: Record<TierId05W, string> = {
-  guest: '直接进入创作',
-  free: '注册流程',
-  pro: '支付确认',
-  biz: '支付确认',
-}
-
 /**
  * #/fusion/plans — 1440 × 900 low-fidelity board for the P05 four-tier membership. Grayscale only,
  * no transitions or animation; the billing switch and plan pick are the only interactions.
  */
 export default function PlansWire05F() {
   const [billing, setBilling] = useState<Billing05W>('month')
-  const [picked, setPicked] = useState<TierId05W | null>(null)
-  const pickedTier = tiers05W.find((t) => t.id === picked) ?? null
-  const pickedPrice = pickedTier?.price ? (billing === 'month' ? `按月付 ¥${pickedTier.price.month} / 月` : `按年付 ¥${pickedTier.price.year} / 年`) : '免费'
+  const service=usePlansService05F(billing)
+  const {tiers,rows,current:picked}=service
 
   return (
     <div className="c05f-wire">
@@ -138,7 +133,7 @@ export default function PlansWire05F() {
               <caption className="sr-only">四档会员方案对比</caption>
               <colgroup>
                 <col style={{ width: 168 }} />
-                {tiers05W.map((t) => (
+                {tiers.map((t) => (
                   <col key={t.id} />
                 ))}
               </colgroup>
@@ -153,7 +148,7 @@ export default function PlansWire05F() {
                       开通 <Mark n={5} />
                     </span>
                   </th>
-                  {tiers05W.map((t) => (
+                  {tiers.map((t) => (
                     <th key={t.id} scope="col" className="w-tier" data-picked={picked === t.id || undefined}>
                       <span className="w-slot w-slot-name">
                         <Placeholder size={28} />
@@ -170,9 +165,10 @@ export default function PlansWire05F() {
                           type="button"
                           className={t.price ? 'w-btn w-btn-solid' : 'w-btn'}
                           aria-pressed={picked === t.id}
-                          onClick={() => setPicked(t.id)}
+                          disabled
+                          title="购买/支付尚未开放"
                         >
-                          {t.cta}
+                          {picked===t.id?'当前方案':'购买/支付尚未开放'}
                         </button>
                       </span>
                     </th>
@@ -180,13 +176,13 @@ export default function PlansWire05F() {
                 </tr>
               </thead>
               <tbody>
-                {rows05W.map((r) => (
+                {rows.map((r) => (
                   <tr key={r.id}>
                     <th scope="row" className="w-row-label">
                       {r.label}
                       {r.note && <Mark n={r.note} />}
                     </th>
-                    {tiers05W.map((t) => {
+                    {tiers.map((t) => {
                       const c = r.cells[t.id]
                       return (
                         <td key={t.id} className="w-cell" data-kind={c.kind} data-picked={picked === t.id || undefined}>
@@ -200,22 +196,19 @@ export default function PlansWire05F() {
             </table>
 
             <p className="w-picked" aria-live="polite">
-              {pickedTier ? (
-                <>
-                  已选：<b>{pickedTier.name}</b> · {pickedPrice} → 下一步：{nextStep[pickedTier.id]}（不在本线框范围）
-                  <button type="button" className="w-link" onClick={() => setPicked(null)}>
-                    取消选择
-                  </button>
-                </>
-              ) : (
-                '点击任一方案按钮，查看选择后的状态与下一步去向'
-              )}
+              {service.notice}
+
             </p>
 
+            {'view' in service&&service.view&&<section className="w-notes" aria-label="当前账户用量">
+              <h2>当前账户：已用 / 预占 / 剩余</h2>
+              {Object.entries(service.view.gates).map(([kind,g])=><p key={kind}>{({copy:'文案',image:'图片',solution:'营销方案'} as Record<string,string>)[kind]}：{g.used} / {g.reserved} / {g.remaining} · 北京时间 {beijing05F(g.resetAt)} 重置</p>)}
+              <p>额度不是人民币余额；年付权益仍按北京时间自然月发放，访客按自然日重置。</p>
+            </section>}
             <section className="w-notes" aria-labelledby="w-notes-h">
               <div className="w-notes-head">
                 <h2 id="w-notes-h">线框批注</h2>
-                <span>实心按钮 = 付费主操作 · 描边按钮 = 免费操作 · 斜纹 = 待定 · 叉框 = 图标 / 图片占位</span>
+                <span>四档灰度线框 · 叉框 = 图标 / 图片占位 · 购买/支付尚未开放</span>
               </div>
               <ol className="w-notes-list">
                 {notes05W.map((n) => (
