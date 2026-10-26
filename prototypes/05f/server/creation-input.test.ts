@@ -60,7 +60,7 @@ test('Engine → DeepSeek 批次与品牌解析不覆盖原字段；冲突结果
  store.saveState(owner,'brands',0,{brands:[{id:'brand_1',versions:[{id:'revision_1',style:{sample:'品牌语气样例'}}]}]},'brand-seed',(_p,n)=>n)
  store.saveState(owner,'sales',0,{brief:selection.marketing},'sales-seed',(_p,n)=>n)
  let conflict=false;const submitted:any[]=[]
- const provider=new DeepSeek({key:'mock-only',live:true,unitBudgetMicros:1},async(_url,init)=>{
+ const provider=new DeepSeek({key:'mock-only',live:true,unitBudgetMicros:1,pricing:{version:'input-contract-fixture-only',currency:'USD',effectiveFrom:0,expiresAt:4102444800000,inputMicrosPerMillion:1,outputMicrosPerMillion:1,maxInputBytes:100000,maxOutputTokens:4000}},async(_url,init)=>{
   const body=JSON.parse(String(init.body));assert.match(body.messages[0].content,/fields are peers/)
   submitted.push(JSON.parse(body.messages[1].content))
   return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(conflict?{conflicts:['字数要求同时为 100 字和 500–600 字']}:{title:'测试',paragraphs:['测试正文'],tags:[]})}}]})
