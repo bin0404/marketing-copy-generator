@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
 import { navItems, type NavId } from '../../shared/content'
 import { tierMeta05F } from './account05f'
-import { useAccount05F } from './accountStore05f'
+import {useDemoAccount05F,demoName05F} from './demoAccount05f'
 import Logo05F from './Logo05F'
 // 05's tokens and component classes, read as-is (the reused 05 parts load this sheet anyway).
 import '../c05/c05.css'
@@ -37,7 +37,7 @@ export default function Shell05F({
   children: ReactNode
 }) {
   // P05's simulated account; the default (付费会员 林知夏) renders exactly as before.
-  const { tier, profile } = useAccount05F()
+  const { tier, profile, demoTier } = useDemoAccount05F()
   return (
     <div className="c05 c05f flex h-[900px] w-[1440px] flex-col overflow-hidden bg-[var(--foam)]">
       <header className="flex h-[56px] shrink-0 items-center gap-4 border-b border-[var(--line)] bg-[var(--paper)] pl-[19px] pr-5">
@@ -66,12 +66,12 @@ export default function Shell05F({
           </span>
           {tier === 'guest' ? (
             <a href="#/fusion/account" className="p05-signin ml-1">
-              登录 / 注册
+              演示账户
             </a>
           ) : (
             <span className={`c05-plan ml-1${tier === 'free' ? ' p05-plan-free' : ''}`}>
               {tier === 'member' && <Icon name="crown" size={12} stroke={2} />}
-              {tierMeta05F[tier].plan}
+              {demoName05F(demoTier)} · 演示
             </span>
           )}
           <a href="#/fusion/account" aria-label="我的账户" className={`c05-avatar ml-2${tier === 'guest' ? ' p05-avatar-guest' : ''}`}>

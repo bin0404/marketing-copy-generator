@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import {demoIdentity05F,useDemoIdentity05F,demoName05F} from '../demoAccount05f'
 import { notes05W, perMonth05W, rows05W, tiers05W, yearSaving05W, type Billing05W, type Tier05W, type TierId05W } from './plans05f'
 import './plans05f.css'
 import './plansService05f.css'
@@ -64,9 +65,12 @@ function Price({ tier, billing }: { tier: Tier05W; billing: Billing05W }) {
  * no transitions or animation; the billing switch and plan pick are the only interactions.
  */
 export default function PlansWire05F() {
+  const [selectionMessage,setSelectionMessage]=useState('')
   const [billing, setBilling] = useState<Billing05W>('month')
   const service=usePlansService05F(billing)
-  const {tiers,rows,current:picked}=service
+  const {tiers,rows}=service
+  const demo=useDemoIdentity05F()
+  const picked=demo.selected==='professional'?'pro':demo.selected==='merchant'?'biz':null
 
   return (
     <div className="c05f-wire">
@@ -165,10 +169,11 @@ export default function PlansWire05F() {
                           type="button"
                           className={t.price ? 'w-btn w-btn-solid' : 'w-btn'}
                           aria-pressed={picked === t.id}
-                          disabled
-                          title="购买/支付尚未开放"
+                          disabled={!t.price}
+                          title={t.price?'仅选择本地演示方案，不开通、不付款':'此处仅展示；演示登录请使用账户页'}
+                          onClick={()=>{if(t.id==='pro'||t.id==='biz')setSelectionMessage(demoIdentity05F.select(t.id==='pro'?'professional':'merchant').message)}}
                         >
-                          {picked===t.id?'当前方案':'购买/支付尚未开放'}
+                          {t.price?(picked===t.id?'已选：':'选择')+t.name:t.name}
                         </button>
                       </span>
                     </th>
@@ -196,12 +201,12 @@ export default function PlansWire05F() {
             </table>
 
             <p className="w-picked" aria-live="polite">
-              {service.notice}
+              演示身份：{demoName05F(demo.tier)} · 未实际付款。{picked?'已选'+tiers.find(t=>t.id===picked)?.name+'，请在「我的账户」点击「付费」演示。':'尚未选择付费档位。'} {selectionMessage} {service.notice}
 
             </p>
 
             {'view' in service&&service.view&&<section className="w-notes" aria-label="当前账户用量">
-              <h2>当前账户：已用 / 预占 / 剩余</h2>
+              <h2>服务端实际账户：已用 / 预占 / 剩余（与演示身份独立）</h2>
               {Object.entries(service.view.gates).map(([kind,g])=><p key={kind}>{({copy:'文案',image:'图片',solution:'营销方案'} as Record<string,string>)[kind]}：{g.used} / {g.reserved} / {g.remaining} · 北京时间 {beijing05F(g.resetAt)} 重置</p>)}
               <p>额度不是人民币余额；年付权益仍按北京时间自然月发放，访客按自然日重置。</p>
             </section>}
