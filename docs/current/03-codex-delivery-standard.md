@@ -45,7 +45,7 @@
 
 严禁向公开仓库、Issue、PR、日志或Artifacts上传真实Cookie、token、API Key、密码、未脱敏个人信息、会话数据库、生产配置或原始真实HTTP记录。不能把“已做脱敏”当作无需检查的保证；上传前按白名单选择文件并检查具体内容，故障日志也需遵守。不得靠上传本地私密记录来绕过用户的大包限制。
 
-当前已有三个工作流的产物保留期为7天，见 [根CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/ci.yml)、[05F CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/05f-ci.yml)、[浏览器CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/05f-browser.yml)。每批重新核对实际保留设置和下载可用性；日志也可能被清理。产物过期后相应独立审核证据不足，不能虚构永久留存。版本化文档中的摘要不能替代已过期的原始证据；需要时明确申请或按授权重新执行免费测试。
+当前根CI和浏览器CI的产物保留期为7天，05F CI为14天，见 [根CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/ci.yml)、[05F CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/05f-ci.yml)、[浏览器CI](https://github.com/bin0404/marketing-copy-generator/blob/13b923f56f671561e8a0181242303b70291cef84/.github/workflows/05f-browser.yml)。每批重新核对实际保留设置和下载可用性；日志也可能被清理。产物过期后相应独立审核证据不足，不能虚构永久留存。版本化文档中的摘要不能替代已过期的原始证据；需要时明确申请或按授权重新执行免费测试。
 
 ## 4. 四种证据等级
 

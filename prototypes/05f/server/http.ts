@@ -24,6 +24,7 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
     res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Cache-Control','no-store'); res.setHeader('Referrer-Policy','no-referrer')
     try {
       const path = new URL(req.url ?? '/',config.origin).pathname, method = req.method ?? 'GET'
+      ensure(req.headers.host === origin.host,403,'HOST','服务地址不匹配')
       if (!path.startsWith('/api/05f/')) {
         ensure(config.staticDir && method === 'GET',404,'NOT_FOUND','资源不存在')
         const root = resolve(config.staticDir), target = resolve(root, '.' + decodeURIComponent(path))
@@ -32,7 +33,6 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
         const mime: Record<string,string> = { '.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon' }
         res.setHeader('Content-Type',mime[extname(file)] ?? 'application/octet-stream'); res.end(readFileSync(file)); return
       }
-      ensure(req.headers.host === origin.host,403,'HOST','服务地址不匹配')
       const mutating = !['GET','HEAD'].includes(method)
       if (mutating) ensure(req.headers.origin === config.origin && req.headers['content-type']?.split(';')[0] === 'application/json',403,'ORIGIN','请求来源不匹配')
       const ip=identify(req)
