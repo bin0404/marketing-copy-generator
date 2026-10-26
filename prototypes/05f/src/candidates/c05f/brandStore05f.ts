@@ -1,6 +1,7 @@
 import { cloudActions05F, registerDomain05F, serviceMode05F } from '../../shared/service05f'
 import { currentAuthor05F } from './accountStore05f'
-import { readValidated, saveStorage } from '../../shared/storage'
+import { legacySummary05F, prototypeSnapshot05F } from '../../shared/prototypeSnapshot05f'
+import { validBrandSnapshot05F, type BrandSnapshot05F } from './prototypeValidation05f'
 import { validBrandBrief05F } from './storageValidation05f'
 import { useSyncExternalStore } from 'react'
 import {
@@ -21,27 +22,28 @@ import {
   type Version05F,
 } from './brand05f'
 
-/**
- * In-memory store for the P03 prototype (no backend): brand profiles live for the page
- * session; only the brand handed to P01 is mirrored to sessionStorage to survive a reload.
- */
-type BrandState05F = { brands: Brand05F[]; selectedId: string | null; brief: BrandBrief05F | null }
+/** Full local-only brand state and P01 historical snapshot are committed together. */
+type BrandState05F = BrandSnapshot05F
+export const BRAND_SNAPSHOT_KEY05F = 'yunbi-v2-p03-snapshot-v1'
 
 const BRIEF_KEY = 'yunbi-v2-p03-brand'
 
 function readBrief(): BrandBrief05F | null {
-  return readValidated(BRIEF_KEY, validBrandBrief05F)
+  return legacySummary05F(BRIEF_KEY, validBrandBrief05F, BRAND_SNAPSHOT_KEY05F)
 }
 
 let state: BrandState05F = {
   brands: initialBrands05F,
   selectedId: initialBrands05F[0].id,
-  brief: typeof window === 'undefined' ? null : readBrief(),
+  brief: serviceMode05F || typeof window === 'undefined' ? null : readBrief(),
 }
+if (state.brief && !validBrandSnapshot05F(state as unknown)) state.legacyBrief = true
+let staging = false
+const notify = () => listeners.forEach(l => l())
 const listeners = new Set<() => void>()
 function set(next: Partial<BrandState05F>) {
   state = { ...state, ...next }
-  listeners.forEach((l) => l())
+  if (!staging) notify()
 }
 const subscribe = (l: () => void) => {
   listeners.add(l)
@@ -50,7 +52,10 @@ const subscribe = (l: () => void) => {
   }
 }
 
-const patchBrand = (id: string, fn: (bd: Brand05F) => Brand05F) => set({ brands: state.brands.map((bd) => (bd.id === id ? fn(bd) : bd)) })
+const patchBrand = (id: string, fn: (bd: Brand05F) => Brand05F) => {
+  if (!serviceMode05F && !state.brands.some(b => b.id === id)) throw Error('本地品牌已被删除，未保存')
+  set({ brands: state.brands.map((bd) => (bd.id === id ? fn(bd) : bd)) })
+}
 const touch = (bd: Brand05F): Brand05F => ({ ...bd, updatedAt: BRAND_TODAY })
 
 export type BrandInput05F = Pick<Brand05F, 'name' | 'kind' | 'color' | 'positioning' | 'audience' | 'intro'>
@@ -62,7 +67,7 @@ const rawBrandActions05F = {
   create(input: BrandInput05F) {
     const bd: Brand05F = {
       ...input,
-      id: nid('brand'),
+      id: serviceMode05F ? nid('brand') : crypto.randomUUID(),
       role: 'owner',
       owner: currentAuthor05F(),
       createdAt: BRAND_TODAY,
@@ -76,12 +81,12 @@ const rawBrandActions05F = {
     return bd
   },
   update(id: string, input: BrandInput05F) {
-    if (state.brief?.brandId === id && !rawBrandActions05F.setBrief({ ...state.brief, name: input.name, kind: input.kind, color: input.color })) return false
+    if (!state.legacyBrief && state.brief?.brandId === id && !rawBrandActions05F.setBrief({ ...state.brief, name: input.name, kind: input.kind, color: input.color })) return false
     patchBrand(id, (bd) => touch({ ...bd, ...input }))
     return true
   },
   remove(id: string) {
-    if (state.brief?.brandId === id && !rawBrandActions05F.setBrief(null)) return false
+    if (!state.legacyBrief && state.brief?.brandId === id && !rawBrandActions05F.setBrief(null)) return false
     const left = state.brands.filter((bd) => bd.id !== id)
     set({ brands: left, selectedId: state.selectedId === id ? (left[0]?.id ?? null) : state.selectedId })
     return true
@@ -124,7 +129,7 @@ const rawBrandActions05F = {
     const bd = state.brands.find((x) => x.id === brandId)
     if (!bd?.draft) return null
     const v: Version05F = {
-      id: nid('ver'),
+      id: serviceMode05F ? nid('ver') : crypto.randomUUID(),
       label: nextLabel(bd),
       createdAt: BRAND_TODAY,
       author: currentAuthor05F(),
@@ -142,8 +147,7 @@ const rawBrandActions05F = {
   },
 
   setBrief(brief: BrandBrief05F | null) {
-    if (!serviceMode05F && !saveStorage('sessionStorage', BRIEF_KEY, brief ? JSON.stringify(brief) : null)) return false
-    set({ brief })
+    set({ brief, ...(!serviceMode05F ? { legacyBrief: false } : {}) })
     return true
   },
 }
@@ -174,4 +178,13 @@ export function useBrandStore05F() {
 }
 
 registerDomain05F('brands', { read: () => state, empty: () => ({ brands: [], selectedId: null, brief: null }), load: v => set(v) })
-export const brandActions05F = cloudActions05F('brands', rawBrandActions05F)
+const transaction = !serviceMode05F && typeof window !== 'undefined' ? prototypeSnapshot05F({
+  key: BRAND_SNAPSHOT_KEY05F, valid: validBrandSnapshot05F, read: () => state, load: value => { state = value }, notify,
+  stage: fn => { staging = true; try { return fn() } finally { staging = false } },
+}) : null
+const localActions = new Proxy(rawBrandActions05F, { get(target, key: keyof typeof rawBrandActions05F) {
+  const fn = target[key]
+  if (!transaction) return fn
+  return (...args: any[]) => transaction(() => (fn as (...a: any[]) => any)(...args), ['update','remove','setBrief'].includes(key) ? false : null)
+} })
+export const brandActions05F = cloudActions05F('brands', localActions)

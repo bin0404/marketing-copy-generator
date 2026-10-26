@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   browser:
-    name: 05F 97 browser checks and 43 clipboard assertions
+    name: 05F browser regression, recovery and visual comparison
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -37,6 +37,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up pinned Node.js
         uses: actions/setup-node@v6

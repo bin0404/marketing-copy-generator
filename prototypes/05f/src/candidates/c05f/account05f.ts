@@ -232,7 +232,7 @@ export const videos05F = [
 
 export function quotaFor05F(acc: Account05F, gate: Gate05F): Quota05F | null {
   const q = acc.server?.gates[gate]
-  return q ? q.limit ? {limit:q.limit,unit:gate==='image'?'张':gate==='solution'?'份':'份',period:q.daily?'今日':'本月',resetAt:q.resetAt}:null : gateById05F[gate].quota[acc.tier]
+  return q ? q.limit ? {limit:q.limit,unit:gate==='image'?'张':gate==='solution'?'份':'份',period:q.daily?'今日':'本月',resetAt:q.resetAt}:null : gateById05F[gate].quota[acc.tier] ? { ...gateById05F[gate].quota[acc.tier]!, period: acc.tier === 'guest' ? '今日' : '本月' } : null
 }
 
 export function membershipUntil05F() {
