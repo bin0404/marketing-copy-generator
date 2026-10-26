@@ -14,7 +14,7 @@ const brief={scope:'本账户确认的销售摘要',totals:{amount:12.34,qty:2,o
 const sales={records:[{id:'r1',date:'2026-10-25',qty:2,orders:1,amount:12.34,productId:'p1',source:'manual'}],closed:[],products:[{id:'p1',name:'商品',short:'商品',spec:'规格',cat:'c1',price:10,upo:1,weight:1}],categories:[{id:'c1',name:'品类',color:'#ffffff'}],brief}
 for(const [kind,value] of [['brands',{brands:[brand],selectedId:'brand1',brief:null}],['sales',sales]])h.store.saveState(h.users.professional,kind,0,value,'seed-'+kind,(p,n,u)=>validateState(h.store,kind,p,n,u))
 const context=await browser.newContext({viewport:{width:1600,height:1400}}),session=h.store.session(h.users.professional)
-await context.addCookies([{name:'yb05f',value:session.token,domain:'127.0.0.1',path:'/api/05f',httpOnly:true,sameSite:'Strict'}]);await context.route('https://**/*',r=>r.abort())
+await context.addCookies([{name:'yb05f',value:session.token,domain:'127.0.0.1',path:'/api/05f',httpOnly:true,sameSite:'Strict'}]);await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
 const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
 const jobs=()=>h.store.all('SELECT * FROM jobs ORDER BY created,rowid')
 const ready=()=>page.getByRole('region',{name:'额度预估'}).getByText(/文案：剩余/).waitFor()

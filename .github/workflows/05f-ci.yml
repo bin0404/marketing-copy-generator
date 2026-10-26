@@ -27,23 +27,39 @@ jobs:
         shell: bash
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: actions/checkout@v6
         with:
-          version: 10.34.3
-          run_install: false
+          persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: '22'
-          cache: pnpm
-          cache-dependency-path: prototypes/05f/pnpm-lock.yaml
+          node-version: '24.22.0'
+          package-manager-cache: false
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.34.7 --ignore-scripts
 
       - name: Install only 05F dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Audit every severity and preserve native license inventory
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          pnpm audit --json > evidence/audit-05f.json
+          EVIDENCE_DIR=evidence/native node tests/ci-native-notices.mjs
+          pnpm test:ci-safety
+
+      - name: Synthetic C07 counterexamples and real CLI roundtrip
+        env:
+          ENABLE_PAID_PROVIDERS: 'false'
+          CONTACT_VERIFICATION_REQUIRED: 'true'
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types tests/ci-backup-counterexamples.mjs
+          node --experimental-strip-types tests/ci-backup-roundtrip.mjs
 
       - name: TypeScript — 05F
         run: pnpm exec tsc --noEmit -p .
@@ -98,10 +114,14 @@ jobs:
 
       - name: Upload 05F verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: 05f-verification
           path: |
             prototypes/05f/evidence/*.log
             prototypes/05f/evidence/unit-results.json
+            prototypes/05f/evidence/audit-05f.json
+            prototypes/05f/evidence/native/
+            prototypes/05f/evidence/counterexamples/
+            prototypes/05f/evidence/roundtrip/
           retention-days: 14

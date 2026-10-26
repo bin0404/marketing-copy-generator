@@ -14,7 +14,7 @@ const shot=name=>page.screenshot({path:join(dir,`${name}.png`),fullPage:true})
 async function open(tier='professional'){
   context=await browser.newContext({viewport:{width:1600,height:1400},permissions:['clipboard-read','clipboard-write']})
   if(tier!=='guest'){const session=h.store.session(h.users[tier]);await context.addCookies([{name:'yb05f',value:session.token,domain:'127.0.0.1',path:'/api/05f',httpOnly:true,sameSite:'Strict'}])}
-  await context.route('https://**/*',r=>r.abort()) // Fixed local fonts; no external requests in Mock E2E.
+  await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort()) // Fixed local fonts; no external requests in Mock E2E.
   page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/05f/')&&!r.url().includes('/auth/'))network.push({method:r.method(),path:new URL(r.url()).pathname,...(r.url().endsWith('/jobs')?{payload:r.postDataJSON(),key:r.headers()['idempotency-key']}: {})})})
   await page.goto(h.origin+'/#/fusion/studio');await page.getByLabel('商品名称',{exact:true}).waitFor()
 }
