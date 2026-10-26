@@ -140,6 +140,8 @@ M01字段保留 `prompt` 全文及 product、topic、keywords、tags、goal、fa
 
 ## 9. 证据与停止线
 
+后续默认交付与现行方案索引见 [Codex固定交付规范](03-codex-delivery-standard.md)。
+
 详细12层模拟合并、每层SHA／tree／回滚点、原始CI证据及脱敏包边界见 [堆叠预合并与发布准入报告](02-stack-premerge-audit.md)。本批没有修改产品、锁文件、工作流或既有历史文档，没有重新执行整套业务／浏览器测试；复用精确同树的PR32原始Actions记录，并将此次Git审计与历史测试分别标识。
 
 PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐件检查本机完整ZIP、189文件哈希和18对Mac截图。本次继续只作如实索引，不把Codex本机核对标成ChatGPT独立验收。完成文档Draft PR后停止，等待本轮独立审核。
