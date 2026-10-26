@@ -151,3 +151,7 @@ Issue33 时点原型 U07（销售刷新）、U11（品牌引用刷新）、U26�
 详细12层模拟合并、每层SHA／tree／回滚点、原始CI证据及脱敏包边界见 [堆叠预合并与发布准入报告](02-stack-premerge-audit.md)。本批没有修改产品、锁文件、工作流或既有历史文档，没有重新执行整套业务／浏览器测试；复用精确同树的PR32原始Actions记录，并将此次Git审计与历史测试分别标识。
 
 PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐件检查本机完整ZIP、189文件哈希和18对Mac截图。本次继续只作如实索引，不把Codex本机核对标成ChatGPT独立验收。完成文档Draft PR后停止，等待本轮独立审核。
+
+## 2026-10-27 最新覆盖：允许VPN、免费静态演示上线路线
+
+用户撤销“大陆无需VPN”这一访问限制，仍严格要求0元、不限时免费、不自动付费。上一期B方案强制自托管八字体暂不施工，现行05F/V15视觉和Google Fonts不变。已建立 [Issue #49](https://github.com/bin0404/marketing-copy-generator/issues/49) 研究/准备 Netlify Free＋个人私有GitHub静态Mock演示，不把Netlify配置或Draft PR称作已部署。最新[部署准备说明](10-netlify-free-demo-deployment.md)。国内直连/ICP备案/真实账号支付及AI服务仍不是这次上线路径的已实现能力。

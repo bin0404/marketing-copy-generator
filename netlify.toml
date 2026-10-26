@@ -1,0 +1,33 @@
+# 云笔工坊AI 05F/V15: only the free static Mock demo, no backend and no payment.
+# GitHub main is the old D design: deploy branch deploy/05f-netlify-free-demo.
+[build]
+  base = "prototypes/05f"
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24.22.0"
+  PNPM_FLAGS = "--frozen-lockfile --ignore-scripts"
+  VITE_05F_SERVER = "false"
+  ENABLE_PAID_PROVIDERS = "false"
+  MOCK_PROVIDERS = "false"
+  CONTACT_VERIFICATION_REQUIRED = "true"
+
+# Hash routes (#/fusion/...) never reach the web host as path segments.
+# Do NOT add a 200 catch-all rewrite: /api and /payments must stay 404.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; manifest-src 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    X-DNS-Prefetch-Control = "off"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

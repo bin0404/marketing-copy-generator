@@ -109,3 +109,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 | 7 发布/撤回 | 用户明确批准具体版本与发布动作；责任人保存Commit/tree/产物/规则版本、停止入口与回退证据 | 不自动合并main或旧PR；不自动开始正式服务 |
 
 上线后若另获授权引入任何API、统计/用户上传或真实订单，必须重新审查信任边界、数据处理、成本和权限。独立静态网站通过不代表保留的正式注册/邮箱/支付接口可以公开。当前只用原文档检查器验证文档结构；没有新增可执行生产配置或部署工作流。
+
+## 2026-10-27：Netlify Free 公开静态演示候选（未部署）
+
+仅候选 [Netlify配置和上线验收](../current/10-netlify-free-demo-deployment.md)，站点必须来源 `prototypes/05f/dist` 而非root D；任何真实邮箱/支付/供应商API、Cookie/数据库和Git私有文件不得随静态包上线。初步CSP/缓存安全头写入 `netlify.toml`，但目标Netlify是否对未知/API路径返回404、浏览器实际是否受CSP约束、Google字体加载和账户访问权限必须**实际网址**复验。免费信用额度耗尽则允许站点暂停，不自动付费；不能把本地CI或GitHub Draft PR误写为已完成发布。此项不为中国大陆无需VPN可达性背书。
