@@ -33,3 +33,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 [Issue #45](https://github.com/bin0404/marketing-copy-generator/issues/45)只授权研究与Markdown决策包。比较大陆托管保留外链、获批同字体国内资源、继续本地三条路径；[08报告](../current/08-static-demo-publishing-options.md)记录官方费用/资格证据与缺口。当前维持本地演示，后续候选需单独确认主体/域名/备案、预算与硬停止边界、目标宿主规则、字体许可/保真和大陆三网。没有把“免费套餐”“配置可回滚”或本地PASS替代实际上线条件；不沿用旧D/PR1的托管研究为05F开通服务。字体方案、资源采购、公开部署、合并均未获授权；状态为研究完成待独立审核，选择权留给用户。D02/D05/D06和正式认证支付延期决定不变。
 
 变更决策应追加编号、背景、备选、选择、影响、状态与精确来源。若替代已有条目，在旧条目标记“被Dxx替代”，保留历史理由和当时证据；不能用新手册反向宣称旧方案从未存在。许可、费用和大陆可达性尚无最终决定或真实验证，不在这里补写“默认通过”。
+
+## D18／2026-10-27：Netlify账号封禁后改为Render免费静态网站
+
+Netlify账号封禁是用户报告的实际阻断，不绕过平台账户封禁。放弃该托管候选（原[PR#50](https://github.com/bin0404/marketing-copy-generator/pull/50)仍保留为历史）并以PR#46精确HEAD另起隔离[Issue#51](https://github.com/bin0404/marketing-copy-generator/issues/51)。Render官方说明Static Sites免费，Hobby目前包含每月5GB带宽与500构建分钟；**必须无付款方式**，超量停站不计费。通过`render.yaml`管理唯一静态项目、固定05F分支及已核验CSP，不运行真实账号/支付/供应商，不合并main、不改Figma。仅构建准备，需用户Render账号授权并核验真实`onrender.com`网址后才能记为已上线。若再遇平台拒绝，不绕过封禁，另作合法选型。

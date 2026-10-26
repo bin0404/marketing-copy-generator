@@ -65,3 +65,7 @@ Issue43新隔离分支 `audit/05f-static-host-policy`，base为 `audit/05f-stati
 Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44分支 `audit/05f-static-host-policy`。只新增[08决策报告](../current/08-static-demo-publishing-options.md)并同步现行索引、手册入口、运维清单、CHANGELOG、BACKLOG B12/B16和D16，所有产品/测试/CI/依赖不变。最终本批PR/Commit/tree与实际文档CI运行见新Draft PR元数据，不在文件中循环自引用。本轮尚待独立审核，不记录正式版本号。
 
 2026-10-26开工核对21个旧PR仍Draft/open/unmerged、26个原远端head和main保持快照，Release/tag为空。历史30工作区及119验收文件/2链接保留。依赖顺序在上文15层之后为PR40→42→44→本批；这里只记录祖先关系，不授权合并或重新进行模拟合并。
+
+## 2026-10-27：Issue#51 Render免费部署替代阶段
+
+用户反馈Netlify封禁。为避免将废弃Netlify配置带入新站点，当前以PR#46 HEAD `a16d11f91d9073228ec2f10298a560383c4771f3`为精确父提交，另建`deploy/05f-render-free-demo`及独立Draft PR；原[PR#50](https://github.com/bin0404/marketing-copy-generator/pull/50)未合并，仅历史留存。新增`render.yaml`、静态预检/安全头与操作说明，最终SHA见本PR元数据，下批再冻结写入。**当前没有真实Render站点地址，不能记录为发布完成。**

@@ -109,3 +109,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 | 7 发布/撤回 | 用户明确批准具体版本与发布动作；责任人保存Commit/tree/产物/规则版本、停止入口与回退证据 | 不自动合并main或旧PR；不自动开始正式服务 |
 
 上线后若另获授权引入任何API、统计/用户上传或真实订单，必须重新审查信任边界、数据处理、成本和权限。独立静态网站通过不代表保留的正式注册/邮箱/支付接口可以公开。当前只用原文档检查器验证文档结构；没有新增可执行生产配置或部署工作流。
+
+## 2026-10-27 Render Static Site候选（非生产运行证据）
+
+Netlify封禁后仅允许[Render免费静态Mock](../current/11-render-free-demo-deployment.md)。选择Render Hobby工作区的Static Site（不使用Web Service/DB）、**不绑定支付方式**，以免超出Hobby每月包含带宽或构建额度发生账单，超额停站可接受。构建`prototypes/05f/dist`、`VITE_05F_SERVER=false`及关闭供应商，只保留五个公开静态文件；Google Fonts/CSP依旧，Render线上header/未知API404/可见性要实际URL确认。Blueprint `autoDeployTrigger:off`，后续构建必须人工批准；GitHub Actions静态预检绝不触发部署。没有Render授权不得宣称已上线。

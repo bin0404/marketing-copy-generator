@@ -1,0 +1,65 @@
+# 云笔工坊AI — Render Static Site (free, browser-only Mock).
+# NO backend, no database, no provider calls, no chargeable resource.
+# Do not deploy the repository's main branch (it still contains old D design).
+services:
+  - type: web
+    runtime: static
+    name: yunbi-ai-free-mock
+    branch: deploy/05f-render-free-demo
+    rootDir: prototypes/05f
+    buildCommand: npm install -g pnpm@10.34.7 --ignore-scripts && pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+    staticPublishPath: dist
+    autoDeployTrigger: off
+    renderSubdomainPolicy: enabled
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.0"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: VITE_05F_SERVER
+        value: "false"
+      - key: ENABLE_PAID_PROVIDERS
+        value: "false"
+      - key: MOCK_PROVIDERS
+        value: "false"
+      - key: CONTACT_VERIFICATION_REQUIRED
+        value: "true"
+    # Hash routes (#/fusion/...) work from the root page. Never define
+    # wildcard SPA rewrite that serves index.html for /api or /payments.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; manifest-src 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), payment=()"
+      - path: /*
+        name: X-DNS-Prefetch-Control
+        value: "off"
+      - path: /*
+        name: X-Robots-Tag
+        value: "noindex, nofollow"
+      - path: /
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /favicon.svg
+        name: Cache-Control
+        value: no-cache
+      - path: /robots.txt
+        name: Cache-Control
+        value: no-cache
+      - path: /assets/*
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
