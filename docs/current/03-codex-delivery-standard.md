@@ -26,6 +26,8 @@
 | [04 免费演示/API隔离审计](04-demo-exposure-audit.md) | Issue35静态／Mock服务边界、攻击测试及尚未验证事项 |
 | [05 本地数据恢复与周期审计](05-local-recovery-audit.md) | Issue37 的 U07/U11/U26 修复、原始复现及最新 CI 证据 |
 
+后续审计：[06 纯静态演示发布前检查](06-static-demo-release-readiness.md)，Issue41回环构建/资源风险与免费CI，不代表部署授权。
+
 现行文档已冻结事实的来源用不可变SHA链接；审查对象内的索引可用相对链接。历史事实基线为 [PR34文件树](https://github.com/bin0404/marketing-copy-generator/tree/13b923f56f671561e8a0181242303b70291cef84)，不得用飘动main替代受验基线。后续Issue、任务说明和交付说明引用本规范的已提交固定SHA或当前PR内版本；不复制大批私有日志。不声称一份仓库文件会自动注入所有新会话，执行任务时仍须读取引用。
 
 ## 2. 每批必须随PR提交Markdown
