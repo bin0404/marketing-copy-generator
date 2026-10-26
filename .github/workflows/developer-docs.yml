@@ -1,0 +1,43 @@
+# Author: 李斌. Read-only handbook checks; no dependencies, service, secrets or deployment.
+name: Developer handbook
+on:
+  push:
+    paths:
+      - 'docs/developer/**'
+      - 'docs/current/**'
+      - 'scripts/check-developer-docs.mjs'
+      - '.github/pull_request_template.md'
+      - '.github/workflows/developer-docs.yml'
+  pull_request:
+    paths:
+      - 'docs/developer/**'
+      - 'docs/current/**'
+      - 'scripts/check-developer-docs.mjs'
+      - '.github/pull_request_template.md'
+      - '.github/workflows/developer-docs.yml'
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Check handbook and source inventories
+        run: |
+          mkdir -p evidence
+          node scripts/check-developer-docs.mjs > evidence/developer-docs.json
+      - name: Upload public-safe check results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: developer-handbook-checks
+          path: evidence/developer-docs.json
+          retention-days: 7

@@ -2,6 +2,8 @@
 
 作者：李斌
 
+开发与维护入口：[开发者手册](../developer/README.md)（Issue #39，基于 PR #38；不改写本文件原有历史基线）。
+
 生效授权：[Issue #35](https://github.com/bin0404/marketing-copy-generator/issues/35)。本规范优先于历史要求用户每轮上传完整ZIP的交付惯例；不改变已确认业务、视觉或操作权限。
 
 ## 1. 默认交付入口与现行索引

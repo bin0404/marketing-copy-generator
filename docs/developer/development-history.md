@@ -1,0 +1,49 @@
+# 云笔工坊AI｜开发阶段与版本轨迹
+
+作者：李斌
+
+核查日期2026-10-26。以下日期为GitHub PR的 **created_at转北京时间**，不是代码最终提交日、用户批准日或发布日期。SHA为本轮读取的各PR最新head，已核对本地Git对象；某PR后来补修会使最终SHA晚于创建日。当前18个历史PR均open/Draft/unmerged；Release和tag查询为空。
+
+用户已经确认PR38通过ChatGPT对源码和CI的独立审核；其Review覆盖范围见 [PR38审计](../current/05-local-recovery-audit.md)。更早各批批准依据当前Issue39和现行索引，不替未来审阅者宣称重新审过所有私人ZIP。**审核通过、CI通过、合并、正式发布是四个不同状态。**
+
+## 旧D与排除主链的历史提案
+
+main为 `edbaf78ae1281435ac91c5216801f64967222bc5`，根目录仍为旧D。本批不更改。Make原始代码的首批修复来源 `27a74b0e3013344e9a7edd1386de8494668808bc` 由PR6安全快照导入；源Make历史本地归档，不把不兼容历史合入GitHub。
+
+| 历史PR | 精确head | 意义与当前处理 |
+| --- | --- | --- |
+| [#1](https://github.com/bin0404/marketing-copy-generator/pull/1) | `acc46d08685d8dfb282958b3dd45138a0e1f3f9f` | 旧D共享token/DeepSeek/CloudBase研究，非05F后端；不纳入主链，不动旧PR |
+| [#5](https://github.com/bin0404/marketing-copy-generator/pull/5) | `c8489f8323969b7d07f9eed5ba594b78cebcc375` | M模块/P页面/自由稿来源；早期约束设计已被覆盖；原文保留 |
+| [#8](https://github.com/bin0404/marketing-copy-generator/pull/8) | `00285b3b96780f2678352af875df0df8b25e21dc` | 顶部最新价格批准有效，下部旧价格与待定说法过时；整包不并入 |
+
+## 依赖链的开发里程碑
+
+以下顺序是历史依赖关系，不是本批远端合并指令。前12层预合并证据保留在 [Issue33审计](../current/02-stack-premerge-audit.md)；本轮不重新做模拟合并，不把旧12层报告误称覆盖后来15层。
+
+| PR | 关联Issue／授权 | PR创建时间（北京） | 精确head SHA | 阶段变化 | 当前合并／发布状态 |
+| --- | --- | --- | --- | --- | --- |
+| [#6](https://github.com/bin0404/marketing-copy-generator/pull/6) | 用户迁移／CI授权；未核实独立Issue | 2026-10-24 21:28 | `d02ecadfd3b0ef6e523c24fdcd13a14d95dd3a40` | 前缀安全导入05F，保留D及Make独立历史 | Draft/open；未合并、未发布 |
+| [#7](https://github.com/bin0404/marketing-copy-generator/pull/7) | 用户迁移／CI授权；未核实独立Issue | 2026-10-24 21:47 | `3d7196ceff677cb360bf8cd920e99154ede77cf5` | 独立05F类型/构建/业务CI | Draft/open；未合并、未发布 |
+| [#10](https://github.com/bin0404/marketing-copy-generator/pull/10) | [#9](https://github.com/bin0404/marketing-copy-generator/issues/9) | 2026-10-25 01:00 | `15719b095c41935abe93141a822bb121ad5b2a03` | T1–T3权益、持久化、APIMart及免费Mock | Draft/open；未合并、未发布 |
+| [#13](https://github.com/bin0404/marketing-copy-generator/pull/13) | [#12](https://github.com/bin0404/marketing-copy-generator/issues/12) | 2026-10-25 07:26 | `076cc36c4eb897fc94eaa6709781bfa6eb5636d8` | 完整平级输入、0–9逻辑、四档权益数据 | Draft/open；未合并、未发布 |
+| [#15](https://github.com/bin0404/marketing-copy-generator/pull/15) | [#14](https://github.com/bin0404/marketing-copy-generator/issues/14) | 2026-10-25 11:36 | `fe3fb47fb801e80bfb239ae72eee66ae9b65042a` | V15阶段A最小兼容导入 | Draft/open；未合并、未发布 |
+| [#17](https://github.com/bin0404/marketing-copy-generator/pull/17) | [#16](https://github.com/bin0404/marketing-copy-generator/issues/16) | 2026-10-25 14:14 | `52319e160efee1f83e1dd7960e47d62ea52d9e96` | V15阶段B接线、平台结果与正文复制、旧输入修复 | Draft/open；未合并、未发布 |
+| [#21](https://github.com/bin0404/marketing-copy-generator/pull/21) | [#20](https://github.com/bin0404/marketing-copy-generator/issues/20) | 2026-10-26 03:10 | `d08b71295b0d4b6b8d82a2ca11c2762ea7842c4c` | C01可信代理/匿名防刷；C02只保留验证准备 | Draft/open；未合并、未发布 |
+| [#24](https://github.com/bin0404/marketing-copy-generator/pull/24) | [#23](https://github.com/bin0404/marketing-copy-generator/issues/23) | 2026-10-26 10:03 | `fd5911f67b7411facc2889e93c6e170bbdc2f6d6` | 三按钮本地身份展示，正式权限隔离 | Draft/open；未合并、未发布 |
+| [#26](https://github.com/bin0404/marketing-copy-generator/pull/26) | [#25](https://github.com/bin0404/marketing-copy-generator/issues/25) | 2026-10-26 11:09 | `e95a86e66ce859abfc53648fccc7953d6984804f` | 独立登录/Plans确认与真实可操作免费高级Mock | Draft/open；未合并、未发布 |
+| [#28](https://github.com/bin0404/marketing-copy-generator/pull/28) | [#27](https://github.com/bin0404/marketing-copy-generator/issues/27) | 2026-10-26 12:19 | `1ba454d49de7a8d002d362fa2d5cf8f8dddb134d` | C03费用/C05解码/C06容量 | Draft/open；未合并、未发布 |
+| [#30](https://github.com/bin0404/marketing-copy-generator/pull/30) | [#29](https://github.com/bin0404/marketing-copy-generator/issues/29) | 2026-10-26 12:57 | `606bf8e7abc116162c195aed6023115a5f944b6c` | C07一致备份恢复；C04未来契约 | Draft/open；未合并、未发布 |
+| [#32](https://github.com/bin0404/marketing-copy-generator/pull/32) | [#31](https://github.com/bin0404/marketing-copy-generator/issues/31) | 2026-10-26 13:37 | `3709a98790138f6225e97509f34b3ba143461d8b` | C11依赖安全/C12免费浏览器CI | Draft/open；未合并、未发布 |
+| [#34](https://github.com/bin0404/marketing-copy-generator/pull/34) | [#33](https://github.com/bin0404/marketing-copy-generator/issues/33) | 2026-10-26 16:57 | `13b923f56f671561e8a0181242303b70291cef84` | 现行方案、历史PR与12层预合并审计 | Draft/open；未合并、未发布 |
+| [#36](https://github.com/bin0404/marketing-copy-generator/pull/36) | [#35](https://github.com/bin0404/marketing-copy-generator/issues/35) | 2026-10-26 17:40 | `1e17201d1cde9f10858616a381669479af0ce71c` | 固定交付规范、静态/Mock隔离审计 | Draft/open；未合并、未发布 |
+| [#38](https://github.com/bin0404/marketing-copy-generator/pull/38) | [#37](https://github.com/bin0404/marketing-copy-generator/issues/37) | 2026-10-26 18:41 | `dd8b2131855cf24df95bdae286c5b7f5662c36ac` | U07/U11修复、U26政策核验；37通过0暂缓 | Draft/open；未合并、未发布 |
+
+Issue18为预合并风险审计、Issue19为风险台账、Issue22为正式认证延期决定；它们影响后续施工边界，不虚构每个Issue都有独立实现PR。当前主链顺序为 #6→#7→#10→#13→#15→#17→#21→#24→#26→#28→#30→#32→#34→#36→#38，之后叠加本批文档PR。
+
+## 本批Issue39
+
+以PR38上述精确head为基线，新建 `docs/05f-developer-handbook`，base为 `fix/05f-local-state-recovery`；仅文档、索引和轻量检查，不修改应用源码。最终本批SHA/tree及PR号由PR和Actions运行元数据提供（文档不嵌入自身提交SHA造成循环）。下一轮在本表追加冻结的本批SHA。独立审核目前待进行，不能提前标通过。
+
+## 维护真实发布状态
+
+每轮用GitHub核对PR head/base/merged_at、Release与tag；保留核查日期。draft变ready或Review批准不等于merge；merge也不等于部署发布。正式Release必须有实际tag→Commit/tree映射、发行说明、部署验收与回滚点，用户未批准前只记Unreleased。不要把开发分支package版本当发布证据。
