@@ -55,6 +55,12 @@ PR #38 的 **已执行历史**：业务37、恢复19、服务156、CI安全7、�
 
 纯文档 PR 不触发原 05F／浏览器路径过滤；应报告未触发并证明产品子树未变，再引用原精确 SHA 的 CI。产品变动则必须跑对应验证，不拿旧绿色记录替代。PR合并引用与head不一致时记录 SHA及tree是否相同。Artifact可能过期／删除；版本化摘要不能代替失效的原始日志，需说明缺口并按授权重跑免费检查。
 
+## 静态候选门禁（Issue #41）
+
+根目录 `node --test scripts/static-demo-audit.test.mjs` 执行8项纯合成反例；`node scripts/static-demo-readiness.mjs` 用05F已安装的固定依赖构建静态候选并运行13项浏览器检查。输出默认在 `prototypes/05f/evidence/static-readiness/`；只有 `safe-artifact/` 允许上传，private-dist和private日志留本机。Playwright准备沿用上文。
+
+[05F Static Demo Readiness](../../.github/workflows/static-demo-readiness.yml)在精确PR head运行原始类型检查、37业务/19恢复/7安全、新门禁和原C12编排器，并比较两次独立静态构建。新增工作流不替换历史CI，不部署；上传安全摘要/合成截图/测试名日志7天。服务156项和C07完整演练若未改服务子树，可按固定规范引用PR38原CI，必须明确复用。手册原224项是PR40历史计数；新增文档链接后当前计数以本次实际JSON为准。
+
 ## 提交与回退
 
 交付包含 Draft PR、完整 Commit/tree SHA、冻结到 SHA 的手册／审计入口、每个 CI run 和 artifact；敏感本机历史清单不上传。只提交白名单脱敏证据；不要让 Cookie、Key、密码、真实数据库或个人信息进入文档/日志。完整 ZIP 可留本机，不要求用户重复传包。

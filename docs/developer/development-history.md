@@ -44,6 +44,12 @@ Issue18为预合并风险审计、Issue19为风险台账、Issue22为正式认�
 
 以PR38上述精确head为基线，新建 `docs/05f-developer-handbook`，base为 `fix/05f-local-state-recovery`；仅文档、索引和轻量检查，不修改应用源码。最终本批SHA/tree及PR号由PR和Actions运行元数据提供（文档不嵌入自身提交SHA造成循环）。下一轮在本表追加冻结的本批SHA。独立审核目前待进行，不能提前标通过。
 
+## 后续静态准入检查（Issue #41，未发布）
+
+上一阶段[PR #40](https://github.com/bin0404/marketing-copy-generator/pull/40)精确提交 `88e29b86fa3f1659da78243843c496b53e0886a1`、tree `f2f5dee70d50516ff27240a9d55337b1a0899610`，创建于2026-10-26 19:43（北京时间），已获[文档范围独立审核](https://github.com/bin0404/marketing-copy-generator/pull/40#pullrequestreview-5651790817)，仍Draft、未合并、未发布。上文“本批Issue39”是建档时点记录。
+
+本轮[Issue #41](https://github.com/bin0404/marketing-copy-generator/issues/41)在2026-10-26以PR40为基线，新分支 `audit/05f-static-readiness`，base为 `docs/05f-developer-handbook`。仅新增静态测试/CI与文档；新Draft PR的最终SHA/tree以该PR及Actions元数据为准，不在文件内自引用。未改应用源码，没有正式版本号、Release、部署或远端合并；[本轮报告](../current/06-static-demo-release-readiness.md)记录实际检查和不足。
+
 ## 维护真实发布状态
 
 每轮用GitHub核对PR head/base/merged_at、Release与tag；保留核查日期。draft变ready或Review批准不等于merge；merge也不等于部署发布。正式Release必须有实际tag→Commit/tree映射、发行说明、部署验收与回滚点，用户未批准前只记Unreleased。不要把开发分支package版本当发布证据。

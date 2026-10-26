@@ -1,0 +1,80 @@
+# Author: 李斌. Local-only static readiness and existing free Mock regressions. No deployment.
+name: 05F Static Demo Readiness
+on:
+  pull_request:
+    paths:
+      - 'scripts/static-demo-*.mjs'
+      - 'prototypes/05f/**'
+      - 'docs/current/06-static-demo-release-readiness.md'
+      - '.github/workflows/static-demo-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: static-demo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      CONTACT_VERIFICATION_REQUIRED: 'true'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      VITE_05F_SERVER: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Install pinned tools and frozen 05F dependencies
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm --dir prototypes/05f install --frozen-lockfile --ignore-scripts
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.64.1-chromium-shell-${{ runner.os }}-${{ runner.arch }}
+      - name: Install pinned free Chromium
+        working-directory: prototypes/05f
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Original types and free business, recovery and guard checks
+        working-directory: prototypes/05f
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/static-regression
+          pnpm exec tsc --noEmit -p .
+          pnpm typecheck:server
+          node --import ./tests/register.mjs tests/regression.mjs | tee evidence/static-regression/business.log
+          node --import ./tests/register.mjs tests/local-recovery.mjs | tee evidence/static-regression/local-recovery.log
+          pnpm test:ci-safety | tee evidence/static-regression/ci-safety.log
+      - name: Static audit negative controls and actual production bundle isolation
+        run: |
+          set -euo pipefail
+          node --test scripts/static-demo-audit.test.mjs
+          node scripts/static-demo-readiness.mjs
+      - name: Reuse existing C12 driver without changing suites
+        working-directory: prototypes/05f
+        run: pnpm test:e2e
+      - name: Compare independent static rebuilds and verify immutable product
+        run: |
+          diff -r prototypes/05f/evidence/static-readiness/private-dist prototypes/05f/evidence/ci-e2e/builds/final-prototype-dist
+          git diff --exit-code 88e29b86fa3f1659da78243843c496b53e0886a1 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
+          node scripts/check-developer-docs.mjs > prototypes/05f/evidence/static-regression/developer-docs.json
+      - name: Upload only safe counters, synthetic screenshots and test names
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: 05f-static-readiness-safe
+          path: |
+            prototypes/05f/evidence/static-readiness/safe-artifact/
+            prototypes/05f/evidence/static-regression/
+            prototypes/05f/evidence/ci-e2e/safe-artifact/
+          retention-days: 7
+          if-no-files-found: error

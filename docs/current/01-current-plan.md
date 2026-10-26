@@ -140,6 +140,8 @@ M01字段保留 `prompt` 全文及 product、topic、keywords、tags、goal、fa
 
 Issue33 时点原型 U07（销售刷新）、U11（品牌引用刷新）、U26（旧额度测试）为 3 项 DEFERRED，历史报告不改写；Issue37 的直接修复与正确北京时间日／月规则验收见 [05 本地恢复审计](05-local-recovery-audit.md)。服务端持久化／周期测试通过本身不等于原型通过。当前演示用途与真实生产功能需分别判断，不从“Mock验收通过”推出“所有M模块完成”。
 
+后续静态候选已进入Issue41本地/CI隔离检查，结果见[06 静态准入报告](06-static-demo-release-readiness.md)。Google Fonts大陆访问与视觉保真仍未验证；不改变本文件历史决定或授予上线权。
+
 ## 9. 证据与停止线
 
 后续默认交付与现行方案索引见 [Codex固定交付规范](03-codex-delivery-standard.md)。
