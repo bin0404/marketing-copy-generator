@@ -18,7 +18,7 @@ const confirm=()=>page.getByRole('button',{name:'确认模拟开通（无需付�
 const choose=async name=>{await page.getByRole('button',{name:'选择'+name,exact:true}).click();await confirm().click()}
 const trial=gate=>page.locator('.p05-gate').filter({hasText:gate}).getByRole('button',{name:'试用（免费 Mock）',exact:true}).click()
 try {for(mode of ['prototype','service']){
- h=await startHarness(8865,resolve('../../../final-'+mode+'-dist'));context=await browser.newContext({viewport:{width:1600,height:1400},reducedMotion:'reduce'})
+ h=await startHarness(8865,resolve(process.env.BUILD_ROOT??'../../..','final-'+mode+'-dist'));context=await browser.newContext({viewport:{width:1600,height:1400},reducedMotion:'reduce'})
  await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
  if(mode==='service'){const s=h.store.session(h.users.free);await context.addCookies([{name:'yb05f',value:s.token,domain:'127.0.0.1',path:'/api/05f',httpOnly:true,sameSite:'Strict'}])}
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>network.push({mode,method:r.method(),path:new URL(r.url()).pathname,containsCredential:r.postData()?.includes('I25-INPUT-SENTINEL')??false}))

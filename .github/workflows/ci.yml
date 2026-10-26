@@ -5,26 +5,30 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: actions/checkout@v6
         with:
-          version: 10
+          persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
-          cache: pnpm
+          node-version: '24.22.0'
+          package-manager-cache: false
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.34.7 --ignore-scripts
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Run tests
         run: pnpm run test
@@ -34,3 +38,16 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      - name: Audit all dependency severities
+        run: |
+          mkdir -p evidence
+          pnpm audit --json > evidence/audit-root.json
+
+      - name: Upload audit JSON even on failure
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: root-dependency-audit
+          path: evidence/audit-root.json
+          retention-days: 7

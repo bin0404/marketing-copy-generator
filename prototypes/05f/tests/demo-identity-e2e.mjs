@@ -26,7 +26,7 @@ const account=async()=>{await page.goto(h.origin+'/#/fusion/account');await page
 const select=async name=>{await page.goto(h.origin+'/#/fusion/plans');await page.getByRole('button',{name:'选择'+name,exact:true}).click()}
 const shot=name=>page.screenshot({path:join(dir,mode+'-'+name+'.png'),fullPage:true})
 try {for(mode of ['prototype','service']){
- h=await startHarness(8864,resolve('../../../final-'+mode+'-dist'))
+ h=await startHarness(8864,resolve(process.env.BUILD_ROOT??'../../..','final-'+mode+'-dist'))
  try {
  context=await browser.newContext({viewport:{width:1600,height:1400},reducedMotion:'reduce'})
  await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())

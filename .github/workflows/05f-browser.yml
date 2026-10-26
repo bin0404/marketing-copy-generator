@@ -1,0 +1,71 @@
+# Author: 李斌. Free hosted-runner test job; no deployment, credentials or paid providers.
+name: 05F Mock Browser E2E
+
+on:
+  pull_request:
+    paths:
+      - 'prototypes/05f/**'
+      - '.github/workflows/05f-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 05f-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: 05F 97 browser checks and 43 clipboard assertions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: prototypes/05f
+        shell: bash
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      CONTACT_VERIFICATION_REQUIRED: 'true'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DAILY_PROVIDER_BUDGET_MICRO_USD: '0'
+      PUBLIC_ORIGIN: 'http://127.0.0.1:8797'
+    steps:
+      - name: Checkout exact PR head without stored Git credentials
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+
+      - name: Install pinned pnpm and frozen dependencies
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Cache only the pinned Playwright Chromium distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.64.1-chromium-shell-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install Chromium and its free system libraries
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Reuse all six existing Mock browser suites in series
+        run: pnpm test:e2e
+
+      - name: Upload sanitized counters and synthetic screenshots only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: 05f-browser-safe-evidence
+          path: prototypes/05f/evidence/ci-e2e/safe-artifact/
+          retention-days: 7
+          if-no-files-found: error
