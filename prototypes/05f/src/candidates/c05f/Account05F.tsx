@@ -1,5 +1,10 @@
 import { serviceMode05F } from '../../shared/service05f'
 import { quotaFor05F as legacyQuota05F } from './account05f'
+import DemoLogin05F from './DemoLogin05F'
+import {Modal05F} from './Dialogs05F'
+import {runDemo05F,useDemoRevision05F,useDemoUsage05F} from './demoExecutionUI05f'
+import {StudioResults05F} from './studio/StudioServicePanels05F'
+import type {Job05F} from './generationService05f'
 import DemoControls05F from './DemoControls05F'
 import {demoPresentation05F,useDemoAccount05F,demoName05F,demoQuota05F,type DemoAccount05F} from './demoAccount05f'
 const quotaFor05F=(acc:AccountState,gate:Gate05F)=>'demoTier' in acc?demoQuota05F(acc as DemoAccount05F,gate):legacyQuota05F(acc,gate)
@@ -66,8 +71,13 @@ type Alert05 = { id: number; text: string; retry?: () => void }
 let alertSeq = 0
 
 /** P05 我的账户 — simulated account, membership, system preferences and help (local prototype only). */
-export default function Account05F({ section }: { section: AccountSection }) {
-  const acc = useDemoAccount05F()
+export default function Account05F({ section,login=false }: { section: AccountSection;login?:boolean }) {
+  const original=useDemoAccount05F(),usage=useDemoUsage05F()
+  const acc={...original,usage:{...original.usage,[original.tier]:usage}}
+  const demoRevision=useDemoRevision05F()
+  const [mockResult,setMockResult]=useState<{gate:Gate05F;job:Job05F}|null>(null)
+  const mockBusy=useRef(false)
+  useEffect(()=>{setMockResult(null)},[demoRevision])
   const { toast, notify, clear } = useToast05F()
   const [dialog, setDialog] = useState<Dialog05>(null)
   const [alert, setAlert] = useState<Alert05 | null>(null)
@@ -106,6 +116,11 @@ export default function Account05F({ section }: { section: AccountSection }) {
   /** Simulated permission + quota check for one gated feature. */
   const tryGate = (gate: Gate05F) => {
     const g = gateById05F[gate]
+    if(demoPresentation05F){
+      if(mockBusy.current)return;mockBusy.current=true;setChecking(gate);setAlert(null)
+      void runDemo05F(gate).then(job=>setMockResult({gate,job})).catch(e=>fail((e as Error).message)).finally(()=>{mockBusy.current=false;setChecking(null)})
+      return
+    }
     if (serviceMode05F) { feedback('服务端权益已显示；请在工作台发起生成，权限检查不扣额度', 'info'); return }
     setChecking(gate)
     setAlert(null)
@@ -250,7 +265,8 @@ export default function Account05F({ section }: { section: AccountSection }) {
                 </button>
               </div>
             )}
-            {section === 'profile' && <ProfileSection acc={acc} onDialog={setDialog} onUpgrade={openUpgrade} />}
+            {login && <DemoLogin05F />}
+            {!login && section === 'profile' && <ProfileSection acc={acc} onDialog={setDialog} onUpgrade={openUpgrade} />}
             {section === 'plan' && <PlanSection acc={acc} checking={checking} onTry={tryGate} onUpgrade={openUpgrade} onDialog={setDialog} />}
             {section === 'prefs' && <PrefsSection05F feedback={feedback} notify={notify} />}
             {section === 'help' && <HelpSection05F />}
@@ -259,7 +275,10 @@ export default function Account05F({ section }: { section: AccountSection }) {
 
         <LibToast05F toast={toast} onClose={clear} className="bottom-6 left-1/2 w-[560px] -translate-x-1/2" />
 
-        {!demoPresentation05F && dialog?.kind === 'auth' && (
+        {mockResult&&<Modal05F title="免费 Mock 交付 · 未调用真实模型" width={680} onClose={()=>setMockResult(null)} footer={<button className="p04-act" onClick={()=>setMockResult(null)}>关闭结果</button>}>
+          {mockResult.gate==='solution'?<div><h3>Mock 营销方案</h3>{mockResult.job.outputs.map((x,i)=><p key={i}>{x.strategies?.map((v:any)=>v.title+'：'+v.actions.join('；')).join('；')}</p>)}<p>固定假结果，仅验证会员演示操作；非真实 AI 建议。</p></div>:<StudioResults05F mock copy={mockResult.gate==='copy'?mockResult.job:undefined} image={mockResult.gate==='image'?mockResult.job:undefined}/>}
+        </Modal05F>}
+        {!demoPresentation05F && dialog?.kind === 'auth'  && (
           <AuthDialog05F initial={dialog.mode} savedName={acc.profile.nickname} savedTier={acc.savedTier} onClose={() => setDialog(null)} feedback={feedback} />
         )}
         {!demoPresentation05F && dialog?.kind === 'profile' && <ProfileDialog05F profile={acc.profile} onClose={() => setDialog(null)} feedback={feedback} />}
@@ -695,7 +714,7 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
             功能权限
           </h2>
           <span className="p02-mock">模拟权限检查</span>
-          <span className="ml-auto text-[11.5px] text-[var(--faint)]">{demoPresentation05F ? '仅展示演示额度，不执行权限测试' : '点「试用」按当前身份检查权限与额度'}</span>
+          <span className="ml-auto text-[11.5px] text-[var(--faint)]">{demoPresentation05F ? '本地免费 Mock；不调用真实模型' : '点「试用」按当前身份检查权限与额度'}</span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-3">
           {gates05F.map((g) => {
@@ -728,15 +747,15 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
                     </>
                   )}
                 </div>
-                {!demoPresentation05F && <button type="button" className="p04-act w-full" disabled={!!checking} onClick={() => onTry(g.id)}>
+                {<button type="button" className="p04-act w-full" disabled={!!checking} onClick={() => onTry(g.id)}>
                   {busy ? <Spinner05F /> : <Icon name={q ? 'play' : 'lock'} size={13} />}
-                  {busy ? '正在检查权限…' : '试用'}
+                  {busy ? '正在检查权限…' : demoPresentation05F?'试用（免费 Mock）':'试用'}
                 </button>}
               </div>
             )
           })}
         </div>
-        {demoPresentation05F ? (<p className="mt-3 text-[11.5px] text-[var(--faint)]">仅演示额度展示，不计费，不扣减真实权益。</p>) : (<div className="mt-3 flex items-center gap-2 text-[11.5px] text-[var(--faint)]">
+        {demoPresentation05F ? (<p className="mt-3 text-[11.5px] text-[var(--faint)]">点击试用交付固定 Mock 结果，仅计本地演示用量；不扣真实权益。</p>) : (<div className="mt-3 flex items-center gap-2 text-[11.5px] text-[var(--faint)]">
           <span>试用会扣减当前身份的示例额度，用完后会出现额度提示。</span>
           <button type="button" className="c05-ghost p04-hbtn ml-auto h-[26px] px-2 text-[12px]" onClick={() => accountActions05F.resetUsage()}>
             <Icon name="refresh" size={12} />

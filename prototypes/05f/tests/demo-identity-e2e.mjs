@@ -11,7 +11,17 @@ const key='yunbi-v2-demo-identity'
 let page,context,h,mode
 const check=async(name,fn)=>{try{await fn();results.push({name:mode+' '+name,status:'PASS'});console.log('PASS',mode,name)}catch(e){results.push({name:mode+' '+name,status:'FAIL',error:e.message});await page.screenshot({path:join(dir,mode+'-failure.png'),fullPage:true});throw e}}
 const tier=async expected=>{await page.waitForFunction(({key,expected})=>(JSON.parse(localStorage.getItem(key)||'null')?.tier??'guest')===expected,{key,expected});assert.match(await page.getByLabel('本地演示身份操作').innerText(),new RegExp(({guest:'访客',free:'注册免费',professional:'个人专业版',merchant:'商家进阶版'})[expected]));assert.match(await page.getByLabel('本地演示身份操作').innerText(),/未实际付款/)}
-const click=name=>page.getByRole('group',{name:'演示账户按钮'}).getByRole('button',{name,exact:true}).click()
+// Preserve the Issue23 scenarios, traversing the Issue25 confirmation pages.
+const click=async name=>{
+ await page.getByRole('group',{name:'演示账户按钮'}).getByRole('button',{name,exact:true}).click()
+ if(name==='登录'){await page.getByRole('button',{name:'进入演示',exact:true}).click()}
+ if(name==='付费'){
+  const confirm=page.getByRole('button',{name:'确认模拟开通（无需付款）',exact:true});await confirm.waitFor()
+  if(await confirm.isEnabled())await confirm.click()
+  else {const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),key);if(!state||state.tier==='guest')await page.getByRole('link',{name:'请先进入演示登录',exact:true}).waitFor();else assert.equal(state.selected,null)}
+  await account()
+ }
+}
 const account=async()=>{await page.goto(h.origin+'/#/fusion/account');await page.getByRole('group',{name:'演示账户按钮'}).waitFor()}
 const select=async name=>{await page.goto(h.origin+'/#/fusion/plans');await page.getByRole('button',{name:'选择'+name,exact:true}).click()}
 const shot=name=>page.screenshot({path:join(dir,mode+'-'+name+'.png'),fullPage:true})
@@ -33,8 +43,8 @@ try {for(mode of ['prototype','service']){
   assert.equal(await page.getByRole('radio').count(),0);assert.equal(await page.getByRole('dialog').count(),0);await shot('guest')
  })
  await check('D11 guest cannot pay; repeated login remains free; no default paid plan',async()=>{
-  await click('付费');await tier('guest');await page.getByText('请先使用「登录」进行演示登录',{exact:true}).waitFor()
-  await click('登录');await click('登录');await tier('free');await click('付费');await tier('free');await page.getByText('请先在会员方案页选择个人专业版或商家进阶版',{exact:true}).waitFor();await shot('free-no-selection')
+  await click('付费');await tier('guest');assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.tier??'guest',key),'guest')
+  await click('登录');await click('登录');await tier('free');await click('付费');await tier('free');assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).selected,key),null);await shot('free-no-selection')
  })
  await check('D12 monthly/yearly display and explicit professional selection do not pay',async()=>{
   await select('个人专业版');const text=await page.locator('.w-table').innerText();for(const v of ['¥39','¥99','300 篇','1,000 篇'])assert.ok(text.includes(v),v)
@@ -53,7 +63,7 @@ try {for(mode of ['prototype','service']){
   const tab=await context.newPage();await tab.goto(h.origin+'/#/fusion/account');await tab.getByLabel('本地演示身份操作').waitFor();assert.match(await tab.getByLabel('本地演示身份操作').innerText(),/商家进阶版/)
   await click('登出');await tier('guest');await click('登出');await tab.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).tier==='guest',key);await tab.getByLabel('本地演示身份操作').getByText(/访客/).waitFor();await tab.close()
   assert.deepEqual(await page.evaluate(({key,keys})=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),{key,keys:Object.keys(beforeStorage)}),beforeStorage)
-  await click('登录');await click('付费');await tier('free');await page.getByText('请先在会员方案页选择个人专业版或商家进阶版',{exact:true}).waitFor()
+  await click('登录');await click('付费');await tier('free');assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).selected,key),null)
  })
  await check('D16 fresh browser isolation and malformed demo storage recovery',async()=>{
   const fresh=await browser.newContext();await fresh.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());const tab=await fresh.newPage();await tab.goto(h.origin+'/#/fusion/account');await tab.getByLabel('本地演示身份操作').getByText(/访客/).waitFor()
