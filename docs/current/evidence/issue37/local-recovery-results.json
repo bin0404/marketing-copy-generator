@@ -1,0 +1,83 @@
+{
+  "author": "李斌",
+  "syntheticOnly": true,
+  "paidCalls": false,
+  "results": [
+    {
+      "name": "S01 seed, manual add and reload are identical including totals",
+      "status": "PASS"
+    },
+    {
+      "name": "S02 reload update/delete and ID uniqueness",
+      "status": "PASS"
+    },
+    {
+      "name": "S03 new category/product import is atomic and repeat import is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "S04 closed days/brief survive and new sale unsets zero mark",
+      "status": "PASS"
+    },
+    {
+      "name": "S05 cross-module concurrent adds retain every row",
+      "status": "PASS"
+    },
+    {
+      "name": "B01 full brand/version/history/P01 survive reload",
+      "status": "PASS"
+    },
+    {
+      "name": "B02 rename keeps immutable bound history; restore and draft survive",
+      "status": "PASS"
+    },
+    {
+      "name": "B03 publish with switch atomically updates P01; delete atomically clears it",
+      "status": "PASS"
+    },
+    {
+      "name": "B04 concurrent creation and draft edits retain unrelated brands",
+      "status": "PASS"
+    },
+    {
+      "name": "P01 rejected writes leave durable payload unchanged and return failure",
+      "status": "PASS"
+    },
+    {
+      "name": "P02 nested corruption/dangling refs/schema/revision are rejected without deleting raw data",
+      "status": "PASS"
+    },
+    {
+      "name": "P03 size boundary/read denial/no Web Locks fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "P04 rollback/missing key cannot overwrite previously observed durable state",
+      "status": "PASS"
+    },
+    {
+      "name": "P05 legacy summaries preserved; detached history is explicit and new ghost links refused",
+      "status": "PASS"
+    },
+    {
+      "name": "Q01 service and current Mock agree at Beijing day/month boundaries for all four tiers",
+      "status": "PASS"
+    },
+    {
+      "name": "Q02 current Mock actual execution and fresh executor preserve same month then reset",
+      "status": "PASS"
+    },
+    {
+      "name": "Q03 legacy migration anchors existing usage without clearing it",
+      "status": "PASS"
+    },
+    {
+      "name": "Q04 service SQLite reopening preserves free/pro/merchant monthly usage across days",
+      "status": "PASS"
+    },
+    {
+      "name": "Q05 legacy failed reset persistence retains old usage; corrected quota label is monthly",
+      "status": "PASS"
+    }
+  ]
+}

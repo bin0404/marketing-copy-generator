@@ -1,0 +1,54 @@
+[
+  {
+    "name": "root-types",
+    "exitCode": 0
+  },
+  {
+    "name": "root-tests",
+    "exitCode": 0
+  },
+  {
+    "name": "root-build",
+    "exitCode": 0
+  },
+  {
+    "name": "05f-types",
+    "exitCode": 0
+  },
+  {
+    "name": "05f-build",
+    "exitCode": 0
+  },
+  {
+    "name": "server-types",
+    "exitCode": 0
+  },
+  {
+    "name": "server-tests",
+    "exitCode": 0
+  },
+  {
+    "name": "service-build",
+    "exitCode": 0
+  },
+  {
+    "name": "ci-safety",
+    "exitCode": 0
+  },
+  {
+    "name": "business",
+    "exitCode": 0
+  },
+  {
+    "name": "local-recovery",
+    "exitCode": 0
+  },
+  {
+    "name": "backup-counterexamples",
+    "exitCode": 0
+  },
+  {
+    "name": "backup-roundtrip",
+    "exitCode": 0
+  }
+]
