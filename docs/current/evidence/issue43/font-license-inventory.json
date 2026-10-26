@@ -1,0 +1,111 @@
+{
+  "author": "李斌",
+  "checkedAt": "2026-10-26",
+  "scope": "Read-only upstream METADATA.pb and OFL.txt via GitHub connector. Blob SHAs identify text, not the actual remotely served font version. Third-party attribution retained. No font file downloaded or redistributed.",
+  "families": [
+    {
+      "family": "Noto Sans SC",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/notosanssc/METADATA.pb",
+      "metadataBlobSHA": "2da7e54d742a000810c6ec99ffae919158d9d4d6",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt",
+      "licenseBlobSHA": "1c9f43281b8f216c5461fe9ac729afbade7724e4",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "metadataCopyright": "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+      "licenseCopyright": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "Noto Serif SC",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/notoserifsc/METADATA.pb",
+      "metadataBlobSHA": "8dec93ddf145e23e1041986fef1c10ea8d43a222",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/notoserifsc/OFL.txt",
+      "licenseBlobSHA": "94d1bf7b52481343e2983fb7751e8b7abe1ea07b",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "985fa52c81c1d6692ccdd82bc3656e8fb932fd89",
+      "metadataCopyright": "(c) 2017-2024 Adobe (http://www.adobe.com/).",
+      "licenseCopyright": "Copyright 2012 Google Inc. All Rights Reserved.",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "ZCOOL XiaoWei",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/zcoolxiaowei/METADATA.pb",
+      "metadataBlobSHA": "e5ff35479757df89b2f9b7c66d889043bcc5d9e2",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/zcoolxiaowei/OFL.txt",
+      "licenseBlobSHA": "8e5184b269289a6adda77caa05defe3acc309651",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "e94fc01eed059b3396129a48f756a46f7737fe2f",
+      "metadataCopyright": "Copyright 2018 The ZCOOL XiaoWei Project Authors (https://www.github.com/googlefonts/xiaowei)",
+      "licenseCopyright": "Copyright 2018 The ZCOOL XiaoWei Project Authors (https://github.com/googlefonts/zcool-xiaowei/)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "Bodoni Moda",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/bodonimoda/METADATA.pb",
+      "metadataBlobSHA": "0ce174bb76bb6a083818a1191ec49cf510a8ada4",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/bodonimoda/OFL.txt",
+      "licenseBlobSHA": "973cec73f0874f3b7821a44ff43e4a4c88e44844",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "30ce6cdc354ef179a3b72ba0f0e71826e599348c",
+      "metadataCopyright": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)",
+      "licenseCopyright": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "JetBrains Mono",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/METADATA.pb",
+      "metadataBlobSHA": "dde1dd50ea6d10a04539d1579950dc9b48d65542",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt",
+      "licenseBlobSHA": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "19371302b95d218af43299bce79ddbddd0bc364d",
+      "metadataCopyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "licenseCopyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "Doto",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/doto/METADATA.pb",
+      "metadataBlobSHA": "a19b340bf8059ca0ef1cca5a3ec2c6fc4bdc4feb",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/doto/OFL.txt",
+      "licenseBlobSHA": "e0b8ec15325ee3a8500cf29df4c19e36372f180b",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "1c587f2eed62cb257055540ac2a15f356070414f",
+      "metadataCopyright": "Copyright 2024-2024 The Doto Project Authors (https://github.com/oliverlalan/Doto)",
+      "licenseCopyright": "Copyright 2024 The Doto Project Authors (https://github.com/oliverlalan/Doto)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "Manrope",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/manrope/METADATA.pb",
+      "metadataBlobSHA": "3e79d88e5324a509c44005bc94449d0a93f34fc7",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt",
+      "licenseBlobSHA": "e271172a9ed0cddc895aabb6509f1c7d880b492d",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "6f81ebecdf65e4463b798cc07b16a4f8d5216917",
+      "metadataCopyright": "Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+      "licenseCopyright": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    },
+    {
+      "family": "Unbounded",
+      "metadataURL": "https://github.com/google/fonts/blob/main/ofl/unbounded/METADATA.pb",
+      "metadataBlobSHA": "bf75ac5567f00c54121111fe8aba873db42cc323",
+      "licenseURL": "https://github.com/google/fonts/blob/main/ofl/unbounded/OFL.txt",
+      "licenseBlobSHA": "1c7db28325aa3a1e8bd8978ef1d760daf3bb357b",
+      "license": "SIL Open Font License 1.1",
+      "upstreamSourceCommit": "f3ec43228a864a72487e41552e2140efab9884ea",
+      "metadataCopyright": "Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)",
+      "licenseCopyright": "Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)",
+      "servedFontVersion": "Unknown: Google Fonts CSS import does not pin file/version; no font CSS response or binary downloaded.",
+      "fontBinaryDownloaded": false
+    }
+  ]
+}

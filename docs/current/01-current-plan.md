@@ -2,6 +2,8 @@
 
 作者：李斌
 
+最新本地安全演练：[Issue #43 静态托管规则](07-static-host-policy-readiness.md)。Issue39/PR40与Issue41/PR42已分别通过独立审核，仍未合并和发布；本轮是localhost模拟，等待新一轮审核。
+
 开发与维护入口：[开发者手册](../developer/README.md)（Issue #39，基于 PR #38；不改写本文件原有历史基线）。
 
 核查日期：2026-10-26（北京时间）

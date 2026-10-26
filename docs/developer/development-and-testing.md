@@ -57,12 +57,14 @@ PR #38 的 **已执行历史**：业务37、恢复19、服务156、CI安全7、�
 
 ## 静态候选门禁（Issue #41）
 
-根目录 `node --test scripts/static-demo-audit.test.mjs` 执行8项纯合成反例；`node scripts/static-demo-readiness.mjs` 用05F已安装的固定依赖构建静态候选并运行13项浏览器检查。输出默认在 `prototypes/05f/evidence/static-readiness/`；只有 `safe-artifact/` 允许上传，private-dist和private日志留本机。Playwright准备沿用上文。
+根目录 `node --test scripts/static-demo-audit.test.mjs` 执行原8项纯合成反例，Issue43另增2项实际环境隔离检查（共10项）；`node scripts/static-demo-readiness.mjs` 用05F已安装的固定依赖构建静态候选并运行13项浏览器检查。输出默认在 `prototypes/05f/evidence/static-readiness/`；只有 `safe-artifact/` 允许上传，private-dist和private日志留本机。Playwright准备沿用上文。
 
 [05F Static Demo Readiness](../../.github/workflows/static-demo-readiness.yml)在精确PR head运行原始类型检查、37业务/19恢复/7安全、新门禁和原C12编排器，并比较两次独立静态构建。新增工作流不替换历史CI，不部署；上传安全摘要/合成截图/测试名日志7天。服务156项和C07完整演练若未改服务子树，可按固定规范引用PR38原CI，必须明确复用。手册原224项是PR40历史计数；新增文档链接后当前计数以本次实际JSON为准。
 
 ## 提交与回退
 
+Issue43新增命令：先在根运行 `node scripts/static-demo-readiness.mjs`，再运行 `node scripts/static-host-readiness.mjs`。后者校验刚生成的五文件及PR42产物hash，依次运行9组HTTP请求、14项宿主浏览器验收及7组preview/host像素对照；不启动后端，不使用bypassCSP。HTTP入口是1个node:test测试、内含9组多请求，不能将分组数写成独立测试数。`prototypes/05f/evidence/static-host/safe-artifact/`是唯一宿主上传目录。原13项preview保留200 HTML反例，原C12脚本不改；[07报告](../current/07-static-host-policy-readiness.md)记录范围。
+
 交付包含 Draft PR、完整 Commit/tree SHA、冻结到 SHA 的手册／审计入口、每个 CI run 和 artifact；敏感本机历史清单不上传。只提交白名单脱敏证据；不要让 Cookie、Key、密码、真实数据库或个人信息进入文档/日志。完整 ZIP 可留本机，不要求用户重复传包。
 
-回退以新提交 `git revert <本批提交>` 为原则；本批仅文档和文档检查，不涉及数据库恢复。堆叠分支撤回某层要先分析后续依赖，未经批准不改旧 PR base、强推或 reset 用户文件。恢复数据另见 [安全与运维](security-and-operations.md)。
+回退以新提交 `git revert <本批提交>` 为原则；Issue43仅测试设施／CI／文档，不涉及数据库恢复。堆叠分支撤回某层要先分析后续依赖，未经批准不改旧 PR base、强推或 reset 用户文件。恢复数据另见 [安全与运维](security-and-operations.md)。

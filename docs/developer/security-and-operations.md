@@ -12,6 +12,10 @@
 
 ## 当前运行边界
 
+Issue43增加[独立localhost宿主](../../scripts/static-host-fixture.mjs)，仅提供审核过的五文件、GET/HEAD和精确Host；非公开路径404，错误Host/Origin403，非常规方法405，编码/穿越歧义400。当前页面使用hash路由，不对任意路径回退首页。HTML/favicon/robots重验证，带hash JS/CSS一年immutable，错误no-store。CSP禁止脚本内联/eval/连接，样式元素仅同源及Google CSS，既有React样式属性单独允许；不改CSS和字体。HTTP与真实浏览器的本地演练见[07报告](../current/07-static-host-policy-readiness.md)，不是生产部署配置；HTTPS/HSTS/CDN须另验。
+
+凭据清单新字段来自实际白名单与强制开关断言：`credentialsForwarded:false`表示不向构建透传凭据环境变量，`credentialIsolationChecked:true`表示这些断言已执行。不能推断父进程没有凭据或允许的工具路径没有私密文件。旧Issue41 JSON保留当时字段，新CI生成新清单。
+
 本手册只指导免费、本机、合成数据的检查。**生产仍为 NO-GO**。正式认证／支付／真实供应商不因安全测试通过而获准启用。代码保留真实注册登录形式的路由；UI 收起不等于网络接口消失，公开部署前仍须单独评审。不要把演示 localStorage tier 当授权，不靠隐藏按钮防越权。
 
 | 控制 | 已实现／免费验证 | 尚未证明 |

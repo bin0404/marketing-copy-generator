@@ -4,8 +4,10 @@ on:
   pull_request:
     paths:
       - 'scripts/static-demo-*.mjs'
+      - 'scripts/static-host-*.mjs'
       - 'prototypes/05f/**'
       - 'docs/current/06-static-demo-release-readiness.md'
+      - 'docs/current/07-static-host-policy-readiness.md'
       - '.github/workflows/static-demo-readiness.yml'
   workflow_dispatch:
 permissions:
@@ -58,14 +60,16 @@ jobs:
         run: |
           set -euo pipefail
           node --test scripts/static-demo-audit.test.mjs
-          node scripts/static-demo-readiness.mjs
+          APIMART_API_KEY=SYNTHETIC43 DEEPSEEK_API_KEY=SYNTHETIC43 VITE_SECRET=SYNTHETIC43 node scripts/static-demo-readiness.mjs
+      - name: Independent localhost host policy and CSP browser regression
+        run: node scripts/static-host-readiness.mjs
       - name: Reuse existing C12 driver without changing suites
         working-directory: prototypes/05f
         run: pnpm test:e2e
       - name: Compare independent static rebuilds and verify immutable product
         run: |
           diff -r prototypes/05f/evidence/static-readiness/private-dist prototypes/05f/evidence/ci-e2e/builds/final-prototype-dist
-          git diff --exit-code 88e29b86fa3f1659da78243843c496b53e0886a1 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
+          git diff --exit-code e7269303f522f5f96510f12647ee0b423be48852 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
           node scripts/check-developer-docs.mjs > prototypes/05f/evidence/static-regression/developer-docs.json
       - name: Upload only safe counters, synthetic screenshots and test names
         if: always()
@@ -74,6 +78,7 @@ jobs:
           name: 05f-static-readiness-safe
           path: |
             prototypes/05f/evidence/static-readiness/safe-artifact/
+            prototypes/05f/evidence/static-host/safe-artifact/
             prototypes/05f/evidence/static-regression/
             prototypes/05f/evidence/ci-e2e/safe-artifact/
           retention-days: 7

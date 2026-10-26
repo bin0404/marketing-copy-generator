@@ -2,10 +2,22 @@
 import {readFileSync,readdirSync,lstatSync} from 'node:fs'
 import {join,relative} from 'node:path'
 import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
 export const sha=b=>createHash('sha256').update(b).digest('hex')
+const inheritedNames=['PATH','HOME','TMPDIR','TMP','TEMP','LANG','LC_ALL','CI','PLAYWRIGHT_BROWSERS_PATH']
+const enforced={VITE_05F_SERVER:'false',ENABLE_PAID_PROVIDERS:'false',CONTACT_VERIFICATION_REQUIRED:'true',MOCK_PROVIDERS:'false',NODE_ENV:'production'}
 export function buildEnvironment(source={}) {
- const env={};for(const k of ['PATH','HOME','TMPDIR','TMP','TEMP','LANG','LC_ALL','CI','PLAYWRIGHT_BROWSERS_PATH'])if(source[k])env[k]=source[k]
- return {...env,VITE_05F_SERVER:'false',ENABLE_PAID_PROVIDERS:'false',CONTACT_VERIFICATION_REQUIRED:'true',MOCK_PROVIDERS:'false',NODE_ENV:'production'}
+ const env={};for(const k of inheritedNames)if(source[k])env[k]=source[k]
+ return {...env,...enforced}
+}
+export function checkCredentialIsolation(env,{childRuntime=false}={}) {
+ // Derived from the actual child environment, not a hard-coded successful assertion.
+ // macOS adds this numeric locale metadata inside Node even when spawn env is empty.
+ const runtimeNames=childRuntime&&process.platform==='darwin'&&/^(?:0x)?[0-9a-f]+:(?:0x)?[0-9a-f]+:(?:0x)?[0-9a-f]+$/i.test(env.__CF_USER_TEXT_ENCODING??'')?['__CF_USER_TEXT_ENCODING']:[]
+ const unexpected=Object.keys(env).filter(k=>!inheritedNames.includes(k)&&!Object.hasOwn(enforced,k)&&!runtimeNames.includes(k))
+ assert.equal(unexpected.length,0,'UNEXPECTED_CHILD_ENVIRONMENT_NAME')
+ for(const [key,value]of Object.entries(enforced))assert.equal(env[key],value,'UNSAFE_CHILD_BUILD_FLAG')
+ return {credentialsForwarded:false,credentialIsolationChecked:true,runtimeMetadataNames:runtimeNames,scope:'Child environment key allowlist and enforced flags; not a claim that the parent has no credentials or allowed filesystem paths contain no private files.'}
 }
 export function inspectBytes(name,bytes) {
  const t=bytes.toString('utf8'),findings=[]
