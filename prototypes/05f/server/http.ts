@@ -81,8 +81,6 @@ export function createApp(store: Store, engine: Engine, assets: AssetStore, conf
       if (path === '/api/05f/assets' && method === 'POST') {
         ensure(session.user.tier !== 'guest',403,'LOGIN_REQUIRED','请先登录'); store.rate(`upload:${owner}`,20)
         const encoded = text(input.base64,14_000_000); ensure(/^[A-Za-z0-9+/]+={0,2}$/.test(encoded),400,'IMAGE_FORMAT','图片编码不合法')
-        const total = Number(store.get('SELECT COALESCE(sum(bytes),0) n FROM assets WHERE owner=?',owner)?.n)
-        ensure(total + encoded.length * 3/4 <= 500*1024*1024,413,'ASSET_STORAGE','图片空间已达上限')
         send(201,assets.save(owner,Buffer.from(encoded,'base64'))); return
       }
       const asset = /^\/api\/05f\/assets\/([\w-]+)$/.exec(path)

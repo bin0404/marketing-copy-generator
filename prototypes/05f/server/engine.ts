@@ -1,13 +1,15 @@
+import { integer, type Quote, type Billing } from './costs.ts'
 import { randomUUID } from 'node:crypto'
 import { Store, type Job, type Part } from './database.ts'
 import { ensure, generationInput, period, ServiceError, type Gate, type GenerationInput } from './policy.ts'
 import { ownedResource } from './resources.ts'
 
-export type ProviderResult = { state: 'pending' | 'completed' | 'failed'; id?: string; outputs?: unknown[]; costMicros?: number; credits?: number; error?: string }
+export type ProviderResult = { state: 'pending' | 'completed' | 'failed'; id?: string; outputs?: unknown[]; costMicros?: number; credits?: number; billing?: Billing; error?: string }
 export interface Provider {
   name: string
   enabled(): boolean
   unitBudgetMicros: number
+  quote?(input:GenerationInput,count:number):Quote
   maxBatch(input: GenerationInput): number
   submit(input: GenerationInput, count: number, references: string[]): Promise<ProviderResult>
   poll(id: string): Promise<ProviderResult>
@@ -21,11 +23,11 @@ export interface Assets {
   references(owner: string, ids: string[]): string[]
   retain(owner: string, job: string, slot: string, output: unknown): Promise<unknown>
 }
-export type EngineConfig = { dailyBudgetMicros: number; userDailyBudgetMicros: number; globalConcurrent: number; requestsPerMinute: number; enabled: boolean }
+export type EngineConfig = { dailyBudgetMicros: number; userDailyBudgetMicros: number; monthlyBudgetMicros?:number; lifetimeBudgetMicros?:number; userMonthlyBudgetMicros?:number; userLifetimeBudgetMicros?:number; globalConcurrent: number; requestsPerMinute: number; enabled: boolean }
 const terminal = (state: string) => ['completed','partial','failed','canceled'].includes(state)
 export class Engine {
   store: Store; providers: Partial<Record<Gate, Provider>>; assets: Assets; config: EngineConfig
-  constructor(store: Store, providers: Partial<Record<Gate, Provider>>, assets: Assets, config: EngineConfig) { this.store = store; this.providers = providers; this.assets = assets; this.config = config }
+  constructor(store: Store, providers: Partial<Record<Gate, Provider>>, assets: Assets, config: EngineConfig) { this.store = store; this.providers = providers; this.assets = assets; this.config = config; for(const n of [config.dailyBudgetMicros,config.userDailyBudgetMicros,config.monthlyBudgetMicros??config.dailyBudgetMicros,config.lifetimeBudgetMicros??config.dailyBudgetMicros,config.userMonthlyBudgetMicros??config.userDailyBudgetMicros,config.userLifetimeBudgetMicros??config.userDailyBudgetMicros])ensure(integer(n),503,'BUDGET_UNCONFIGURED','预算必须是非负安全整数') }
   create(owner: string, key: string, raw: unknown, source?: string) {
     ensure(/^[\w:-]{8,128}$/.test(key), 400, 'IDEMPOTENCY_REQUIRED', '需要有效的幂等键')
     const input = generationInput(raw)
@@ -69,32 +71,53 @@ export class Engine {
       this.store.run("UPDATE jobs SET state='running',updated=? WHERE id=?", this.store.clock(), job.id)
     })
   }
-  claim(job: Job, part: Part, provider: Provider) {
+  claim(job: Job, part: Part, provider: Provider, input:GenerationInput) {
     return this.store.transaction(() => {
       if (terminal(this.store.job(job.owner, job.id).state) || this.store.get<Part>('SELECT * FROM parts WHERE id=?', part.id)?.state !== 'ready') return false
       ensure(this.config.enabled && provider.enabled() && this.store.get('SELECT value FROM settings WHERE key=?', 'emergency-stop')?.value !== 'true', 503, 'GENERATION_DISABLED', '生成服务已暂停')
-      const budget = provider.unitBudgetMicros * part.count, day = period(this.store.clock(), true).start
-      ensure(Number.isSafeInteger(budget) && budget > 0, 503, 'BUDGET_UNCONFIGURED', '供应商预算未配置')
-      const total = Number(this.store.get('SELECT COALESCE(SUM(COALESCE(actual,reserved)),0) AS n FROM provider_costs WHERE day=?', day)?.n)
-      const own = Number(this.store.get('SELECT COALESCE(SUM(COALESCE(actual,reserved)),0) AS n FROM provider_costs WHERE day=? AND owner=?', day, job.owner)?.n)
-      ensure(total + budget <= this.config.dailyBudgetMicros && own + budget <= this.config.userDailyBudgetMicros, 503, 'PROVIDER_BUDGET', '供应商预算上限已达到')
+      const quote=provider.quote?.(input,part.count) ?? (provider.name==='mock'?{micros:provider.unitBudgetMicros*part.count,price:{version:'free-mock'},requestDigest:job.digest}:null)
+      ensure(quote && integer(quote.micros) && quote.micros>0,503,'BUDGET_UNCONFIGURED','供应商费用上界未配置')
+      const budget=quote.micros, day=period(this.store.clock(),true).start, month=period(this.store.clock(),false).start
+      // Outstanding unknowns count in every future period as well as the cumulative cap.
+      const exposure=this.store.all<{owner:string;day:number;actual:number|null;reserved:number}>('SELECT owner,day,actual,reserved FROM provider_costs')
+      for(const [since,globalCap,ownerCap] of [[day,this.config.dailyBudgetMicros,this.config.userDailyBudgetMicros],[month,this.config.monthlyBudgetMicros??this.config.dailyBudgetMicros,this.config.userMonthlyBudgetMicros??this.config.userDailyBudgetMicros],[0,this.config.lifetimeBudgetMicros??this.config.dailyBudgetMicros,this.config.userLifetimeBudgetMicros??this.config.userDailyBudgetMicros]]) {
+        ensure(integer(globalCap)&&integer(ownerCap),503,'BUDGET_UNCONFIGURED','预算格式不合法')
+        let total=0n, own=0n
+        for(const r of exposure) { const n=r.actual??r.reserved;ensure(integer(n),503,'COST_LEDGER_INVALID','旧费用账本需要人工核对');if(r.day>=since||r.actual===null){total+=BigInt(n);if(r.owner===job.owner)own+=BigInt(n)} }
+        ensure(total+BigInt(budget)<=BigInt(globalCap)&&own+BigInt(budget)<=BigInt(ownerCap),503,'PROVIDER_BUDGET','供应商预算上限已达到')
+      }
       ensure(Number(this.store.get("SELECT count(*) AS n FROM parts WHERE state IN ('submitting','submitted','unknown','retaining')")?.n) < this.config.globalConcurrent, 429, 'GLOBAL_CONCURRENCY', '服务繁忙，请查询原任务后重试')
       this.store.rate('provider-global', this.config.requestsPerMinute)
       this.store.run("INSERT INTO provider_costs VALUES(?,?,?,?,?,NULL,NULL,'reserved',?)", part.id, job.owner, provider.name, day, budget, this.store.clock())
+      this.store.run('INSERT INTO provider_cost_details(part,price,requestDigest) VALUES(?,?,?)',part.id,JSON.stringify(quote.price),quote.requestDigest)
       this.store.run("UPDATE parts SET state='submitting',budget=?,updated=? WHERE id=?", budget, this.store.clock(), part.id)
       return true
     })
   }
-  cost(part: Part, result: ProviderResult) {
-    if (result.credits !== undefined) this.store.run('UPDATE provider_costs SET credits=? WHERE part=?', result.credits, part.id)
-    if (result.costMicros === undefined) return // Unknown costs stay conservatively reserved, even after cancellation.
-    ensure(Number.isSafeInteger(result.costMicros) && result.costMicros >= 0, 502, 'PROVIDER_COST', '供应商费用格式不合法')
-    this.store.transaction(() => {
-      this.store.run("UPDATE provider_costs SET actual=?,credits=?,status='observed' WHERE part=?", result.costMicros!, result.credits ?? null, part.id)
-      this.store.run('UPDATE parts SET actual=? WHERE id=?', result.costMicros!, part.id)
-      const budget = this.store.get<Part>('SELECT * FROM parts WHERE id=?', part.id)?.budget ?? 0
-      if (result.costMicros! > budget) this.store.run("INSERT INTO settings VALUES('emergency-stop','true') ON CONFLICT(key) DO UPDATE SET value='true'")
+  // Trusted operator method only: no HTTP endpoint. Evidence is an immutable invoice/reference ID.
+  reconcile(partId:string,actual:number,evidence:string) {
+    ensure(integer(actual)&&/^[\w:./-]{3,200}$/.test(evidence),400,'PROVIDER_COST','对账金额或凭据无效')
+    let conflict=false
+    this.store.transaction(()=>{
+      const row=this.store.get<{actual:number|null;reserved:number}>('SELECT actual,reserved FROM provider_costs WHERE part=?',partId)
+      ensure(row,404,'COST_NOT_FOUND','费用记录不存在')
+      const prior=this.store.get<{actual:number}>('SELECT actual FROM provider_cost_events WHERE part=? AND evidence=?',partId,evidence)
+      if((prior&&prior.actual!==actual)||(row.actual!==null&&row.actual!==actual)) {conflict=true;this.store.run("INSERT INTO settings VALUES('emergency-stop','true') ON CONFLICT(key) DO UPDATE SET value='true'");return}
+      this.store.run('INSERT OR IGNORE INTO provider_cost_events(part,actual,evidence,created) VALUES(?,?,?,?)',partId,actual,evidence,this.store.clock())
+      this.store.run("UPDATE provider_costs SET actual=?,status='observed' WHERE part=?",actual,partId)
+      this.store.run('UPDATE parts SET actual=? WHERE id=?',actual,partId)
+      if(actual>row.reserved)this.store.run("INSERT INTO settings VALUES('emergency-stop','true') ON CONFLICT(key) DO UPDATE SET value='true'")
     })
+    ensure(!conflict,409,'COST_CONFLICT','对账冲突已暂停生成；不覆盖原账')
+  }
+  cost(part: Part, result: ProviderResult) {
+    if(result.credits!==undefined&&Number.isFinite(result.credits)&&result.credits>=0)this.store.run('UPDATE provider_costs SET credits=? WHERE part=?',result.credits,part.id)
+    if(result.billing)this.store.run('UPDATE provider_cost_details SET usage=?,reason=? WHERE part=?',JSON.stringify(result.billing.usage??null),result.billing.reason??null,part.id)
+    // Pending amounts are not final bills. Missing/invalid bills never release exposure.
+    if(result.costMicros===undefined||result.state==='pending') {
+      this.store.run("UPDATE provider_costs SET status='unknown' WHERE part=? AND actual IS NULL",part.id);return
+    }
+    this.reconcile(part.id,result.costMicros,'provider-final')
   }
   async accept(job: Job, part: Part, result: ProviderResult) {
     this.cost(part, result)
@@ -151,7 +174,6 @@ export class Engine {
     for (const part of this.store.all<Part>('SELECT * FROM parts WHERE job=? ORDER BY ordinal', id)) {
       try {
         if (part.state === 'ready') {
-          if (!this.claim(job, part, provider)) continue
           const input = JSON.parse(job.input) as GenerationInput
           if (input.brandId) {
             const brand = ownedResource(this.store, owner, 'brands', input.brandId)
@@ -165,6 +187,7 @@ export class Engine {
             input.targetPlatform = platform
           }
           const refs = this.assets.references(owner, input.referenceIds ?? [])
+          if (!this.claim(job, part, provider, input)) continue
           await this.accept(job, part, await provider.submit(input, part.count, refs))
         } else if (part.state === 'submitted' && part.providerId) {
           await this.accept(job, part, await provider.poll(part.providerId))
@@ -175,7 +198,8 @@ export class Engine {
         if (current.state === 'submitting') {
           const uncertain = !(error instanceof ProviderError) || error.uncertain
           this.store.run('UPDATE parts SET state=?,error=?,updated=? WHERE id=?', uncertain ? 'unknown' : 'failed', code, this.store.clock(), part.id)
-          if (!uncertain) this.cost(part, { state: 'failed', costMicros: 0 })
+          // A transport/HTTP failure does not prove that the supplier charged zero.
+          this.cost(part, { state: 'failed', billing:{reason:code} })
         } else if (current.state === 'ready') {
           if (['GLOBAL_CONCURRENCY','RATE_LIMIT'].includes(code)) continue
           this.store.run("UPDATE parts SET state='failed',error=?,updated=? WHERE id=?", code, this.store.clock(), part.id)
