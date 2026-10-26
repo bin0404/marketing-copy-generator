@@ -2,6 +2,8 @@
 
 作者：李斌
 
+开发与维护入口：[开发者手册](../developer/README.md)（Issue #39，基于 PR #38；不改写本文件原有历史基线）。
+
 核查日期：2026-10-26（北京时间）
 
 事实基线：[PR #32](https://github.com/bin0404/marketing-copy-generator/pull/32)，完整 SHA `3709a98790138f6225e97509f34b3ba143461d8b`，tree `11cddf08f43b39fdd23b1915a7436db5a48a496f`。本文件新增于 [Issue #33](https://github.com/bin0404/marketing-copy-generator/issues/33) 的独立文档分支；不是新的功能开发、价格调整、视觉设计、合并或上线授权。

@@ -1,0 +1,79 @@
+{
+  "author": "李斌",
+  "baseline": "dd8b2131855cf24df95bdae286c5b7f5662c36ac",
+  "baselineTree": "6a27b4b3da4eb6eef0eac8717fd1b9c33b386cb4",
+  "protectedFileCount": 262,
+  "localFreeTest": {
+    "command": "node --import ./tests/register.mjs ./tests/regression.mjs",
+    "cwd": "prototypes/05f",
+    "node": "24.22.0",
+    "pnpm": "10.34.7",
+    "pass": 37,
+    "fail": 0,
+    "deferred": 0,
+    "rawLog": "business.log"
+  },
+  "reusedRuns": [
+    {
+      "run": 40309427404,
+      "url": "https://github.com/bin0404/marketing-copy-generator/actions/runs/40309427404",
+      "event": "pull_request",
+      "head": "dd8b2131855cf24df95bdae286c5b7f5662c36ac",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "id": 12643862316,
+          "name": "root-dependency-audit",
+          "expired": false,
+          "expiresAt": "2026-11-02T10:42:16Z"
+        }
+      ]
+    },
+    {
+      "run": 40309427406,
+      "url": "https://github.com/bin0404/marketing-copy-generator/actions/runs/40309427406",
+      "event": "pull_request",
+      "head": "dd8b2131855cf24df95bdae286c5b7f5662c36ac",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "id": 12644535667,
+          "name": "05f-verification",
+          "expired": false,
+          "expiresAt": "2026-11-09T10:43:05Z"
+        }
+      ]
+    },
+    {
+      "run": 40309427426,
+      "url": "https://github.com/bin0404/marketing-copy-generator/actions/runs/40309427426",
+      "event": "pull_request",
+      "head": "dd8b2131855cf24df95bdae286c5b7f5662c36ac",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "id": 12645050317,
+          "name": "05f-browser-safe-evidence",
+          "expired": false,
+          "expiresAt": "2026-11-02T10:45:47Z"
+        }
+      ]
+    }
+  ],
+  "releases": [],
+  "tags": [],
+  "historicalProtection": {
+    "workspaces": 27,
+    "untrackedFiles": 119,
+    "dependencyLinks": 2,
+    "separateRepro": 1,
+    "originalRemoteHeads": 23,
+    "oldDraftPRs": 18,
+    "source": "Codex local before/after verification; private path lists not published"
+  },
+  "limits": [
+    "No new browser screenshots or full service/security rerun in this docs-only task",
+    "Previous exact product subtree CI reused, not re-executed",
+    "No release, deployment, paid calls or real authentication/payment enablement"
+  ]
+}

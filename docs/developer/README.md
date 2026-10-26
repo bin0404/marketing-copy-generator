@@ -1,0 +1,33 @@
+# 云笔工坊AI｜开发者手册
+
+作者：李斌
+
+事实核查基线：PR #38，Commit `dd8b2131855cf24df95bdae286c5b7f5662c36ac`，tree `6a27b4b3da4eb6eef0eac8717fd1b9c33b386cb4`。核查日期：2026-10-26（北京时间）。本轮授权：[Issue #39](https://github.com/bin0404/marketing-copy-generator/issues/39)。本手册与代码一起版本管理；下列相对链接打开的是所阅提交的文件，不随 main 漂移。
+
+**当前是 05F/V15 本地演示及免费 Mock（模拟）验证版本，没有正式发布。** PR 审核通过、Draft PR、CI 通过、package.json 的 `1.0.0` 和 Figma Version 15 均不代表生产版本。2026-10-26 GitHub 查询 Release/tag 均为空，技术主链未合并；真实认证、支付、收费供应商及生产部署仍未获本轮授权。
+
+## 按任务阅读
+
+| 读者需要 | 入口 | 内容 |
+| --- | --- | --- |
+| 首次接手并跑通免费测试 | [快速开始](quickstart.md) | 精确基线、运行时、原型与服务 Mock、可复制命令 |
+| 理解项目、页面和数据流 | [架构](architecture.md) | D 与 05F 边界、P01–P05、M01–M10、身份和存储 |
+| 查询技术契约 | [接口与数据](api-and-data.md) | 真实路由、字段、状态码、18 表、快照及任务状态 |
+| 修改代码并交付 | [开发与测试](development-and-testing.md) | 分支、回归、CI、脱敏、每个 PR 的同步规则 |
+| 处理安全与数据恢复 | [安全与运维](security-and-operations.md) | 防刷、预算、图片、离线备份、环境变量 |
+| 查看用户可理解的变化 | [CHANGELOG](CHANGELOG.md) | Unreleased 与真实发布分开 |
+| 追溯每一阶段 | [开发历史](development-history.md) | PR、Issue、完整 SHA、日期、审核／合并／发布状态 |
+| 决定后续工作范围 | [未开发功能台账](BACKLOG.md) | 状态、依赖、触发条件、验收与授权边界 |
+| 理解为何放弃旧方案 | [决策记录](DECISIONS.md) | 当前决定和被替代方案，不覆盖历史原文 |
+| 排障和移交 | [故障排查与交接](troubleshooting-and-handoff.md) | 诊断顺序、回滚、交接清单 |
+| 独立审核本批 | [手册核查报告](handbook-audit.md) | 文档范围、原始测试、源码未变证明、CI 与缺口 |
+
+产品决定入口仍为 [现行制作方案](../current/01-current-plan.md)，交付遵循 [固定规范](../current/03-codex-delivery-standard.md)。其历史基线不会因新增手册被悄悄改写；最新 U07/U11/U26 结果见 [PR #38 审计](../current/05-local-recovery-audit.md)。先读用户最新明确授权，再读现行决定、精确源码与证据；旧提案不自动获得施工权。
+
+## 文档约定
+
+“已确认”表示产品决定；“已实现”需具体源码；“仅 Mock”表示合成数据或替身；“部分开发、延期、取消、被替代、待决定、未验证”均不能写成完整正式功能。“已批准未施工”只指确有历史批准的目标，仍需当前工单启动授权。台账中的优先级是建议，不是批准。HTTP 是实际服务接口；表内标“未来契约”的路径尚不存在。
+
+各页提供源码链接。源码路径相对于仓库根目录；命令明确工作目录。任何验证结论标记执行时间、精确 SHA、命令与原始日志；未做的生产验证直接写“未验证”。不把开发历史当产品发布日志，也不把静态像素一致当动画验收。
+
+组织方法参考 [Diátaxis 的四类文档](https://diataxis.fr/)、[arc42 的架构记录框架](https://arc42.org/documentation/) 和 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，按本仓库实际规模裁剪。接口清单是 Markdown 参考，不声称已经维护机器可读 [OpenAPI](https://spec.openapis.org/oas/) 定义。

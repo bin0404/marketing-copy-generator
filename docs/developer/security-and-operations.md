@@ -1,0 +1,83 @@
+# 云笔工坊AI｜安全与运维
+
+作者：李斌
+
+## 当前运行边界
+
+本手册只指导免费、本机、合成数据的检查。**生产仍为 NO-GO**。正式认证／支付／真实供应商不因安全测试通过而获准启用。代码保留真实注册登录形式的路由；UI 收起不等于网络接口消失，公开部署前仍须单独评审。不要把演示 localStorage tier 当授权，不靠隐藏按钮防越权。
+
+| 控制 | 已实现／免费验证 | 尚未证明 |
+| --- | --- | --- |
+| C01 代理／防刷 | [network.ts](../../prototypes/05f/server/network.ts)、[abuse.ts](../../prototypes/05f/server/abuse.ts)；不信任客户端伪造代理头，持久限流 | 真正反向代理拓扑、分布式攻击、大 NAT 公平性 |
+| C03 费用 | [engine.ts](../../prototypes/05f/server/engine.ts)；先预留、持久任务、实际账单、unknown 留账、超额紧急停机 | 真实 tokenizer／费率／供应商账单精度和最大费用 |
+| C05 完整解码 | PNG CRC/结构、JPEG完整标记＋[image-decode.mjs](../../prototypes/05f/server/image-decode.mjs)实际像素解码 | 原生 decoder 的 OS 级 CPU/RSS 硬限制、所有漏洞免疫 |
+| C06 容量 | [assets.ts](../../prototypes/05f/server/assets.ts)统一上传/生成、owner＋全局事务计量、物理目录核对 | 多主机共享盘和生产容量规划 |
+| C07 备份 | SQLite在线备份原语用于离线受控快照、18表/资产/账本/任务核对 | 生产 RPO/RTO、异地加密与恢复演练 |
+| C11/C12 | 固定依赖、公开公告审计、免费浏览器 CI | 永久无漏洞、商用全部授权或生产可达性 |
+| PR #36 隔离 | 静态页面没有服务 API；Mock 服务拒绝越权／真实供应商启动 | 对公网部署的许可或实测 |
+
+### 代理、会话和预算
+
+TRUSTED_PROXY 是明确 IP 列表（最多16），TRUSTED_PROXY_HOPS 为1–4且配套。非可信 peer 的转发头忽略；可信 peer 必须单一、精确长度的 X-Forwarded-For，拒绝混合 Forwarded/X-Real-IP，链中后续代理均可信；IPv6 按 /64 限流。不要随意设成所有地址。限流有来源和全局两层：API 1200/12000每分钟、jobs120/1200、upload100/1000、write600/6000；另有 guest 每分钟60/1200、每天200/10000、注册每小时30/1000、登录每分钟120/1200、匿名交付单位每日40/2000。它们是运行安全阈值，不改变访客2份/日的产品权益。
+
+费用单位为微美元整数（1 USD=1,000,000 micro-USD）；会员次数和费用是两本账。供应商 quote 必须为正安全整数；调用前持久预留，实际成本已知才对账。unknown 的未结预留跨日／月仍计入安全预算；全局和每用户日/月/累计六重预算、并发和速率同时约束。对账需可信本地操作与 evidence ID；冲突或实际超预留触发 emergency-stop，不自动抹账或重新生成。没有 HTTP 对账／提权后门。
+
+### 图片与存储
+
+仅 PNG/JPEG，解码字节大于24且不超过10 MiB；单帧、边长大于14、总像素≤36,000,000、宽高比1/3–3。子进程墙钟5秒、JS heap192 MiB、sharp超时3秒和并发1；原生内存并不受 JS heap 完全限制，不能写成已实现 OS 容器隔离。原图不裁剪、拉伸或重编码保存。下载只允许 HTTPS、443、白名单域名及受控 DNS/IP，不跟随任意用户 URL；默认域名 `upload.apimart.ai`、`cdn.apimart.ai`。上传与生成都通过同一内容和容量校验，失败不能假报留存成功。固定 Mock PNG 不代表真实图片质量。
+
+## 环境配置参考
+
+权威来源 [start.ts](../../prototypes/05f/server/start.ts)；本表列名字和安全使用方式，不包含 Key 值。数字必须为非负安全整数。项目不需要真实 `.env` 才能跑测试。
+
+| 配置 | 当前默认／作用 | 本地免费核查 |
+| --- | --- | --- |
+| VITE_05F_SERVER | `true` 才构建服务前端 | 静态不设；服务用 build:service |
+| ENABLE_PAID_PROVIDERS | 不为 true 即关闭 | 明确 false；true 仍被 C02 启动保护拒绝 |
+| MOCK_PROVIDERS / NODE_ENV | 显式 true 选 Mock | true/development；Mock＋production或live拒绝 |
+| CONTACT_VERIFICATION_REQUIRED | CI 声明保护意图 | 启动保护并不依赖该变量放行；改 false 无法解除代码拒绝 |
+| DATA_DIR / PORT / PUBLIC_ORIGIN | `.data` /8787/http://127.0.0.1:8787 | 全新合成目录，origin 精确匹配端口 |
+| TRUSTED_PROXY / TRUSTED_PROXY_HOPS | 未配置则直连 | 默认不设；真实拓扑未验 |
+| APIMART_API_KEY / DEEPSEEK_API_KEY | 供应商凭据 | 不提供、不打印、不上传 |
+| APIMART_IMAGE_MODEL / DEEPSEEK_MODEL | seedream-4-5 / deepseek-flash | 仅记录代码默认，不请求验证 |
+| APIMART_TIMEOUT_MS | 60000 | 不为本批调整 |
+| APIMART_IMAGE_RESERVE_MICRO_USD / DEEPSEEK_OUTPUT_RESERVE_MICRO_USD | 默认0 | 非真实费率；不凭猜测填充值 |
+| APIMART_COST_UNIT | USD 或 unknown | 未明确单位不当作已知真实成本 |
+| DAILY_PROVIDER_BUDGET_MICRO_USD / USER_DAILY_BUDGET_MICRO_USD | 非Mock默认0；Mock100000/10000 | 入门显式0/0 |
+| MONTHLY_PROVIDER_BUDGET_MICRO_USD / USER_MONTHLY_BUDGET_MICRO_USD | 非Mock默认0；Mock100000/10000 | 入门显式0/0 |
+| LIFETIME_PROVIDER_BUDGET_MICRO_USD / USER_LIFETIME_BUDGET_MICRO_USD | 非Mock默认0；Mock100000/10000 | 入门显式0/0 |
+| PROVIDER_CONCURRENCY / PROVIDER_REQUESTS_PER_MINUTE | 4 /30 | 合成测试注入受控值 |
+| ASSET_OWNER_MAX_BYTES / ASSET_GLOBAL_MAX_BYTES | 500 MiB /5 GiB | 只在合成测试降限演练 |
+
+Mock 默认预算是模拟账本单位，不是真实可消费资金。入门全部设0验证拒绝；成功任务测试用 MockProvider 和合成额度。生产预算／月收入模型须另行批准，不把默认值当商业承诺。
+
+## 离线备份与恢复操作
+
+源码：[backup-cli.ts](../../prototypes/05f/server/backup-cli.ts)、[backup.ts](../../prototypes/05f/server/backup.ts)、[offline.ts](../../prototypes/05f/server/offline.ts)。在 05F 目录执行。默认 dry-run；`--execute`、`--confirm-stopped` 是操作确认，不是批准生产操作的替代。仅用合成数据试跑。不要拷贝运行中的单个 `05f.sqlite` 文件忽略 WAL，也不要将库与资产在不同时间随意拼接。
+
+1. 停止对应服务和 worker，等待 drain、SQLite close；核对进程及 root lease，不能只因端口关了就删锁。
+2. 为源数据设置绝对路径变量 `fixture_dir`，为尚不存在的目标设置 `backup_dir`，`source_sha` 填数据对应完整代码 SHA。先 dry-run，再在确认是本轮合成目录时 execute：
+
+```sh
+node --experimental-strip-types server/backup-cli.ts backup --source "$fixture_dir" --target "$backup_dir" --source-sha "$source_sha" --dry-run
+node --experimental-strip-types server/backup-cli.ts backup --source "$fixture_dir" --target "$backup_dir" --source-sha "$source_sha" --execute --confirm-stopped
+```
+
+3. 单独保存命令返回的 manifestSha256 为 `manifest_pin`；不能信任来源不明备份内部自报的 hash。备份包含 database.sqlite、assets/、manifest.json、COMPLETE，严格校验文件类型、大小、schema、表哈希、所有资产哈希和引用。默认总量6 GiB、单文件512 MiB、文件数50000；不是4 GiB，也不等于服务5 GiB容量限制。
+4. 验证，再恢复到**不存在**的 `restore_dir`；不会覆盖运行库。原路径重绑定仅改 settings.asset-root 与 assets.path，其他行含会话、unknown成本、额度、任务保持：
+
+```sh
+node --experimental-strip-types server/backup-cli.ts verify --source "$backup_dir" --source-sha "$source_sha" --manifest-sha256 "$manifest_pin"
+node --experimental-strip-types server/backup-cli.ts restore --source "$backup_dir" --target "$restore_dir" --source-sha "$source_sha" --manifest-sha256 "$manifest_pin" --dry-run
+node --experimental-strip-types server/backup-cli.ts restore --source "$backup_dir" --target "$restore_dir" --source-sha "$source_sha" --manifest-sha256 "$manifest_pin" --execute --confirm-stopped --rebind-asset-root
+```
+
+5. 对照表数量／哈希、资产、used/reserved、任务状态与账本；再用独立端口和零真实 Key 的 Mock 测试。保留原目录和清单，不启动真实 worker 重发未知任务。自动合成演练的可执行入口见 [测试矩阵](development-and-testing.md)，上述变量是显式操作参数，未赋值不能直接运行。
+
+失败阶段目录不代表完整备份；缺 COMPLETE、pin不符、schema不同、符号链接、额外资产或账本冲突都应停止，不关闭校验强行恢复。`unlock-stale` 默认也是 dry-run，只在证实无相关进程且符合工具判断时另行显式执行；不能通用 `rm` 锁文件。生产加密、异地副本、保留/删除、密钥托管、恢复点目标（RPO）和恢复时间目标（RTO）未验，见台账 B09。
+
+## 故障处理和生产准入
+
+外联／收费启动保护错误是预期拒绝，不能以“修复环境”为名绕过。零预算、图片被拒、存储失败应保留原始安全摘要，避免日志泄露供应商响应或个人数据。无来源的成本记录保持 unknown，先查任务和对账证据。详细症状见 [排障表](troubleshooting-and-handoff.md)。
+
+上线前仍需独立批准认证、支付、真实费率上界、供应商书面商用授权、原生依赖许可、容量与恢复演练、真实代理和限流、公网可达性及中国大陆无 VPN 测试、隐私/备案/AI标识要求。本文只登记待办，不给法律结论，不认为 npm audit=0 即全部安全。
