@@ -57,3 +57,11 @@ Issue18为预合并风险审计、Issue19为风险台账、Issue22为正式认�
 Issue43新隔离分支 `audit/05f-static-host-policy`，base为 `audit/05f-static-readiness`，仅测试宿主／脚本／CI／文档，不改产品及字体。新增路径拒绝、CSP/缓存验证，修正凭据字段及旧审核状态。本轮待ChatGPT独立审核，最终PR/Commit/tree以该PR和CI元数据为准；[报告](../current/07-static-host-policy-readiness.md)。原15层主链之后顺次叠加PR40、PR42和本轮Draft，不是授权合并操作。
 
 每轮用GitHub核对PR head/base/merged_at、Release与tag；保留核查日期。draft变ready或Review批准不等于merge；merge也不等于部署发布。正式Release必须有实际tag→Commit/tree映射、发行说明、部署验收与回滚点，用户未批准前只记Unreleased。不要把开发分支package版本当发布证据。
+
+## 发布决策研究（Issue #45，未发布）
+
+上一阶段[PR #44](https://github.com/bin0404/marketing-copy-generator/pull/44)创建于2026-10-26 22:41（北京时间），精确Commit `10560e04669380b9f34ae0d1508418d42f22444d`、tree `ecbc9f2d737f71a05322fe003a3b83ca95a10a01`，已通过[ChatGPT本地托管范围审核](https://github.com/bin0404/marketing-copy-generator/pull/44#pullrequestreview-5654286449)。上文Issue43“待审核”为当时记录，当前已通过；仍Draft/open、未合并、未发布。其Review不代替Mac私人目录、线上字体、正式服务或大陆三网验证。
+
+Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44分支 `audit/05f-static-host-policy`。只新增[08决策报告](../current/08-static-demo-publishing-options.md)并同步现行索引、手册入口、运维清单、CHANGELOG、BACKLOG B12/B16和D16，所有产品/测试/CI/依赖不变。最终本批PR/Commit/tree与实际文档CI运行见新Draft PR元数据，不在文件中循环自引用。本轮尚待独立审核，不记录正式版本号。
+
+2026-10-26开工核对21个旧PR仍Draft/open/unmerged、26个原远端head和main保持快照，Release/tag为空。历史30工作区及119验收文件/2链接保留。依赖顺序在上文15层之后为PR40→42→44→本批；这里只记录祖先关系，不授权合并或重新进行模拟合并。

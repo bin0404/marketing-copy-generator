@@ -26,6 +26,10 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 
 ## D15／2026-10-26：localhost托管规则与生产上线分开验收
 
-[Issue #43](https://github.com/bin0404/marketing-copy-generator/issues/43)授权独立静态宿主fixture，不把Vite preview的API 200 HTML作为目标托管行为。宿主只提供审核过的五文件，所有非公开路径拒绝；hash路由通过根HTML在客户端解析。CSP禁止脚本内联与连接，保留实际React所需样式属性和既有Google Fonts域。拒绝凭据环境名／危险构建开关后才生成隔离证据；不把固定布尔值当检测。该方案仅本机模拟，生产宿主选型／HTTPS／字体／大陆可达需另批；不覆盖D02/D05/D06。备选的真实部署或修改产品API不在授权内。状态：本轮待独立审核，[报告](../current/07-static-host-policy-readiness.md)。
+[Issue #43](https://github.com/bin0404/marketing-copy-generator/issues/43)授权独立静态宿主fixture，不把Vite preview的API 200 HTML作为目标托管行为。宿主只提供审核过的五文件，所有非公开路径拒绝；hash路由通过根HTML在客户端解析。CSP禁止脚本内联与连接，保留实际React所需样式属性和既有Google Fonts域。拒绝凭据环境名／危险构建开关后才生成隔离证据；不把固定布尔值当检测。该方案仅本机模拟，生产宿主选型／HTTPS／字体／大陆可达需另批；不覆盖D02/D05/D06。备选的真实部署或修改产品API不在授权内。状态：已通过[PR44独立审核](https://github.com/bin0404/marketing-copy-generator/pull/44#pullrequestreview-5654286449)，[报告](../current/07-static-host-policy-readiness.md)保留当时测试事实；仍未合并、未发布。
+
+## D16／2026-10-26：免费静态发布先形成证据，不自动开通
+
+[Issue #45](https://github.com/bin0404/marketing-copy-generator/issues/45)只授权研究与Markdown决策包。比较大陆托管保留外链、获批同字体国内资源、继续本地三条路径；[08报告](../current/08-static-demo-publishing-options.md)记录官方费用/资格证据与缺口。当前维持本地演示，后续候选需单独确认主体/域名/备案、预算与硬停止边界、目标宿主规则、字体许可/保真和大陆三网。没有把“免费套餐”“配置可回滚”或本地PASS替代实际上线条件；不沿用旧D/PR1的托管研究为05F开通服务。字体方案、资源采购、公开部署、合并均未获授权；状态为研究完成待独立审核，选择权留给用户。D02/D05/D06和正式认证支付延期决定不变。
 
 变更决策应追加编号、背景、备选、选择、影响、状态与精确来源。若替代已有条目，在旧条目标记“被Dxx替代”，保留历史理由和当时证据；不能用新手册反向宣称旧方案从未存在。许可、费用和大陆可达性尚无最终决定或真实验证，不在这里补写“默认通过”。
