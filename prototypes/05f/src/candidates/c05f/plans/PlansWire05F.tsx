@@ -1,3 +1,4 @@
+import {demoLoginHref05F} from '../../../shared/demoNavigation05f'
 import { useState } from 'react'
 import {demoIdentity05F,useDemoIdentity05F,demoName05F} from '../demoAccount05f'
 import { notes05W, perMonth05W, rows05W, tiers05W, yearSaving05W, type Billing05W, type Tier05W, type TierId05W } from './plans05f'
@@ -201,10 +202,15 @@ export default function PlansWire05F() {
             </table>
 
             <p className="w-picked" aria-live="polite">
-              演示身份：{demoName05F(demo.tier)} · 未实际付款。{picked?'已选'+tiers.find(t=>t.id===picked)?.name+'，请在「我的账户」点击「付费」演示。':'尚未选择付费档位。'} {selectionMessage} {service.notice}
+              演示身份：{demoName05F(demo.tier)} · 未实际付款。{picked?'已选'+tiers.find(t=>t.id===picked)?.name+'，请在本页明确确认模拟开通。':'尚未选择付费档位。'} {selectionMessage} {service.notice}
 
             </p>
 
+            <div className="w-billing-wrap" aria-label="确认模拟会员">
+              <div className="w-billing"><button type="button" disabled={demo.tier==='guest'||!demo.selected} onClick={()=>setSelectionMessage(demoIdentity05F.pay().message)}>确认模拟开通（无需付款）</button></div>
+              {demo.tier==='guest'?<a className="w-back" href={demoLoginHref05F('#/fusion/plans')}>请先进入演示登录</a>:<a className="w-back" href="#/fusion/account/plan">体验免费 Mock 功能 / 返回账户</a>}
+              <span>只开通本地演示，不创建订单、不改变服务端权限。</span>
+            </div>
             {'view' in service&&service.view&&<section className="w-notes" aria-label="当前账户用量">
               <h2>服务端实际账户：已用 / 预占 / 剩余（与演示身份独立）</h2>
               {Object.entries(service.view.gates).map(([kind,g])=><p key={kind}>{({copy:'文案',image:'图片',solution:'营销方案'} as Record<string,string>)[kind]}：{g.used} / {g.reserved} / {g.remaining} · 北京时间 {beijing05F(g.resetAt)} 重置</p>)}

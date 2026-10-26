@@ -26,6 +26,7 @@ export default function App() {
     route.name === 'brand' ||
     route.name === 'library' ||
     route.name === 'account' ||
+    route.name === 'login' ||
     route.name === 'motion' ||
     route.name === 'studio' ||
     route.name === 'plans'
@@ -36,6 +37,7 @@ export default function App() {
     brand: ' · 品牌中心',
     library: ' · 作品库',
     account: ' · 我的账户',
+    login: ' · 演示登录',
     motion: ' · 动效实验室',
     studio: ' · 创作输入原型',
     plans: ' · 会员方案线框',
@@ -71,6 +73,8 @@ export default function App() {
         <BrandPage05F />
       ) : route.name === 'library' ? (
         <LibraryPage05F />
+      ) : route.name === 'login' ? (
+        <AccountPage05F section="profile" login />
       ) : route.name === 'account' ? (
         <AccountPage05F section={route.section} />
       ) : route.name === 'motion' ? (

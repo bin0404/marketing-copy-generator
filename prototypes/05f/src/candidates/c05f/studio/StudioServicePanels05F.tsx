@@ -24,7 +24,7 @@ export function ImageSettings05F({value}:{value:CreationDraft05F}) {
   </section>
 }
 export const beijing05F=(iso:string)=>new Date(iso).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
-export function StudioResults05F({copy,image}:{copy?:Job05F;image?:Job05F}) {
+export function StudioResults05F({copy,image,mock=false}:{copy?:Job05F;image?:Job05F;mock?:boolean}) {
   const [selected,setSelected]=useState(''),[notice,setNotice]=useState('')
   const outputs=copy?.outputs??[],output=outputs.find((x:any)=>`${x.platform}:${x.versionIndex}`===selected)??outputs[0]
   const result=output?resultPresentation05F(output):undefined
@@ -32,8 +32,8 @@ export function StudioResults05F({copy,image}:{copy?:Job05F;image?:Job05F}) {
     void navigator.clipboard.writeText(text).then(()=>setNotice(`已复制当前平台版本${label}`)).catch(()=>setNotice('复制失败，请手动选择全文'))
   }
   if(!copy&&!image)return null
-  return <section className="st-note" aria-label="服务端交付结果"><h3>服务端实际交付</h3>
-    <p className="st-muted">以任务实际交付计量；Mock 内容仅验证服务链路，不代表真实模型效果。</p>
+  return <section className="st-note" aria-label={mock?'免费 Mock 交付结果':'服务端交付结果'}><h3>{mock?'浏览器免费 Mock 交付':'服务端实际交付'}</h3>
+    <p className="st-muted">{mock?'固定假结果，仅浏览器本地演示；未请求真实模型或服务端，不代表真实生图效果。':'以任务实际交付计量；Mock 内容仅验证服务链路，不代表真实模型效果。'}</p>
     {copy&&<p>文案任务 {copy.id} · {copy.state} · {copy.delivered}/{copy.requested}</p>}
     {result&&<><label>平台与版本<select className="st-input" aria-label="查看交付平台与版本" value={`${output.platform}:${output.versionIndex}`} onChange={e=>{setSelected(e.target.value);setNotice('')}}>{outputs.map((x:any)=><option key={`${x.platform}:${x.versionIndex}`} value={`${x.platform}:${x.versionIndex}`}>{x.platform} · 第 {x.versionIndex+1} 版</option>)}</select></label>
     {result.title!==undefined&&<h4>{result.title}</h4>}<div aria-label="交付正文" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{result.body}</div>{result.tags.length>0&&<p aria-label="交付标签">{result.tags.join(' ')}</p>}

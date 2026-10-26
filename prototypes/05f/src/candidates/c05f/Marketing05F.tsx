@@ -1,3 +1,4 @@
+import {runDemo05F,useDemoRevision05F,demoRevision05F} from './demoExecutionUI05f'
 import { serviceMode05F } from '../../shared/service05f'
 import { storageNotice } from '../../shared/storage'
 import { generateJob05F } from './generationService05f'
@@ -20,10 +21,12 @@ type Run05F = { phase: 'idle' | 'running' | 'done'; step: number; result: Analys
  */
 export function useAnalysis05F() {
   const [run, setRun] = useState<Run05F>({ phase: 'idle', step: 0, result: null, key: '' })
+  const demoRevision=useDemoRevision05F()
   const [picked, setPicked] = useState<string[]>([])
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
 
+  useEffect(()=>{if(!serviceMode05F){timers.current.forEach(t=>window.clearTimeout(t));setRun({phase:'idle',step:0,result:null,key:''});setPicked([])}},[demoRevision])
   const generate = (s: Summary05F, key: string) => {
     if (serviceMode05F) {
       if (run.phase === 'running') return
@@ -35,6 +38,10 @@ export function useAnalysis05F() {
       }).catch(e => { setRun(r=>({...r,phase:r.result?'done':'idle'}));storageNotice(e instanceof Error?e.message:'方案生成失败') })
       return
     }
+    if(run.phase==='running')return
+    const revision=demoRevision05F();setRun(r=>({...r,phase:'running'}))
+    void runDemo05F('solution').then(()=>{
+      if(revision!==demoRevision05F())return
     timers.current.forEach((t) => window.clearTimeout(t))
     timers.current = []
     setRun((r) => ({ ...r, phase: 'running', step: 0 }))
@@ -47,6 +54,7 @@ export function useAnalysis05F() {
         setPicked([])
       }, STEP_MS * analysisSteps05F.length + 240),
     )
+    }).catch(e=>{setRun(r=>({...r,phase:r.result?'done':'idle'}));storageNotice((e as Error).message)})
   }
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   return { run, picked, generate, toggle }

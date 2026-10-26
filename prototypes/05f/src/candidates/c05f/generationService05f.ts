@@ -1,3 +1,4 @@
+import {runDemo05F,demoRevision05F,useDemoRevision05F} from './demoExecutionUI05f'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { useGenerationDemo, type GenDemo } from '../../shared/motion'
 import { api05F, onAccount05F, onIdentityBoundary05F, refreshEntitlements05F, serviceMode05F } from '../../shared/service05f'
@@ -68,8 +69,13 @@ export async function generateJob05F(input:unknown, options:{returnTerminal?:boo
   return job
 }
 export function useServiceGeneration05F(selection:CreationSelection05F):GenDemo {
+  const permissionRevision=useDemoRevision05F(),approved=useRef(-1)
   const demo=useGenerationDemo(),[waiting,setWaiting]=useState(false),busy=useRef(false)
-  if(!serviceMode05F) return demo
+  if(!serviceMode05F) return {...demo,...(approved.current===permissionRevision?{}:{phase:'idle' as const,runId:0,busy:false}),run:()=>{
+    if(busy.current||(approved.current===demoRevision05F()&&demo.busy))return;busy.current=true
+    const revision=demoRevision05F()
+    void runDemo05F('copy',selection.platforms.length*selection.versions,creationDraft05F.value.prompt).then(()=>{if(revision===demoRevision05F()){approved.current=revision;demo.run()}}).catch(e=>storageNotice((e as Error).message)).finally(()=>{busy.current=false})
+  }}
   const run=() => {
     if(busy.current||demo.busy)return
     busy.current=true;setWaiting(true)

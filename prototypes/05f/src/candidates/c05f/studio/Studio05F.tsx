@@ -11,6 +11,10 @@ import Shell05F from '../Shell05F'
 import { BatchMatrix, BrandLink, DataLink, Launch, type LastRun05S } from './StudioLinks05F'
 import { ChipField, Field, FactList, ImageFrames, LetterNote, Palette, SectionHead, Sentence, cssVars } from './StudioParts05F'
 import { LIMITS05S, checks05S, initialBrief05S, themeSuggestions05S, type Brief05S, type Check05S, type Token05S } from './studio05f'
+import {demoIdentity05F} from '../demoAccount05f'
+import {demoCatalog05F} from '../../../shared/demoIdentity05f'
+import {runDemo05F,useDemoRevision05F,demoRevision05F,demoExecutor05F} from '../demoExecutionUI05f'
+import type {Job05F} from '../generationService05f'
 import { serviceMode05F } from '../../../shared/service05f'
 import { creationDraft05F } from '../generationService05f'
 import { useSalesStore05F } from '../salesStore05f'
@@ -26,6 +30,9 @@ import './studioService05f.css'
  * associations + 起笔 on the right. Local state only; generation reuses the shared mock timeline.
  */
 export default function Studio05F() {
+  const demoRevision=useDemoRevision05F(),mockLock=useRef(false)
+  const [mockResult,setMockResult]=useState<{copy?:Job05F;image?:Job05F}>({})
+  useEffect(()=>{setMockResult({})},[demoRevision])
   const brandStore = useBrandStore05F()
   const defaults = () => {
     const linked = brandStore.brief
@@ -45,6 +52,7 @@ export default function Studio05F() {
   const [nudge, setNudge] = useState(0)
   const [last, setLast] = useState<LastRun05S | null>(null)
   const pending = useRef<Omit<LastRun05S, 'at'> | null>(null)
+  useEffect(()=>{pending.current=null;setLast(null)},[demoRevision])
   const frameRef = useRef<HTMLButtonElement>(null)
   const demo = useGenerationDemo({ generating: 2600, reveal: 900, done: 1500 })
 
@@ -76,8 +84,21 @@ export default function Studio05F() {
       setNudge((n) => n + 1)
       return
     }
-    pending.current = { total: plan.total, images: b.images, sig }
-    gen.run()
+    if(mockLock.current)return;mockLock.current=true
+    const revision=demoRevision05F();setValidation('');setMockResult({})
+    void (async()=>{
+      try {
+        // Preflight both gates before consuming copy when requested images are forbidden.
+        const limits=demoCatalog05F[demoIdentity05F.get().tier],used=demoExecutor05F.usage()
+        if(b.images&&!limits.image)throw Error('当前演示身份无图片权限，请先确认模拟开通')
+        if(used.copy+plan.total>limits.copy||used.image+b.images>limits.image)throw Error('本地 Mock 演示额度不足；未提交')
+        const copy=await runDemo05F('copy',plan.total,b.extra||b.theme)
+        if(revision===demoRevision05F())setMockResult({copy})
+        const image=b.images?await runDemo05F('image',b.images):undefined
+        if(revision!==demoRevision05F())return
+        setMockResult({copy,image});pending.current={total:plan.total,images:b.images,sig};gen.run()
+      } catch(e){setValidation((e as Error).message)}finally{mockLock.current=false}
+    })()
   }
   // runId advances when the mock run lands; record what was generated at that moment.
   useEffect(() => {
@@ -177,6 +198,7 @@ export default function Studio05F() {
           {serviceMode05F&&<Field label="独立写作风格" htmlFor="st-writing-style"><input id="st-writing-style" className="st-input" value={service.snapshot.value.writingStyle??''} onChange={e=>creationDraft05F.update('writingStyle',e.target.value)}/></Field>}
           <LetterNote value={b.extra} onChange={(extra) => patch({ extra })} />
           <ImageFrames value={b.images} onChange={(images) => patch({ images })} frameRef={frameRef} />
+          {!serviceMode05F&&<StudioResults05F mock copy={mockResult.copy} image={mockResult.image}/>}
           {serviceMode05F&&<><ImageSettings05F value={service.snapshot.value}/><StudioResults05F copy={task.state.copy} image={task.state.image}/></>}
         </section>
 

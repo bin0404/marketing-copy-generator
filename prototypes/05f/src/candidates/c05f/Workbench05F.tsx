@@ -1,5 +1,6 @@
 import type { CreationSelection05F } from '../../shared/creationInput05f'
 import { storageNotice } from '../../shared/storage'
+import {runDemo05F} from './demoExecutionUI05f'
 import { serviceMode05F } from '../../shared/service05f'
 import { useServiceGeneration05F, generationDraft05F, creationDraft05F, useCreationEpoch05F, generateImages05F, uploadReference05F, selectGenerated05F } from './generationService05f'
 import { useBrandStore05F } from './brandStore05f'
@@ -265,7 +266,7 @@ function Brief05F({ gen, plan, onVersions }: { gen: GenDemo; plan: Plan05F; onVe
           <Label05 text="发布平台 · 批量生成" meta={`${plan.platforms} × ${plan.versions} = ${plan.total} 篇`} />
           <div className="grid grid-cols-3 gap-1.5">
             {channels05F.map((c) => (
-              <span key={c.id} role={serviceMode05F ? "checkbox" : undefined} aria-checked={serviceMode05F ? c.on : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if (serviceMode05F && !gen.busy) { c.on = !c.on; orbit05F.splice(0, orbit05F.length, ...channels05F.filter(x => x.on)); onVersions(plan.versions) } }} className="c05-plat c05f-plat" data-on={c.on}>
+              <span key={c.id} role={serviceMode05F ? "checkbox" : undefined} aria-checked={serviceMode05F ? c.on : undefined} tabIndex={serviceMode05F ? 0 : undefined} onClick={() => { if (!gen.busy) { c.on = !c.on; orbit05F.splice(0, orbit05F.length, ...channels05F.filter(x => x.on)); onVersions(plan.versions) } }} className="c05-plat c05f-plat" data-on={c.on}>
                 {c.on && <Icon name="check" size={12} stroke={2.4} />}
                 {c.name}
               </span>
@@ -541,7 +542,7 @@ function Images05F({
           type="button"
           className="c05-field p04-fieldbtn flex-1 justify-center gap-1.5 text-[var(--mute)]"
           disabled={gen.busy || imageBusy}
-          onClick={async () => { if (!serviceMode05F) return notify('配图重新生成为原型演示：未连接图像模型，可用左侧「起笔·生成」预览完整流程', 'warn'); if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor,selection) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
+          onClick={async () => { if (!serviceMode05F) { if(imageBusy)return;setImageBusy(true);try { const job=await runDemo05F('image',3);await libraryActions05F.acceptGenerated(imageEditor.title,imageEditor.paragraphs.map(p=>p.map(s=>s.t).join('')),imageEditor.tags,job.outputs.map((x,i)=>({id:x.assetId,url:x.url,scene:'box' as const,label:'免费 Mock 配图 '+(i+1),ratio:'3:4'})));notify('已交付 3 张免费 Mock 固定图片；未调用真实模型','ok') } catch(e){notify((e as Error).message,'warn')}finally{setImageBusy(false)}return; } if(imageBusy)return; setImageBusy(true); try { await generateImages05F(imageEditor,selection) } catch (e) { notify(e instanceof Error ? e.message : '图片生成失败', 'warn') } finally { setImageBusy(false) } }}
         >
           <Icon name="refresh" size={14} />
           重新生成
