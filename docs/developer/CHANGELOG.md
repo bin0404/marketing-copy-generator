@@ -8,6 +8,8 @@
 
 ### Added
 
+- Issue #45：新增静态托管/字体发布决策包、成本模型和运营批准清单，只读官方资料；没有产品、字体、脚本、CI或部署变化。见[08发布决策](../current/08-static-demo-publishing-options.md)。Issue43/PR44已通过独立审核，仍Draft、未合并、未发布。
+
 - Issue #43：新增仅绑定localhost的静态宿主规则模拟、真实HTTP/CSP/缓存测试及七页同构建视觉对照；只作本地演练，不是生产服务器或部署。详见[托管规则报告](../current/07-static-host-policy-readiness.md)。
 
 - Issue #41：新增静态演示构建泄漏检查、13项纯静态浏览器验收、8项检查器反例及独立免费CI；记录Google Fonts受阻风险。未修改产品或实际发布，详见[静态准入报告](../current/06-static-demo-release-readiness.md)。

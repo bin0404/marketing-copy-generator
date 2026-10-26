@@ -26,7 +26,7 @@
 
 后续核查入口：[Issue #41 纯静态准入报告](../current/06-static-demo-release-readiness.md)。基于PR40，新增本地/CI安全门禁，尚未对外发布；本页上文PR38事实与Issue39建档记录保留为历史。
 
-最新核查：[Issue #43 静态托管规则](../current/07-static-host-policy-readiness.md)。Issue39/PR40和Issue41/PR42已分别通过独立审核，仍未合并／发布；本轮只在localhost验证独立宿主，不是生产部署。当前报告待独立审核。
+最新核查：[Issue #43 静态托管规则](../current/07-static-host-policy-readiness.md)。Issue39/PR40和Issue41/PR42已分别通过独立审核，仍未合并／发布；本轮只在localhost验证独立宿主，不是生产部署。Issue43已通过[PR44独立审核](https://github.com/bin0404/marketing-copy-generator/pull/44#pullrequestreview-5654286449)，仍未合并／发布。最新[Issue45发布决策包](../current/08-static-demo-publishing-options.md)只比较方案、费用、字体和准入条件；[运维决策清单](security-and-operations.md#静态演示发布决策与运营清单issue-45)用于下一轮明确授权，当前待独立审核。
 
 ## 文档约定
 

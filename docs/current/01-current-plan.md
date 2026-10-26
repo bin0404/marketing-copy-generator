@@ -2,7 +2,7 @@
 
 作者：李斌
 
-最新本地安全演练：[Issue #43 静态托管规则](07-static-host-policy-readiness.md)。Issue39/PR40与Issue41/PR42已分别通过独立审核，仍未合并和发布；本轮是localhost模拟，等待新一轮审核。
+最新决策研究：[Issue #45 静态发布与字体方案](08-static-demo-publishing-options.md)，只研究、不上线。Issue43的[localhost规则](07-static-host-policy-readiness.md)已通过[PR44独立审核](https://github.com/bin0404/marketing-copy-generator/pull/44#pullrequestreview-5654286449)；与PR40/42一样仍未合并、未发布。未批准真实托管、字体变更或后端开通。
 
 开发与维护入口：[开发者手册](../developer/README.md)（Issue #39，基于 PR #38；不改写本文件原有历史基线）。
 
