@@ -8,11 +8,13 @@
 
 ### Added
 
+- Issue #43：新增仅绑定localhost的静态宿主规则模拟、真实HTTP/CSP/缓存测试及七页同构建视觉对照；只作本地演练，不是生产服务器或部署。详见[托管规则报告](../current/07-static-host-policy-readiness.md)。
+
 - Issue #41：新增静态演示构建泄漏检查、13项纯静态浏览器验收、8项检查器反例及独立免费CI；记录Google Fonts受阻风险。未修改产品或实际发布，详见[静态准入报告](../current/06-static-demo-release-readiness.md)。
 - 05F独立源码前缀与CI，保留旧D；V15 Studio/Plans及输入、0–9图、会员数据；开发阶段PR6/7/13/15/17。
 - 独立登录页确认、Plans选档确认模拟开通、P05免费高级Mock和登出撤演示权限；PR24/26。没有启用真实登录支付。
 - C07离线一致备份与合成恢复测试、免费浏览器CI、现行文档索引及固定GitHub交付规范；PR30/32/34/36。
-- 本批Issue39开发者手册、独立历史／台账／决策、PR同步清单和轻量文档检查。待独立审核，不是新功能上线。
+- Issue39开发者手册、独立历史／台账／决策、PR同步清单和轻量文档检查，已通过[PR40独立审核](https://github.com/bin0404/marketing-copy-generator/pull/40#pullrequestreview-5651790817)；仍Unreleased、未合并，不是新功能上线。
 
 ### Changed
 
@@ -21,6 +23,8 @@
 - 交付默认GitHub冻结文档和CI，非每轮要求上传完整ZIP；PR36。
 
 ### Fixed
+
+- Issue #43：凭据隔离清单改用实际白名单断言导出的 `credentialsForwarded:false` 与 `credentialIsolationChecked:true`；旧Issue41 JSON保留为历史证据，新增污染环境子进程测试。修正手册过时审核状态。
 
 - Mac大小写／扩展名导入歧义、完整平级创作契约、平台正文与标题复制；早期05F修复、PR15/17。
 - APIMart无参考图拆批、0/1/9及幂等和用量；PR10后续补修。

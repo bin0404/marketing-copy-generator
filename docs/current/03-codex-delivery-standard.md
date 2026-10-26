@@ -28,6 +28,8 @@
 
 后续审计：[06 纯静态演示发布前检查](06-static-demo-release-readiness.md)，Issue41回环构建/资源风险与免费CI，不代表部署授权。
 
+最新演练：[07 静态托管规则](07-static-host-policy-readiness.md)。Issue39/PR40、Issue41/PR42已分别通过独立审核，仍未合并和发布；Issue43仅localhost模拟，尚待独立审核。旧Issue41 JSON保留原字段和当时HEAD；新证据用实际断言导出的 `credentialsForwarded` 与 `credentialIsolationChecked`，须按生成版本解释，不篡改历史证据。当前提交原始CI以PR精确HEAD为准，不用旧摘要代替。
+
 现行文档已冻结事实的来源用不可变SHA链接；审查对象内的索引可用相对链接。历史事实基线为 [PR34文件树](https://github.com/bin0404/marketing-copy-generator/tree/13b923f56f671561e8a0181242303b70291cef84)，不得用飘动main替代受验基线。后续Issue、任务说明和交付说明引用本规范的已提交固定SHA或当前PR内版本；不复制大批私有日志。不声称一份仓库文件会自动注入所有新会话，执行任务时仍须读取引用。
 
 ## 2. 每批必须随PR提交Markdown

@@ -2,7 +2,7 @@
 
 作者：李斌
 
-核查日期2026-10-26。以下日期为GitHub PR的 **created_at转北京时间**，不是代码最终提交日、用户批准日或发布日期。SHA为本轮读取的各PR最新head，已核对本地Git对象；某PR后来补修会使最终SHA晚于创建日。当前18个历史PR均open/Draft/unmerged；Release和tag查询为空。
+核查日期2026-10-26。以下日期为GitHub PR的 **created_at转北京时间**，不是代码最终提交日、用户批准日或发布日期。SHA为本轮读取的各PR最新head，已核对本地Git对象；某PR后来补修会使最终SHA晚于创建日。Issue39建档时18个历史PR均open/Draft/unmerged；Issue43复核20个既有PR仍保持该状态，Release和tag查询为空（2026-10-26）。
 
 用户已经确认PR38通过ChatGPT对源码和CI的独立审核；其Review覆盖范围见 [PR38审计](../current/05-local-recovery-audit.md)。更早各批批准依据当前Issue39和现行索引，不替未来审阅者宣称重新审过所有私人ZIP。**审核通过、CI通过、合并、正式发布是四个不同状态。**
 
@@ -42,7 +42,7 @@ Issue18为预合并风险审计、Issue19为风险台账、Issue22为正式认�
 
 ## 本批Issue39
 
-以PR38上述精确head为基线，新建 `docs/05f-developer-handbook`，base为 `fix/05f-local-state-recovery`；仅文档、索引和轻量检查，不修改应用源码。最终本批SHA/tree及PR号由PR和Actions运行元数据提供（文档不嵌入自身提交SHA造成循环）。下一轮在本表追加冻结的本批SHA。独立审核目前待进行，不能提前标通过。
+以PR38上述精确head为基线，新建 `docs/05f-developer-handbook`，base为 `fix/05f-local-state-recovery`；仅文档、索引和轻量检查，不修改应用源码。最终本批SHA/tree及PR号由PR和Actions运行元数据提供（文档不嵌入自身提交SHA造成循环）。下一轮在本表追加冻结的本批SHA。建档时审核待进行；后已通过[PR40 Review](https://github.com/bin0404/marketing-copy-generator/pull/40#pullrequestreview-5651790817)，仍未合并、未发布。
 
 ## 后续静态准入检查（Issue #41，未发布）
 
@@ -51,5 +51,9 @@ Issue18为预合并风险审计、Issue19为风险台账、Issue22为正式认�
 本轮[Issue #41](https://github.com/bin0404/marketing-copy-generator/issues/41)在2026-10-26以PR40为基线，新分支 `audit/05f-static-readiness`，base为 `docs/05f-developer-handbook`。仅新增静态测试/CI与文档；新Draft PR的最终SHA/tree以该PR及Actions元数据为准，不在文件内自引用。未改应用源码，没有正式版本号、Release、部署或远端合并；[本轮报告](../current/06-static-demo-release-readiness.md)记录实际检查和不足。
 
 ## 维护真实发布状态
+
+后续记录（Issue #43）：[PR #42](https://github.com/bin0404/marketing-copy-generator/pull/42)创建于2026-10-26 21:18（北京时间），精确提交 `e7269303f522f5f96510f12647ee0b423be48852`、tree `4fbab3a01f52c8a2d71017005de9e8efaa70590b`，已通过[静态本地范围独立审核](https://github.com/bin0404/marketing-copy-generator/pull/42#pullrequestreview-5653271339)。其CI原始证据被该Review检查，本机私有历史目录未由其独立审查；仍Draft、未合并、未发布。
+
+Issue43新隔离分支 `audit/05f-static-host-policy`，base为 `audit/05f-static-readiness`，仅测试宿主／脚本／CI／文档，不改产品及字体。新增路径拒绝、CSP/缓存验证，修正凭据字段及旧审核状态。本轮待ChatGPT独立审核，最终PR/Commit/tree以该PR和CI元数据为准；[报告](../current/07-static-host-policy-readiness.md)。原15层主链之后顺次叠加PR40、PR42和本轮Draft，不是授权合并操作。
 
 每轮用GitHub核对PR head/base/merged_at、Release与tag；保留核查日期。draft变ready或Review批准不等于merge；merge也不等于部署发布。正式Release必须有实际tag→Commit/tree映射、发行说明、部署验收与回滚点，用户未批准前只记Unreleased。不要把开发分支package版本当发布证据。

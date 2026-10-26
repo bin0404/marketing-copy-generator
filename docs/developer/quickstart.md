@@ -2,6 +2,8 @@
 
 作者：李斌
 
+可选纯静态本地演练：安装下述05F固定依赖与Chromium后，在仓库根先运行 `node scripts/static-demo-readiness.mjs`，再运行 `node scripts/static-host-readiness.mjs`。仅localhost，不是部署命令；详见[托管规则报告](../current/07-static-host-policy-readiness.md)。
+
 ## 1. 准备与隔离
 
 需要 Git、Node.js **24.22.0**、pnpm **10.34.7**；浏览器测试固定 Playwright **1.64.1**。版本来自根与 [05F package.json](../../prototypes/05f/package.json)、[浏览器 CI](../../.github/workflows/05f-browser.yml)。本机 macOS 和 CI 都用同一锁文件。不要直接使用碰巧在 PATH 中的 pnpm 11；本机不一定安装 Corepack。
