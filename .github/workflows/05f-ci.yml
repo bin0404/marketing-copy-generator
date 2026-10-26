@@ -80,25 +80,23 @@ jobs:
           set -euo pipefail
           # The reviewed Make import intentionally omits the historical evidence directory.
           mkdir -p evidence
-          node --import ./tests/register.mjs ./tests/regression.mjs
+          node --import ./tests/register.mjs ./tests/regression.mjs 2>&1 | tee evidence/business.log
 
-          # The existing suite explicitly defers U07, U11 and U26.
-          # Never count them as passed, and reject any NEW deferred or failed tests.
+          # Issue #37 closes the three historical deferrals; every original ID must pass.
           node --input-type=module <<'NODE'
           import { readFileSync, appendFileSync } from 'node:fs'
           const data = JSON.parse(readFileSync('evidence/unit-results.json', 'utf8'))
           const rows = data.results
           if (!Array.isArray(rows)) throw new Error('Missing 05F regression results')
-          const allowedDeferred = new Set(['U07', 'U11', 'U26'])
+          const expected = [...Array.from({length:27},(_,i)=>'U'+String(i+1).padStart(2,'0')), ...Array.from({length:10},(_,i)=>'R'+String(i+1).padStart(2,'0'))]
           const passed = rows.filter(x => x.status === 'PASS')
           const deferred = rows.filter(x => x.status === 'DEFERRED')
-          const unexpected = rows.filter(x =>
-            x.status !== 'PASS' && (x.status !== 'DEFERRED' || !allowedDeferred.has(x.id)))
+          const unexpected = rows.filter(x => x.status !== 'PASS')
           const uniqueIds = new Set(rows.map(x => x.id))
           const summary = [
             '## 05F regression results',
             `- Passed: ${passed.length}`,
-            `- Known deferred (not passed): ${deferred.map(x => x.id).join(', ') || 'none'}`,
+            `- Deferred (must be zero): ${deferred.map(x => x.id).join(', ') || 'none'}`,
             `- Unexpected failures/deferred: ${unexpected.map(x => x.id).join(', ') || 'none'}`,
             '- Scope: store and business logic with test doubles; not browser E2E, backend, or deployment.',
             '',
@@ -107,10 +105,13 @@ jobs:
           if (process.env.GITHUB_STEP_SUMMARY) {
             appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary)
           }
-          if (rows.length < 37 || passed.length < 34 || uniqueIds.size !== rows.length || unexpected.length > 0) {
-            throw new Error('05F regression baseline failed (requires ≥34 PASS, ≥37 unique cases and no unexpected failures)')
+          if (rows.length !== 37 || passed.length !== 37 || uniqueIds.size !== 37 || expected.some(id => !uniqueIds.has(id)) || unexpected.length > 0) {
+            throw new Error('05F regression baseline failed (requires all 37 original IDs PASS, 0 deferred, 0 failures)')
           }
           NODE
+
+      - name: Local snapshot and Beijing period safety regression
+        run: node --import ./tests/register.mjs tests/local-recovery.mjs 2>&1 | tee evidence/local-recovery.log
 
       - name: Upload 05F verification evidence
         if: always()
@@ -120,6 +121,7 @@ jobs:
           path: |
             prototypes/05f/evidence/*.log
             prototypes/05f/evidence/unit-results.json
+            prototypes/05f/evidence/local-recovery-results.json
             prototypes/05f/evidence/audit-05f.json
             prototypes/05f/evidence/native/
             prototypes/05f/evidence/counterexamples/

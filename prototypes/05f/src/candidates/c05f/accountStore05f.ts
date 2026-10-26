@@ -2,6 +2,7 @@ import { auth05F, profile05F, onAccount05F, serviceMode05F, type Entitlement05F 
 import { storageNotice } from '../../shared/storage'
 import { saveStorage } from '../../shared/storage'
 import { useSyncExternalStore } from 'react'
+import { demoPeriod05F } from '../../shared/demoExecution05f'
 import { user } from '../../shared/content'
 import type { Gate05F, Tier05F } from './account05f'
 
@@ -22,6 +23,7 @@ export type Account05F = {
   since: string
   /** Simulated usage in the current period, kept per identity so switching shows each one's counters. */
   usage: Usage05F
+  periods?: Record<Tier05F, string>
   /** Test switch: the next simulated request fails once. Not persisted. */
   failNext: boolean
 }
@@ -78,13 +80,24 @@ function readUsage(v: unknown, d: Record<Gate05F, number>) {
   }
   return { copy: n('copy'), image: n('image'), solution: n('solution') }
 }
+const periodsNow = (): Record<Tier05F, string> => ({ guest: demoPeriod05F('guest',Date.now()), free: demoPeriod05F('free',Date.now()), member: demoPeriod05F('professional',Date.now()) })
+function withPeriods(value: Account05F): Account05F {
+  const current = periodsNow(), usage = { ...value.usage }, periods = { ...current }
+  for (const tier of ['guest','free','member'] as const) {
+    const old = value.periods?.[tier]
+    // Unknown legacy epoch is anchored now WITHOUT clearing any historical usage.
+    if (old && old < current[tier]) usage[tier] = zero()
+    if (old && old > current[tier]) periods[tier] = old // Clock rollback never grants another quota.
+  }
+  return { ...value, usage, periods }
+}
 function readAccount(): Account05F {
   const seed = seedAccount()
   const d = readJson(ACCOUNT_KEY)
-  if (!isObj(d) || d.schema !== SCHEMA || !isObj(d.profile) || !isObj(d.usage)) return seed
+  if (!isObj(d) || d.schema !== SCHEMA || !isObj(d.profile) || !isObj(d.usage)) return withPeriods(seed)
   const p = d.profile
   const u = d.usage
-  return {
+  const original: Account05F = {
     tier: isTier(d.tier) ? d.tier : seed.tier,
     savedTier: d.savedTier === 'free' || d.savedTier === 'member' ? d.savedTier : seed.savedTier,
     profile: {
@@ -96,8 +109,13 @@ function readAccount(): Account05F {
     },
     since: str(d.since, seed.since),
     usage: { guest: readUsage(u.guest, seed.usage.guest), free: readUsage(u.free, seed.usage.free), member: readUsage(u.member, seed.usage.member) },
+    periods: isObj(d.periods) && /^\d{4}-\d{2}-\d{2}$/.test(String(d.periods.guest)) && /^\d{4}-\d{2}$/.test(String(d.periods.free)) && /^\d{4}-\d{2}$/.test(String(d.periods.member)) ? d.periods as Record<Tier05F,string> : undefined,
     failNext: false,
   }
+  const next = withPeriods(original)
+  // Persist both migration anchor and boundary reset; refusal retains all previous counters.
+  if (JSON.stringify([next.usage,next.periods]) !== JSON.stringify([original.usage,original.periods]) && !writeJson(ACCOUNT_KEY,{schema:SCHEMA,...next,failNext:undefined})) return original
+  return next
 }
 function readPrefs(): Prefs05F {
   const d = readJson(PREFS_KEY)
@@ -122,9 +140,9 @@ const subscribe = (l: () => void) => {
 }
 
 function setAccount(next: Partial<Account05F>) {
-  const candidate = { ...account, ...next }
-  const { tier, savedTier, profile, since, usage } = candidate
-  if (!writeJson(ACCOUNT_KEY, { schema: SCHEMA, tier, savedTier, profile, since, usage })) return false
+  const candidate = withPeriods({ ...account, ...next })
+  const { tier, savedTier, profile, since, usage, periods } = candidate
+  if (!writeJson(ACCOUNT_KEY, { schema: SCHEMA, tier, savedTier, profile, since, usage, periods })) return false
   account = candidate
   emit()
   return true
@@ -198,9 +216,9 @@ export const accountActions05F = {
   },
   use(gate: Gate05F) {
     if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }
-    const t = account.tier
-    const cur = account.usage[t]
-    return setAccount({ usage: { ...account.usage, [t]: { ...cur, [gate]: cur[gate] + 1 } } })
+    const current = withPeriods(account), t = current.tier
+    const cur = current.usage[t]
+    return setAccount({ periods: current.periods, usage: { ...current.usage, [t]: { ...cur, [gate]: cur[gate] + 1 } } })
   },
   resetUsage() {
     if (serviceMode05F) { storageNotice('服务模式仅接受服务端权益，支付未启用'); return false }

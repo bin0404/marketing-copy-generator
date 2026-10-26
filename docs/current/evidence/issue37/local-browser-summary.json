@@ -1,0 +1,45 @@
+{
+  "author": "李斌",
+  "node": "24.22.0",
+  "playwright": "1.64.1",
+  "elapsedSeconds": 162,
+  "complete": true,
+  "results": [
+    {
+      "suite": "stage-b-e2e",
+      "passed": 24,
+      "pageErrors": 0
+    },
+    {
+      "suite": "pr17-results-e2e",
+      "passed": 23,
+      "pageErrors": 0,
+      "clipboardPassed": 43
+    },
+    {
+      "suite": "stage-b-links",
+      "passed": 4,
+      "pageErrors": 0
+    },
+    {
+      "suite": "c01-browser",
+      "passed": 4,
+      "pageErrors": 0
+    },
+    {
+      "suite": "demo-identity-e2e",
+      "passed": 20,
+      "pageErrors": 0
+    },
+    {
+      "suite": "demo-flow-e2e",
+      "passed": 22,
+      "pageErrors": 0
+    }
+  ],
+  "exposureChecks": 8,
+  "recoveryChecks": 8,
+  "visualComparisons": 7,
+  "paidCalls": false,
+  "scope": "Synthetic fixture; no raw cookies/tokens/session DB/request payloads uploaded. Screenshots contain fictional test UI only."
+}
