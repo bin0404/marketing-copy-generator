@@ -8,6 +8,9 @@
 
 ### Added
 
+- Issue #49：新增Netlify Free的05F静态Mock候选配置、受控离线构建预检及免费部署说明；保留私人GitHub与原有字体。**尚未实际获得Netlify站点或公开URL**，仍在Unreleased。
+
+
 - Issue #45：新增静态托管/字体发布决策包、成本模型和运营批准清单，只读官方资料；没有产品、字体、脚本、CI或部署变化。见[08发布决策](../current/08-static-demo-publishing-options.md)。Issue43/PR44已通过独立审核，仍Draft、未合并、未发布。
 
 - Issue #43：新增仅绑定localhost的静态宿主规则模拟、真实HTTP/CSP/缓存测试及七页同构建视觉对照；只作本地演练，不是生产服务器或部署。详见[托管规则报告](../current/07-static-host-policy-readiness.md)。

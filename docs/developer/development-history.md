@@ -65,3 +65,7 @@ Issue43新隔离分支 `audit/05f-static-host-policy`，base为 `audit/05f-stati
 Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44分支 `audit/05f-static-host-policy`。只新增[08决策报告](../current/08-static-demo-publishing-options.md)并同步现行索引、手册入口、运维清单、CHANGELOG、BACKLOG B12/B16和D16，所有产品/测试/CI/依赖不变。最终本批PR/Commit/tree与实际文档CI运行见新Draft PR元数据，不在文件中循环自引用。本轮尚待独立审核，不记录正式版本号。
 
 2026-10-26开工核对21个旧PR仍Draft/open/unmerged、26个原远端head和main保持快照，Release/tag为空。历史30工作区及119验收文件/2链接保留。依赖顺序在上文15层之后为PR40→42→44→本批；这里只记录祖先关系，不授权合并或重新进行模拟合并。
+
+## 2026-10-27：Issue #49 Netlify 免费静态演示部署候选
+
+用户允许VPN并要求零费用；以已审核 PR#46 HEAD `a16d11f91d9073228ec2f10298a560383c4771f3` 为精确父提交创建新独立堆叠Draft PR，准备 `netlify.toml`、静态预检与站点操作说明；提交自身SHA应从最终PR而非本文猜测。**本阶段并未取得Netlify站点URL、也未实际合并或部署**。如未来部署，须另追加真实Netlify URL、站点可见性/Free套餐、实测与回滚记录。
