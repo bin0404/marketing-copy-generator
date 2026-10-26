@@ -38,3 +38,7 @@
 | U26 周期政策与测试 | 已完成，同上；37 PASS、0暂缓 | guest北京时间自然日；free及付费自然月；不能改成免费按日 |
 
 更新条目时保留来源与关闭证据；不把原Issue中的DEFERRED历史偷偷改为当时已完成，也不把这三项重新排成待修漏洞。上述生产风险与PR38已通过的本地修复可以同时成立。
+
+## 2026-10-27：Render 免费静态演示阶段关口（Issue#51）
+
+用户已允许使用VPN、仍坚持费用0元。Netlify账户被封禁，原[PR#50](https://github.com/bin0404/marketing-copy-generator/pull/50)仅历史保留，后续改用[Render静态候选](../current/11-render-free-demo-deployment.md)。**未完成**：Render用户账号授权（仅此私人GitHub库）、Hobby免费无付款方式状态、Blueprint只含Static Site、实际`onrender.com`网址、线上API404/CSP/Google Fonts/模拟会员与本地资料恢复验收。Render免费包含的5GB/月流量与500分钟构建耗尽应暂停而非产生账单，暂未上线不标DONE。正式DeepSeek/APIMart、邮箱、支付与生产RPO/RTO仍是其他未开发事项。

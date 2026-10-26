@@ -151,3 +151,7 @@ Issue33 时点原型 U07（销售刷新）、U11（品牌引用刷新）、U26�
 详细12层模拟合并、每层SHA／tree／回滚点、原始CI证据及脱敏包边界见 [堆叠预合并与发布准入报告](02-stack-premerge-audit.md)。本批没有修改产品、锁文件、工作流或既有历史文档，没有重新执行整套业务／浏览器测试；复用精确同树的PR32原始Actions记录，并将此次Git审计与历史测试分别标识。
 
 PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐件检查本机完整ZIP、189文件哈希和18对Mac截图。本次继续只作如实索引，不把Codex本机核对标成ChatGPT独立验收。完成文档Draft PR后停止，等待本轮独立审核。
+
+## 2026-10-27 托管路线更新：Netlify账号封禁，改为Render零费静态演示
+
+用户报告Netlify账号封禁并要求换平台，已建立[Issue#51](https://github.com/bin0404/marketing-copy-generator/issues/51)。此前PR#50的Netlify候选被替代但保留历史，Render由独立PR#46基线分支承接（不混入旧Netlify配置）。只允许**Render Free/Hobby的Static Site**，不绑付款方式，额度耗尽暂停而不补费用；允许VPN。参见[Render部署准备](11-render-free-demo-deployment.md)。本段不表示网站已上线、Netlify封禁已解除或Render真正可访问；用户授权和公网验收仍在待办。

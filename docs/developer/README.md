@@ -35,3 +35,7 @@
 各页提供源码链接。源码路径相对于仓库根目录；命令明确工作目录。任何验证结论标记执行时间、精确 SHA、命令与原始日志；未做的生产验证直接写“未验证”。不把开发历史当产品发布日志，也不把静态像素一致当动画验收。
 
 组织方法参考 [Diátaxis 的四类文档](https://diataxis.fr/)、[arc42 的架构记录框架](https://arc42.org/documentation/) 和 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，按本仓库实际规模裁剪。接口清单是 Markdown 参考，不声称已经维护机器可读 [OpenAPI](https://spec.openapis.org/oas/) 定义。
+
+## 最新发布候选（2026-10-27）
+
+[Render Free静态免费Mock部署准备](../current/11-render-free-demo-deployment.md)是当前候选（Issue#51）；Netlify账号被封禁后不再使用PR#50的配置。源代码仍为private、原05F/V15和Google Fonts不变。Render未获得任何实际URL，尚不能标为已发布。

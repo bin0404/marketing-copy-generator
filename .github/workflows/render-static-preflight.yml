@@ -1,0 +1,42 @@
+# Free CI: no provider keys, no cloud deploy or Render API token.
+name: Render Free 05F static preflight
+on:
+  pull_request:
+    paths:
+      - 'render.yaml'
+      - 'scripts/check-render-static-config.mjs'
+      - '.github/workflows/render-static-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VITE_05F_SERVER: 'false'
+      ENABLE_PAID_PROVIDERS: 'false'
+      MOCK_PROVIDERS: 'false'
+      CONTACT_VERIFICATION_REQUIRED: 'true'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Validate Render static and no-fee safety settings
+        run: node --test scripts/check-render-static-config.mjs
+      - name: Install pinned dependencies without lifecycle scripts
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm --dir prototypes/05f install --frozen-lockfile --ignore-scripts
+      - name: Build isolated browser-only Vite output
+        working-directory: prototypes/05f
+        run: node --import ./tests/ci-network-guard.mjs ./node_modules/vite/bin/vite.js build
+      - name: Check actual generated public file whitelist
+        run: CHECK_DIST=1 node --test scripts/check-render-static-config.mjs
