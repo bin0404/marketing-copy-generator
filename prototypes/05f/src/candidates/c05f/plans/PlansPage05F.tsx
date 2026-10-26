@@ -26,7 +26,7 @@ export default function PlansPage05F() {
             <PlansWire05F />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            服务模式读取当前账户的服务端策略；原型模式仅展示样例。购买/支付尚未开放，月付与年付切换只改变价格展示。
+            四档价格与额度保持已批准规则。选择方案仅记录本地演示选择，需到账户页点击「付费」演示；未实际付款。月付与年付只改变价格展示，服务端真实权益不随演示变化。
           </p>
         </section>
       </main>

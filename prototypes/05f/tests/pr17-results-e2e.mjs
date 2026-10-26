@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { startHarness } from './stage-b-harness.ts'
+import {retainedAuthFixture} from './retained-auth-fixture.mjs'
 const { chromium } = await import(process.env.PLAYWRIGHT_PACKAGE ? pathToFileURL(process.env.PLAYWRIGHT_PACKAGE).href : 'playwright')
 const dir = resolve(process.env.EVIDENCE_DIR ?? 'evidence/pr17-results')
 mkdirSync(dir, { recursive:true })
@@ -184,18 +185,12 @@ try {
     const secret='旧工作台账户隔离测试-仅此用户'
     await page.getByRole('textbox',{name:'自然语言需求',exact:true}).fill(secret)
     await page.getByRole('link',{name:'我的账户',exact:true}).first().click()
-    await page.getByRole('button',{name:'退出登录',exact:true}).click()
-    await page.getByRole('button',{name:'确认退出',exact:true}).click()
-    await page.getByRole('button',{name:'登录',exact:true}).first().waitFor()
+    await retainedAuthFixture(page,'logout')
     await page.goto(h.origin+'/#/fusion')
     const field=page.getByRole('textbox',{name:'自然语言需求',exact:true})
     await field.waitFor();assert.equal(await field.innerText(),'');assert.ok(!(await page.locator('body').innerText()).includes(secret))
     await page.getByRole('link',{name:'我的账户',exact:true}).first().click()
-    await page.getByRole('button',{name:'登录',exact:true}).first().click()
-    const dialog=page.getByRole('dialog')
-    await dialog.getByLabel('手机号或邮箱',{exact:true}).fill('professional@local.test')
-    await dialog.getByLabel('密码',{exact:true}).fill('mock-password-123')
-    await dialog.getByRole('button',{name:'登录',exact:true}).click();await dialog.waitFor({state:'hidden'})
+    await retainedAuthFixture(page,'login','professional@local.test')
     await page.goto(h.origin+'/#/fusion');await field.waitFor();assert.equal(await field.innerText(),'')
     await field.click();await page.keyboard.insertText('新账户全新输入')
     await page.reload();await field.waitFor();assert.equal(await field.innerText(),'新账户全新输入')

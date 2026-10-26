@@ -1,3 +1,4 @@
+import {demoPresentation05F} from './demoAccount05f'
 import { serviceMode05F } from '../../shared/service05f'
 import { useAccount05F } from './accountStore05f'
 import { useStorageNotices } from '../../shared/useStorageNotices'
@@ -200,9 +201,9 @@ export default function Brand05F() {
               </div>
               <p className="mt-1.5 text-[11.5px] leading-[17px] text-[var(--faint)]">
                 {full ? '已达专业版上限，' : `还可创建 ${quota - brands.length} 个，`}
-                <button type="button" className="font-medium text-[var(--tide)] hover:underline" onClick={upgrade}>
+                {demoPresentation05F ? <a href="#/fusion/plans" className="font-medium text-[var(--tide)] hover:underline">查看演示方案</a> : <button type="button" className="font-medium text-[var(--tide)] hover:underline" onClick={upgrade}>
                   升级团队版
-                </button>
+                </button>}
                 可管理更多品牌
               </p>
             </div>

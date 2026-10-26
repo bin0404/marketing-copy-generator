@@ -22,7 +22,7 @@ export default function AccountPage05F({ section }: { section: AccountSection })
               {base.name} · 我的账户
             </h1>
             <p className="mt-2 max-w-[680px] text-[14px] leading-relaxed text-[var(--pg-sub)]">
-              沿用融合版外壳：模拟登录与注册、资料编辑、访客 / 注册用户 / 付费会员的权限与额度、升级入口，以及同步到 P01–P05 的提示音与动态效果偏好和使用帮助。
+              沿用融合版外壳：登录、登出、付费仅切换本地演示身份，未实际付款。保留四档会员权益展示、P01–P05 提示音与动态效果偏好和使用帮助。
             </p>
           </div>
           <nav aria-label="融合版页面" className="flex gap-2">
@@ -44,7 +44,7 @@ export default function AccountPage05F({ section }: { section: AccountSection })
             <Account05F section={section} />
           </Artboard>
           <p className="mt-4 text-[13px] text-[var(--pg-sub)]">
-            {serviceMode05F ? '账户、数据与权益由服务端校验和保存，提示音与动效偏好保留在浏览器。支付未开放；四档比较结构与帮助内容待确认，不作为正式产品说明。' : '账户、会员与额度均为原型模拟：登录、注册与开通会员不连接任何真实认证或支付服务，所有价格、额度与权益均为示例。账户资料与偏好保存在本浏览器（localStorage），切换页面与刷新后保留；提示音由浏览器本地合成。M01–M10 帮助分类为原型推断，使用手册与教程视频待完善。'}
+            演示身份仅在本浏览器 localStorage 保存，切页与刷新保留；不创建真实账户、不改变服务端会话或额度、不跨设备同步。正式注册、认证与支付延期，历史资料和接口保留。四档价格与权益不变，月付/年付仅用于展示。
           </p>
         </section>
       </main>

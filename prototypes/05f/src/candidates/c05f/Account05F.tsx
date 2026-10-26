@@ -1,5 +1,9 @@
 import { serviceMode05F } from '../../shared/service05f'
-import { quotaFor05F } from './account05f'
+import { quotaFor05F as legacyQuota05F } from './account05f'
+import DemoControls05F from './DemoControls05F'
+import {demoPresentation05F,useDemoAccount05F,demoName05F,demoQuota05F,type DemoAccount05F} from './demoAccount05f'
+const quotaFor05F=(acc:AccountState,gate:Gate05F)=>'demoTier' in acc?demoQuota05F(acc as DemoAccount05F,gate):legacyQuota05F(acc,gate)
+const identityName=(acc:AccountState)=>'demoTier' in acc?demoName05F((acc as DemoAccount05F).demoTier):tierMeta05F[acc.tier].plan
 import { useStorageNotices } from '../../shared/useStorageNotices'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
@@ -63,7 +67,7 @@ let alertSeq = 0
 
 /** P05 我的账户 — simulated account, membership, system preferences and help (local prototype only). */
 export default function Account05F({ section }: { section: AccountSection }) {
-  const acc = useAccount05F()
+  const acc = useDemoAccount05F()
   const { toast, notify, clear } = useToast05F()
   const [dialog, setDialog] = useState<Dialog05>(null)
   const [alert, setAlert] = useState<Alert05 | null>(null)
@@ -143,7 +147,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
       status={
         <span className="c05-status">
           <span className="c05-dot" />
-          {serviceMode05F ? '服务端会话 · 账户资料' : '本浏览器保存 · 模拟账户'}
+          {demoPresentation05F ? '本浏览器 · 演示身份' : serviceMode05F ? '服务端会话 · 账户资料' : '本浏览器保存 · 模拟账户'}
         </span>
       }
       actions={
@@ -161,9 +165,9 @@ export default function Account05F({ section }: { section: AccountSection }) {
               <span className="c05-meta">P05 / ACCOUNT</span>
               <Mock05F />
             </div>
-            <p className="mt-1 text-[12.5px] text-[var(--mute)]">{serviceMode05F ? '账户资料与权益来自服务端；提示音和动效偏好保留在浏览器。支付未开放。' : '账户资料、会员权益、提示音与动效偏好、使用帮助。不连接真实认证与支付服务。'}</p>
+            <p className="mt-1 text-[12.5px] text-[var(--mute)]">{demoPresentation05F ? '登录、登出与付费仅切换本地演示；未实际付款，不改变真实服务账户。' : serviceMode05F ? '账户资料与权益来自服务端；提示音和动效偏好保留在浏览器。支付未开放。' : '账户资料、会员权益、提示音与动效偏好、使用帮助。不连接真实认证与支付服务。'}</p>
           </div>
-          <div className="p05-sim ml-auto shrink-0">
+          {demoPresentation05F ? (<DemoControls05F feedback={feedback} />) : (<div className="p05-sim ml-auto shrink-0">
             <span className="flex items-center gap-1 text-[11.5px] font-medium text-[var(--tide)]">
               <Icon name="sliders" size={13} />
               原型测试
@@ -198,7 +202,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
               <Icon name="refresh" size={13} />
               重置账户
             </button>
-          </div>
+          </div>)}
         </div>
 
         <div className="flex items-center gap-6 border-b border-[var(--line)] px-6">
@@ -212,7 +216,7 @@ export default function Account05F({ section }: { section: AccountSection }) {
           </nav>
           <span className="ml-auto flex items-center gap-1.5 text-[11.5px] text-[var(--faint)]">
             <Icon name="database" size={13} />
-            {serviceMode05F ? '登录账户资料保存于服务端；浏览器偏好在本机保留' : '账户与偏好保存在本浏览器（localStorage），切换页面与刷新后保留'}
+            {demoPresentation05F ? '演示身份仅在本浏览器保存 · 不跨设备同步' : serviceMode05F ? '登录账户资料保存于服务端；浏览器偏好在本机保留' : '账户与偏好保存在本浏览器（localStorage），切换页面与刷新后保留'}
           </span>
         </div>
 
@@ -255,13 +259,13 @@ export default function Account05F({ section }: { section: AccountSection }) {
 
         <LibToast05F toast={toast} onClose={clear} className="bottom-6 left-1/2 w-[560px] -translate-x-1/2" />
 
-        {dialog?.kind === 'auth' && (
+        {!demoPresentation05F && dialog?.kind === 'auth' && (
           <AuthDialog05F initial={dialog.mode} savedName={acc.profile.nickname} savedTier={acc.savedTier} onClose={() => setDialog(null)} feedback={feedback} />
         )}
-        {dialog?.kind === 'profile' && <ProfileDialog05F profile={acc.profile} onClose={() => setDialog(null)} feedback={feedback} />}
-        {dialog?.kind === 'logout' && <LogoutDialog05F name={acc.profile.nickname} onClose={() => setDialog(null)} feedback={feedback} />}
-        {dialog?.kind === 'upgrade' && <UpgradeDialog05F tier={acc.tier} onClose={() => setDialog(null)} feedback={feedback} />}
-        {dialog?.kind === 'denied' && (
+        {!demoPresentation05F && dialog?.kind === 'profile' && <ProfileDialog05F profile={acc.profile} onClose={() => setDialog(null)} feedback={feedback} />}
+        {!demoPresentation05F && dialog?.kind === 'logout' && <LogoutDialog05F name={acc.profile.nickname} onClose={() => setDialog(null)} feedback={feedback} />}
+        {!demoPresentation05F && dialog?.kind === 'upgrade' && <UpgradeDialog05F tier={acc.tier} onClose={() => setDialog(null)} feedback={feedback} />}
+        {!demoPresentation05F && dialog?.kind === 'denied' && (
           <DeniedDialog05F
             gate={dialog.gate}
             reason={dialog.reason}
@@ -304,14 +308,14 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
           <p className="mt-0.5 truncate text-[12px] text-[var(--mute)]">
             {guest ? tierMeta05F.guest.note : [profile.role, profile.brand].filter(Boolean).join(' · ') || '尚未填写身份与品牌'}
           </p>
-          {!guest && (
+          {!demoPresentation05F && !guest && (
             <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[var(--faint)]">
               <Icon name="mail" size={12} className="shrink-0" />
               <span className="truncate">{profile.contact}</span>
               <span className="ml-auto shrink-0 font-mono">自 {acc.since}</span>
             </p>
           )}
-          <div className="mt-3 flex gap-2">
+          {demoPresentation05F ? (<p className="mt-3 text-[12px] text-[var(--mute)]">请使用右上方三个演示按钮；真实认证延期。</p>) : (<div className="mt-3 flex gap-2">
             {guest ? (
               <>
                 <button type="button" className="p02-btn flex-1" onClick={() => onDialog({ kind: 'auth', mode: 'login' })}>
@@ -333,7 +337,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
                 </button>
               </>
             )}
-          </div>
+          </div>)}
         </div>
       </section>
 
@@ -342,7 +346,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
           <h2 id="p05-quota" className="p05-card-t">
             本期额度
           </h2>
-          <Sample05F server={serviceMode05F} />
+          <Sample05F server={!demoPresentation05F && serviceMode05F} />
           <a href={sectionHref('plan')} className="ml-auto text-[12px] text-[var(--tide)] hover:underline">
             查看权益
           </a>
@@ -352,7 +356,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
             <QuotaLine key={g.id} gate={g.id} acc={acc} />
           ))}
         </div>
-        {tier === 'member' ? (
+        {demoPresentation05F ? <p className="mt-3 text-[11.5px] text-[var(--mute)]">{identityName(acc)} · 演示额度，未实际付款</p> : (tier === 'member' ? (
           <p className="mt-3 flex items-center gap-1.5 rounded-[8px] bg-[#fbf1d8] px-2.5 py-2 text-[11.5px] text-[#7a5410]">
             <Icon name="crown" size={13} stroke={2} />
             {serviceMode05F ? `${tierMeta05F.member.plan} · ${membershipUntil05F()}` : <>专业版 · 有效期至 {MEMBER_UNTIL}（示例）</>}
@@ -362,7 +366,7 @@ function IdentityColumn({ acc, onDialog, onUpgrade }: Common) {
             <Icon name="crown" size={14} stroke={2} />
             升级会员，解锁营销解决方案
           </button>
-        )}
+        ))}
       </section>
 
       <section className="p05-card p-4" aria-labelledby="p05-glance">
@@ -415,7 +419,7 @@ function QuotaLine({ gate, acc }: { gate: Gate05F; acc: AccountState }) {
         ) : (
           <span className="ml-auto flex items-center gap-1 text-[11.5px] text-[var(--faint)]">
             <Icon name="lock" size={11} />
-            {minTier05F(gate) === 'free' ? '登录后可用' : '会员可用'}
+            {demoPresentation05F ? '付费档位演示' : minTier05F(gate) === 'free' ? '登录后可用' : '会员可用'}
           </span>
         )}
       </div>
@@ -457,7 +461,7 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
           <h2 id="p05-basic" className="p05-card-t">
             基本资料
           </h2>
-          {!guest && (
+          {!demoPresentation05F && !guest && (
             <button type="button" className="p04-act ml-auto" onClick={() => onDialog({ kind: 'profile' })}>
               <Icon name="pen" size={13} />
               编辑资料
@@ -469,16 +473,16 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
             <span className="p04-empty-ic">
               <Icon name="user" size={20} />
             </span>
-            <p className="text-[14px] font-medium">登录后查看和编辑资料</p>
-            <p className="max-w-[380px] text-[12.5px] leading-relaxed text-[var(--mute)]">访客可以直接使用基础文案生成；登录后可编辑资料、使用 AI 图片生成。</p>
-            <div className="mt-2 flex gap-2">
+            <p className="text-[14px] font-medium">演示身份与历史资料</p>
+            <p className="max-w-[380px] text-[12.5px] leading-relaxed text-[var(--mute)]">历史资料保留，正式注册、认证和资料编辑在当前展示流程中延期。</p>
+            {demoPresentation05F ? (<p className="mt-2 text-[12px] text-[var(--mute)]">右上方「登录」仅演示免费身份；无需邮箱或密码。</p>) : (<div className="mt-2 flex gap-2">
               <button type="button" className="p02-btn" onClick={() => onDialog({ kind: 'auth', mode: 'login' })}>
                 登录
               </button>
               <button type="button" className="p04-act h-[32px]" onClick={() => onDialog({ kind: 'auth', mode: 'register' })}>
                 注册新账户
               </button>
-            </div>
+            </div>)}
           </div>
         ) : (
           <>
@@ -522,16 +526,16 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
                 </span>
                 <div className="min-w-0">
                   <p className={`flex items-center gap-2 text-[13px] ${on ? 'font-semibold' : ''}`}>
-                    {tierMeta05F[t].label}
+                    {demoPresentation05F ? (t==='guest'?'访客演示':t==='free'?'注册免费演示':tier==='member'?identityName(acc)+'演示':'付费档位演示') : tierMeta05F[t].label}
                     {on && <span className="text-[11px] font-normal text-[var(--tide)]">当前</span>}
                   </p>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--mute)]">{tierMeta05F[t].note}</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--mute)]">{demoPresentation05F ? (t==='guest'?'文案 2 篇/天；不代表实际服务权益':t==='free'?'文案 30 篇/月；不创建真实注册账户':'需在会员方案页明确选档，再点击付费；未实际付款') : tierMeta05F[t].note}</p>
                 </div>
               </li>
             )
           })}
         </ol>
-        <div className="mt-4 flex gap-2">
+        {demoPresentation05F ? (<p className="mt-4 text-[12px] text-[var(--mute)]">演示身份不构成真实账户认证或付费权益。</p>) : (<div className="mt-4 flex gap-2">
           {tier === 'guest' && (
             <button type="button" className="p02-btn flex-1" onClick={() => onDialog({ kind: 'auth', mode: 'register' })}>
               免费注册
@@ -548,7 +552,7 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
               查看会员权益
             </a>
           )}
-        </div>
+        </div>)}
       </section>
 
       <section className="p05-card col-span-2 p-5" aria-labelledby="p05-security">
@@ -559,12 +563,12 @@ function ProfileSection({ acc, onDialog, onUpgrade }: Common) {
           <span className="p02-mock">模拟</span>
         </div>
         <div className="mt-3 grid grid-cols-4 gap-3">
-          <SecurityItem icon="lock" title="登录方式" value={guest ? '未登录' : '手机号 / 邮箱 + 密码'} />
+          <SecurityItem icon="lock" title="登录方式" value={demoPresentation05F ? '仅本地演示 · 未认证' : guest ? '未登录' : '手机号 / 邮箱 + 密码'} />
           <SecurityItem icon="globe" title="当前设备" value={guest ? '—' : '本浏览器 · 当前在线'} />
           <SecurityItem icon="share2" title="第三方登录" value={<Todo05F>微信 / Apple 待完善</Todo05F>} />
           <SecurityItem icon="keyboard" title="修改密码 · 注销账户" value={<Todo05F />} />
         </div>
-        <p className="mt-3 text-[11.5px] text-[var(--faint)]">{serviceMode05F ? '登录由服务端验证；身份模拟与重置不会改变服务端权益。邮箱验证、找回密码和注销尚未实现。' : '账户数据仅用于原型演示，不连接真实认证系统；「原型测试」中的身份切换只用于测试，不构成真实权限验证。'}</p>
+        <p className="mt-3 text-[11.5px] text-[var(--faint)]">{demoPresentation05F ? '三个按钮不连接认证或支付接口，不改变服务端身份、额度和数据。' : serviceMode05F ? '登录由服务端验证；身份模拟与重置不会改变服务端权益。邮箱验证、找回密码和注销尚未实现。' : '账户数据仅用于原型演示，不连接真实认证系统；「原型测试」中的身份切换只用于测试，不构成真实权限验证。'}</p>
       </section>
     </div>
   )
@@ -599,9 +603,9 @@ function remindersOf(acc: AccountState): Reminder[] {
     if (left <= 0) out.push({ key: `${g.id}-0`, tone: 'warn', text: `「${g.name}」${q.period}额度已用完，${resetText05F(q)}（示例）`, action: next })
     else if (left / q.limit <= 0.2) out.push({ key: `${g.id}-${left}`, tone: 'warn', text: `「${g.name}」${q.period}仅剩 ${left.toLocaleString('zh-CN')} ${q.unit}（示例额度）`, action: next })
   }
-  if (acc.tier === 'member' && !serviceMode05F) out.push({ key: 'expiry', tone: 'info', text: `专业版有效期至 ${MEMBER_UNTIL}（示例），到期前 7 天会再次提醒` })
-  if (acc.tier === 'free') out.push({ key: 'free', tone: 'info', text: '升级专业版可解锁营销解决方案，并提升图片生成额度（示例权益）', action: 'upgrade' })
-  if (acc.tier === 'guest') out.push({ key: 'guest', tone: 'info', text: serviceMode05F ? '免费注册后每月 30 份文案，图片与营销方案需要专业或商家档位' : '登录后可使用 AI 图片生成，并获得更多文案额度（示例）', action: 'auth' })
+  if (acc.tier === 'member' && !demoPresentation05F && !serviceMode05F) out.push({ key: 'expiry', tone: 'info', text: `专业版有效期至 ${MEMBER_UNTIL}（示例），到期前 7 天会再次提醒` })
+  if (acc.tier === 'free' && !demoPresentation05F) out.push({ key: 'free', tone: 'info', text: '升级专业版可解锁营销解决方案，并提升图片生成额度（示例权益）', action: 'upgrade' })
+  if (acc.tier === 'guest' && !demoPresentation05F) out.push({ key: 'guest', tone: 'info', text: serviceMode05F ? '免费注册后每月 30 份文案，图片与营销方案需要专业或商家档位' : '登录后可使用 AI 图片生成，并获得更多文案额度（示例）', action: 'auth' })
   return out
 }
 
@@ -625,11 +629,11 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
           <p className="text-[12px] text-[var(--mute)]">当前会员身份</p>
           <h2 id="p05-cur" className="serif mt-0.5 flex items-center gap-2 text-[20px] font-bold">
             {tierMeta05F[tier].label}
-            <span className="font-sans text-[12.5px] font-normal text-[var(--mute)]">· {tierMeta05F[tier].plan}</span>
+            <span className="font-sans text-[12.5px] font-normal text-[var(--mute)]">· {identityName(acc)}</span>
           </h2>
-          <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">{tierMeta05F[tier].note}</p>
+          <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">{demoPresentation05F ? '仅本浏览器演示，未实际付款；真实服务权限不变' : tierMeta05F[tier].note}</p>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        {demoPresentation05F ? (<a href="#/fusion/plans" className="ml-auto text-[12px] text-[var(--tide)] hover:underline">选择演示会员方案</a>) : (<div className="ml-auto flex shrink-0 items-center gap-2">
           {tier === 'member' ? (
             <span className="text-[12px] text-[#7a5410]">{serviceMode05F ? membershipUntil05F() : <>有效期至 {MEMBER_UNTIL}（示例）</>}</span>
           ) : (
@@ -645,7 +649,7 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
               </button>
             </>
           )}
-        </div>
+        </div>)}
       </section>
 
       {reminders.length > 0 && (
@@ -661,12 +665,12 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
               <li key={r.key} className="p05-remind" data-tone={r.tone}>
                 <Icon name={r.tone === 'warn' ? 'clock' : 'bell'} size={14} className="shrink-0" />
                 <span className="flex-1">{r.text}</span>
-                {r.action === 'upgrade' && (
+                {!demoPresentation05F && r.action === 'upgrade' && (
                   <button type="button" className="p04-act h-[26px] px-2 text-[12px]" onClick={onUpgrade}>
                     升级会员
                   </button>
                 )}
-                {r.action === 'auth' && (
+                {!demoPresentation05F && r.action === 'auth' && (
                   <button type="button" className="p04-act h-[26px] px-2 text-[12px]" onClick={() => onDialog({ kind: 'auth', mode: 'login' })}>
                     登录
                   </button>
@@ -691,11 +695,11 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
             功能权限
           </h2>
           <span className="p02-mock">模拟权限检查</span>
-          <span className="ml-auto text-[11.5px] text-[var(--faint)]">点「试用」按当前身份检查权限与额度</span>
+          <span className="ml-auto text-[11.5px] text-[var(--faint)]">{demoPresentation05F ? '仅展示演示额度，不执行权限测试' : '点「试用」按当前身份检查权限与额度'}</span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-3">
           {gates05F.map((g) => {
-            const q = g.quota[tier]
+            const q = quotaFor05F(acc,g.id)
             const used = acc.usage[tier][g.id]
             const busy = checking === g.id
             return (
@@ -720,25 +724,25 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
                   ) : (
                     <>
                       <Icon name="lock" size={13} className="text-[#9a6b2a]" />
-                      <span className="text-[#9a6b2a]">需{tierMeta05F[minTier05F(g.id)].label}</span>
+                      <span className="text-[#9a6b2a]">需{demoPresentation05F ? '个人专业版或商家进阶版' : tierMeta05F[minTier05F(g.id)].label}</span>
                     </>
                   )}
                 </div>
-                <button type="button" className="p04-act w-full" disabled={!!checking} onClick={() => onTry(g.id)}>
+                {!demoPresentation05F && <button type="button" className="p04-act w-full" disabled={!!checking} onClick={() => onTry(g.id)}>
                   {busy ? <Spinner05F /> : <Icon name={q ? 'play' : 'lock'} size={13} />}
                   {busy ? '正在检查权限…' : '试用'}
-                </button>
+                </button>}
               </div>
             )
           })}
         </div>
-        <div className="mt-3 flex items-center gap-2 text-[11.5px] text-[var(--faint)]">
+        {demoPresentation05F ? (<p className="mt-3 text-[11.5px] text-[var(--faint)]">仅演示额度展示，不计费，不扣减真实权益。</p>) : (<div className="mt-3 flex items-center gap-2 text-[11.5px] text-[var(--faint)]">
           <span>试用会扣减当前身份的示例额度，用完后会出现额度提示。</span>
           <button type="button" className="c05-ghost p04-hbtn ml-auto h-[26px] px-2 text-[12px]" onClick={() => accountActions05F.resetUsage()}>
             <Icon name="refresh" size={12} />
             重置本身份额度
           </button>
-        </div>
+        </div>)}
       </section>
 
       <section className="p05-card p-5" aria-labelledby="p05-compare">
@@ -748,10 +752,10 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
           </h2>
           <span className="ml-auto flex items-center gap-1.5 text-[11.5px] text-[#7a5410]">
             <Icon name="info" size={13} />
-            {serviceMode05F ? '下表为旧版展示，四档结构待确认；实际额度见本期额度' : '权益、额度与价格均为示例，不代表正式定价'}
+            {demoPresentation05F ? '四档价格与权益以既有会员方案页为准' : serviceMode05F ? '下表为旧版展示，四档结构待确认；实际额度见本期额度' : '权益、额度与价格均为示例，不代表正式定价'}
           </span>
         </div>
-        <table className="p05-table mt-2">
+        {!demoPresentation05F && <table className="p05-table mt-2">
           <thead>
             <tr>
               <th scope="col" className="w-[26%]">
@@ -802,9 +806,9 @@ function PlanSection({ acc, checking, onTry, onUpgrade, onDialog }: Common & { c
               </tr>
             ))}
           </tbody>
-        </table>
+        </table>}
         <p className="mt-3 text-[11.5px] leading-relaxed text-[var(--faint)]">
-          访客可直接使用基础文案生成；AI 图片生成、营销解决方案会先做模拟权限检查。标注「仅展示」的权益本原型未实际限制。会员价格见「升级会员」（示例），本阶段不接入真实支付。
+          {demoPresentation05F ? <a href="#/fusion/plans" className="text-[var(--tide)] hover:underline">查看四档会员方案 · 只选择演示档位，未实际付款</a> : '访客可直接使用基础文案生成；AI 图片生成、营销解决方案会先做模拟权限检查。标注「仅展示」的权益本原型未实际限制。会员价格见「升级会员」（示例），本阶段不接入真实支付。'}
         </p>
       </section>
     </div>
