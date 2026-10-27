@@ -69,3 +69,7 @@ Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44�
 ## 2026-10-27：Issue #54 ChatGPT Sites
 
 基于 PR #46 Commit `a16d11f91d9073228ec2f10298a560383c4771f3` / tree `336ee76fee69eb1d6125c265e856be823b3b513f`，在独立克隆复用5个原静态文件。Sites来源提交 `4083b1e32c21399ee16de4f6686a91113ef964ee` 为其独立产物仓库提交，不是重写 GitHub 原历史。第1版真实部署成功，公开验收发现安全头缺口后恢复私有。GitHub报告分支 `deploy/05f-chatgpt-sites` 仅改文档/证据，最终SHA见本轮Draft PR；不合并或改动旧PR。详见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。
+
+## Issue #56：原生安全头与套餐核查（2026-10-27）
+
+基于 PR #55 `533ff957dbcbfde969df6956204286fe1277bf79` / tree `6942a8fab34e2783e2b940c59e2ccf2dd2651a06`，其[审核](https://github.com/bin0404/marketing-copy-generator/pull/55#pullrequestreview-5661304600)通过部署/演示证据但保留公开 NO-GO。新分支 `audit/05f-sites-native-headers` 只增加报告和脱敏核查证据；最终 SHA/tree 以新 Draft PR 与交付记录为准，不在提交内容自引用。[Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)。Sites 仍版本1、custom revision3，未合并、未部署新版本、未重新公开，等待本批独立审核。

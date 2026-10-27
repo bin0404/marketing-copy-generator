@@ -1,0 +1,26 @@
+{
+  "author": "李斌",
+  "observedAt": "2026-10-27T01:58:35.872729+00:00",
+  "pluginVersion": "1.1.2",
+  "helper": "skills/sites/scripts/prepare-site-build.cjs",
+  "helperSHA256": "32496143dcc6f7e7c5410444e319469e2525c1d2eda0d2ed7c65e7c67995dbe3",
+  "staticKeys": [
+    "directory",
+    "not_found_handling"
+  ],
+  "sourceLines": "79-95",
+  "headerFieldDocumented": false,
+  "settingsVisible": [
+    "名称",
+    "URL",
+    "自定义域名",
+    "共享设置（仅你可见）",
+    "环境变量",
+    "删除站点"
+  ],
+  "accountPlanObserved": "Pro",
+  "quotaNumbers": "UNKNOWN (general usage is not hosting quota)",
+  "nativeStaticCustomHeaders": "UNKNOWN",
+  "localManifestFieldAvailable": false,
+  "scope": "Read-only source and UI inspection, no deployment and no guessed configuration fields"
+}

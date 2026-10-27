@@ -109,3 +109,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 | 7 发布/撤回 | 用户明确批准具体版本与发布动作；责任人保存Commit/tree/产物/规则版本、停止入口与回退证据 | 不自动合并main或旧PR；不自动开始正式服务 |
 
 上线后若另获授权引入任何API、统计/用户上传或真实订单，必须重新审查信任边界、数据处理、成本和权限。独立静态网站通过不代表保留的正式注册/邮箱/支付接口可以公开。当前只用原文档检查器验证文档结构；没有新增可执行生产配置或部署工作流。
+
+## Sites 公开安全现状（Issue #56）
+
+[Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)：没有已验证的静态自定义 HTTP 头入口，H01 不关闭。验证门禁响应不能替代产品 HTML/JS/CSS/404 的响应头证明。保留平台 challenge-platform 脚本/XHR 兼容性分析，禁止直接移植旧 connect-src none 或用宽通配放开所有请求。当前平台/网页均确认仅所有者可见，无权限写入。当前 Pro 包含托管有官方依据；任何购买/超额收费要求停止。

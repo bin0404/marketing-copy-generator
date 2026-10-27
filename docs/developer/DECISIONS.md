@@ -37,3 +37,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 ## Issue #54：既有静态产物部署到 Sites，安全差异触发收回公开
 
 用户不再使用Netlify/Render，批准在现有计划内使用Sites。原05F/V15源码和视觉不转换、不简化；保存产物Commit并逐文件映射GitHub精确基线。先保存版本、局部私有验收，再部署并测试公开访问。实际响应缺少CSP等既有安全隔离要求，公开测试通过功能仍不能通过准入，因此收回到仅所有者可见。后续最小托管配置必须另审，不引入正式后端或购买资源。见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。
+
+## ADR：Issue #56 保持私有，不用替代手段宣称 H01 关闭
+
+[Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)。未发现支持契约不等于证明所有 Sites 模式均不支持；以 UNKNOWN 保留能力缺口。meta CSP 不能补齐 frame-ancestors、XFO、nosniff/HSTS，且平台挑战脚本和 XHR 与旧 connect-src none 不兼容风险未解。因此不改业务/视觉，不部署 Worker，不绕过挑战，不重开公开。当前 Pro 包含权益与专属额度不可观测分别记录；不要求购买来核实。

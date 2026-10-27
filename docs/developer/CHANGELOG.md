@@ -8,6 +8,8 @@
 
 ### Added
 
+- Issue #56：补充 Sites 原生安全头、平台挑战兼容性、当前 Pro 托管权益核查及脱敏设置证据。当前仍仅所有者可见，H01 未关闭；产品、视觉、部署和访问权限未变。见[核查报告](../current/14-sites-native-security-and-cost.md)。
+
 - Issue #54：保存并实际部署现有05F/V15到Sites；公开安全头核查未通过，已恢复私有。13项本地、9项公网功能检查和七页本地视觉对比通过，未修改产品或视觉。见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。
 
 - Issue #45：新增静态托管/字体发布决策包、成本模型和运营批准清单，只读官方资料；没有产品、字体、脚本、CI或部署变化。见[08发布决策](../current/08-static-demo-publishing-options.md)。Issue43/PR44已通过独立审核，仍Draft、未合并、未发布。
