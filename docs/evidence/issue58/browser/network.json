@@ -1,0 +1,1244 @@
+{
+  "network": [
+    {
+      "test": "R02 positive control detects executable HTML without CSP",
+      "host": "127.0.0.1",
+      "path": "/__s58/positive",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R02 positive control detects executable HTML without CSP",
+      "host": "127.0.0.1",
+      "path": "/S58-missing",
+      "method": "GET",
+      "type": "image",
+      "syntheticSent": false
+    },
+    {
+      "test": "R03 Studio product/theme inputs and rendered sentence escape payloads",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R03 Studio product/theme inputs and rendered sentence escape payloads",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R03 Studio product/theme inputs and rendered sentence escape payloads",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R03 Studio product/theme inputs and rendered sentence escape payloads",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04b stored versions clipboard TXT and PNG export remain inert",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04b stored versions clipboard TXT and PNG export remain inert",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04b stored versions clipboard TXT and PNG export remain inert",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R04b stored versions clipboard TXT and PNG export remain inert",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/",
+      "method": "GET",
+      "type": "document",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/assets/index-CiQu_S2Y.js",
+      "method": "GET",
+      "type": "script",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "127.0.0.1",
+      "path": "/assets/index-BJ6gZZSG.css",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "fonts.googleapis.com",
+      "path": "[external]",
+      "method": "GET",
+      "type": "stylesheet",
+      "syntheticSent": false
+    }
+  ],
+  "blocked": [
+    {
+      "test": "R03 Studio product/theme inputs and rendered sentence escape payloads",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R04 P01/P04 stored title body tags images and history survive reload without execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R04b stored versions clipboard TXT and PNG export remain inert",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R05 P03 stored brand rules words bans and reference text remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R05b actual Markdown and pasted reference intake stores text without HTML rendering",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R06 P02 product category and notes from persistent snapshot remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R07 actual CSV import renders and persists HTML-shaped product/category safely",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R08 actual brand create and cross-tab snapshot event remain literal",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R09 malformed stored domains fail closed without script execution",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R10 login URL allowlist rejects JavaScript data and external return destinations",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R11b stored account profile fields are literal across pages and refresh",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    },
+    {
+      "test": "R12 clean browser profile does not share another profile drafts",
+      "host": "fonts.googleapis.com",
+      "type": "stylesheet"
+    }
+  ],
+  "scope": "Browser requests observed before routing; fonts blocked in attack phase; synthetic control requests kept separate. No packet-capture claim."
+}

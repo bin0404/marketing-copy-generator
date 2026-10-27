@@ -1,0 +1,20 @@
+PASS R01 production files and source sink inventory
+PASS R02 positive control detects executable HTML without CSP
+PASS R03 Studio product/theme inputs and rendered sentence escape payloads
+PASS R04 P01/P04 stored title body tags images and history survive reload without execution
+PASS R04b stored versions clipboard TXT and PNG export remain inert
+PASS R05 P03 stored brand rules words bans and reference text remain literal
+PASS R05b actual Markdown and pasted reference intake stores text without HTML rendering
+PASS R06 P02 product category and notes from persistent snapshot remain literal
+PASS R07 actual CSV import renders and persists HTML-shaped product/category safely
+PASS R08 actual brand create and cross-tab snapshot event remain literal
+PASS R09 malformed stored domains fail closed without script execution
+PASS R10 login URL allowlist rejects JavaScript data and external return destinations
+PASS R11 demo credentials discarded; storage-tier tamper only enables local fixed Mock
+PASS R11b stored account profile fields are literal across pages and refresh
+PASS R12 clean browser profile does not share another profile drafts
+PASS R13 no payload markup URL execution or business network during input tests
+PASS R14 meta partial POC enforces base object form and referrer locally
+PASS R15 partial meta POC intentionally does not fix script execution or HTTP headers
+PASS R16 seven-page baseline versus partial meta POC visual comparison
+PASS R17 live Google Fonts load with partial meta POC; no new origins

@@ -113,3 +113,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 ## Sites 公开安全现状（Issue #56）
 
 [Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)：没有已验证的静态自定义 HTTP 头入口，H01 不关闭。验证门禁响应不能替代产品 HTML/JS/CSS/404 的响应头证明。保留平台 challenge-platform 脚本/XHR 兼容性分析，禁止直接移植旧 connect-src none 或用宽通配放开所有请求。当前平台/网页均确认仅所有者可见，无权限写入。当前 Pro 包含托管有官方依据；任何购买/超额收费要求停止。
+
+## Issue #58 静态演示边界
+
+[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)：Mock身份/额度和localStorage不是安全边界，同一浏览器登出不删除合成草稿。公开前必须限制真实资料输入、确认平台权限及剩余头部/挑战风险；本批20项Chromium检查未复现HIGH并不授权公开。局部meta POC仅在localhost，不能当XFO/nosniff或完整CSP替代。平台读取NOT_FOUND仅表示当前不可复核，不能擅自重建、部署或开放访问。

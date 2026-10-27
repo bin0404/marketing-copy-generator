@@ -41,3 +41,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 ## ADR：Issue #56 保持私有，不用替代手段宣称 H01 关闭
 
 [Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)。未发现支持契约不等于证明所有 Sites 模式均不支持；以 UNKNOWN 保留能力缺口。meta CSP 不能补齐 frame-ancestors、XFO、nosniff/HSTS，且平台挑战脚本和 XHR 与旧 connect-src none 不兼容风险未解。因此不改业务/视觉，不部署 Worker，不绕过挑战，不重开公开。当前 Pro 包含权益与专属额度不可观测分别记录；不要求购买来核实。
+
+## ADR：Issue #58 将合成演示风险与正式 SaaS 准入分开
+
+用户选择方案B。[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)依据具体攻击语料和真实浏览器结果判断，不能把缺少CSP直接写为已存在XSS，亦不能将未复现漏洞写为全部安全。局部meta只限制base/object/form/referrer；内联脚本反例仍执行，未提供原生头、出网或点击劫持保障。真实Sites挑战未验，因此不应用POC、不重新公开。无HIGH复现时建议仅合成求职展示候选，仍须ChatGPT审核及用户单独接受风险/公开授权。保留原产品与全部历史决定。

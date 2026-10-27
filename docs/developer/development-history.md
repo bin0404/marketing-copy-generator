@@ -73,3 +73,7 @@ Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44�
 ## Issue #56：原生安全头与套餐核查（2026-10-27）
 
 基于 PR #55 `533ff957dbcbfde969df6956204286fe1277bf79` / tree `6942a8fab34e2783e2b940c59e2ccf2dd2651a06`，其[审核](https://github.com/bin0404/marketing-copy-generator/pull/55#pullrequestreview-5661304600)通过部署/演示证据但保留公开 NO-GO。新分支 `audit/05f-sites-native-headers` 只增加报告和脱敏核查证据；最终 SHA/tree 以新 Draft PR 与交付记录为准，不在提交内容自引用。[Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)。Sites 仍版本1、custom revision3，未合并、未部署新版本、未重新公开，等待本批独立审核。
+
+## 2026-10-27：Issue #58（未公开）
+
+PR57精确提交 `4b33efcbb00b66b3f2bcfe3b44886aea2f8c6f2d`、tree `0ab9c3f034ebe0f9dcdb273c3b3033f1bd9d158c` 已通过 [独立审核](https://github.com/bin0404/marketing-copy-generator/pull/57#pullrequestreview-5661449282)。本批新隔离分支 `audit/05f-sites-mock-risk` 堆叠其 `audit/05f-sites-native-headers`，仅测试/CI/报告及证据变更，产品五文件与部署历史一致；[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)待本批独立审核。最终SHA/tree和实际CI以本批Draft PR元数据为准。无合并/发布；本轮Sites查询NOT_FOUND，最后确认的owner-only状态来自前批，不能写成本轮已实时确认。

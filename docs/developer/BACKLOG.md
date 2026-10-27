@@ -46,3 +46,7 @@ B16 静态演示改用 ChatGPT Sites；Netlify/Render仅保留历史，不继续
 ## Issue #56 对 H01/H02 的现行判定
 
 [Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)：H01 仍阻断公开；静态 manifest 和当前 UI 无安全头配置入口，整个平台原生支持 UNKNOWN，未实施修复。H02 已补足官方当前 Pro 包含托管依据，不能将额外额度0当成托管耗尽；专属余量/超额规则 UNKNOWN，不再把提供私人账单作为本轮前置条件。H03 自定义缓存能力仍未确认。保持 owner-only，任何再公开须单独批准。
+
+## Issue #58：方案 B 有限演示风险评估
+
+[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)新增XSS/历史存储/导入导出/模拟权限测试和仅localhost的部分meta实验；没有产品修复或Sites写入。当前未复现HIGH，仍不作为公网准入PASS。B16/H01/H03保留；当前连接器NOT_FOUND需公开前确认账户与权限。H02沿用PR57当前权益依据而非永久免费保证。真实账户、用户资料与收费业务继续延期。

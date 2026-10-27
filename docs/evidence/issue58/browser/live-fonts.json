@@ -1,0 +1,14 @@
+{
+  "loadedFamilies": [
+    "Bodoni Moda",
+    "JetBrains Mono",
+    "Noto Sans SC",
+    "Noto Serif SC",
+    "ZCOOL XiaoWei"
+  ],
+  "origins": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
+  ],
+  "scope": "Browser font loads only. Does not validate Sites challenge integration or all glyphs."
+}
