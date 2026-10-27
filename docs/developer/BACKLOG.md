@@ -42,3 +42,7 @@
 ## 2026-10-27：Render 免费静态演示阶段关口（Issue#51）
 
 用户已允许使用VPN、仍坚持费用0元。Netlify账户被封禁，原[PR#50](https://github.com/bin0404/marketing-copy-generator/pull/50)仅历史保留，后续改用[Render静态候选](../current/11-render-free-demo-deployment.md)。**未完成**：Render用户账号授权（仅此私人GitHub库）、Hobby免费无付款方式状态、Blueprint只含Static Site、实际`onrender.com`网址、线上API404/CSP/Google Fonts/模拟会员与本地资料恢复验收。Render免费包含的5GB/月流量与500分钟构建耗尽应暂停而非产生账单，暂未上线不标DONE。正式DeepSeek/APIMart、邮箱、支付与生产RPO/RTO仍是其他未开发事项。
+
+### Render 实际账号状态覆盖（2026-10-27）
+
+B16静态演示已获部署授权，GitHub授权与Hobby无卡检查完成；当前阻断是Blueprint和普通Static Site均要求绑卡，普通入口返回need_payment_info。公网验收全部待执行；不再把账号未授权列为当前唯一阻断。见[实操报告](../current/12-render-deployment-blocker.md)。

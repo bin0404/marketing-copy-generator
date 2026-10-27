@@ -1,0 +1,1130 @@
+{
+  "author": "李斌",
+  "complete": true,
+  "commit": "a27390abd172562de1d0046cfa088748976bc387",
+  "tree": "2828c5c208560c25d0bfc79eb006e85dd0b44e4a",
+  "files": 22,
+  "localFileLinks": 189,
+  "backlogItems": 20,
+  "databaseTables": 18,
+  "environmentNames": 24,
+  "checks": [
+    {
+      "name": "required README.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required quickstart.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required architecture.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required api-and-data.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required development-and-testing.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required CHANGELOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required development-history.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required DECISIONS.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required troubleshooting-and-handoff.md",
+      "status": "PASS"
+    },
+    {
+      "name": "required handbook-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link quickstart.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link architecture.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link api-and-data.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link development-and-testing.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link CHANGELOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link development-history.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link DECISIONS.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link troubleshooting-and-handoff.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link handbook-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/README.md link ../current/11-render-free-demo-deployment.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link ../../prototypes/05f/package.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link ../../.github/workflows/05f-browser.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link handbook-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link architecture.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/quickstart.md link development-and-testing.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../package.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../src",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/app/router.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/shared/creationInput05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/shared/service05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/start.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/http.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/database.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/engine.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/providers.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/server/assets.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/studio/Studio05F.tsx",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/generationService05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/Workbench05F.tsx",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/salesStore05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/sales05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/brandStore05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/libraryStore05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/accountStore05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/DemoLogin05F.tsx",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link api-and-data.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/architecture.md link ../../prototypes/05f/src/candidates/c05f/studio/resultPresentation05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/server/http.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/docs/issue29-future-draft-sync.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/src/shared/creationInput05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/server/policy.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/src/shared/membershipView05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/server/database.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/src/candidates/c05f/generationService05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/api-and-data.md link ../../prototypes/05f/src/shared/prototypeSnapshot05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../current/03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/pull_request_template.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../prototypes/05f/tests/ci-e2e.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../prototypes/05f/tests/pr17-results-e2e.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/workflows/ci.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/workflows/05f-ci.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/workflows/05f-browser.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/workflows/developer-docs.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link handbook-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../../.github/workflows/static-demo-readiness.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-and-testing.md link security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../current/06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../scripts/static-host-fixture.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/network.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/abuse.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/engine.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/image-decode.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/assets.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/start.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/backup-cli.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/backup.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../../prototypes/05f/server/offline.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link development-and-testing.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link troubleshooting-and-handoff.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/security-and-operations.md link ../current/11-render-free-demo-deployment.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/CHANGELOG.md link development-history.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/CHANGELOG.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/CHANGELOG.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/CHANGELOG.md link ../current/06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-history.md link ../current/05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-history.md link ../current/02-stack-premerge-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-history.md link ../current/06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-history.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/development-history.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../../prototypes/05f/docs/issue29-future-draft-sync.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../current/05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/BACKLOG.md link ../current/11-render-free-demo-deployment.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../../prototypes/05f/server/policy.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../../prototypes/05f/src/shared/creationInput05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../../prototypes/05f/server/engine.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/DECISIONS.md link ../current/08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/troubleshooting-and-handoff.md link README.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/troubleshooting-and-handoff.md link ../current/01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/troubleshooting-and-handoff.md link quickstart.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/troubleshooting-and-handoff.md link BACKLOG.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/troubleshooting-and-handoff.md link DECISIONS.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/handbook-audit.md link evidence/issue39-verification.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/handbook-audit.md link evidence/business.log",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/developer/handbook-audit.md link evidence/protected-files.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link ../developer/README.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 02-stack-premerge-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/01-current-plan.md link 11-render-free-demo-deployment.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/02-stack-premerge-audit.md link 01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link ../developer/README.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 01-current-plan.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 02-stack-premerge-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 04-demo-exposure-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 06-static-demo-release-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 07-static-host-policy-readiness.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 08-static-demo-publishing-options.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/03-codex-delivery-standard.md link 05-local-recovery-audit.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link 03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/vite.config.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/server/start.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/src/shared/service05f.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/server/abuse.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/src/index.css",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/04-demo-exposure-audit.md link ../../prototypes/05f/server/http.ts",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/baseline-regression.log",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/baseline-unit-results.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/unit-results.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/local-recovery-results.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/local-checks.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/local-browser-summary.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/local-visual-summary.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/source-comparison.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/05-local-recovery-audit.md link evidence/issue37/protection-before-push.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../scripts/static-demo-readiness.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/build-inventory.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../scripts/static-demo-audit-lib.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../scripts/static-demo-audit.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/summary.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/font-observation.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../prototypes/05f/src/index.css",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../scripts/static-demo-browser.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/summary.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../.github/workflows/developer-docs.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../.github/workflows/ci.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/c12-local-summary.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link ../../.github/workflows/static-demo-readiness.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/06-static-demo-release-readiness.md link evidence/issue41/protected-files.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link ../../scripts/static-host-fixture.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link ../../scripts/static-demo-audit-lib.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link ../../scripts/static-demo-audit.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link ../../prototypes/05f/src/index.css",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link evidence/issue43/font-license-inventory.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link ../../.github/workflows/static-demo-readiness.yml",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/07-static-host-policy-readiness.md link evidence/issue43/protected-files.json",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/08-static-demo-publishing-options.md link 03-codex-delivery-standard.md",
+      "status": "PASS"
+    },
+    {
+      "name": "docs/current/08-static-demo-publishing-options.md link ../developer/security-and-operations.md",
+      "status": "PASS"
+    },
+    {
+      "name": ".github/pull_request_template.md link ../docs/developer/development-and-testing.md",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog nonempty unique IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B01 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B02 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B03 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B04 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B05 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B06 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B07 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B08 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B09 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B10 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B11 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B12 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B13 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B14 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B15 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B16 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B17 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B18 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B19 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "backlog B20 ten complete columns",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 已批准未施工",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 部分开发",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 仅 Mock",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 延期",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 取消",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 被替代",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 待决定",
+      "status": "PASS"
+    },
+    {
+      "name": "status vocabulary 未验证",
+      "status": "PASS"
+    },
+    {
+      "name": "U07 closure documented",
+      "status": "PASS"
+    },
+    {
+      "name": "U11 closure documented",
+      "status": "PASS"
+    },
+    {
+      "name": "U26 closure documented",
+      "status": "PASS"
+    },
+    {
+      "name": "database inventory nonempty",
+      "status": "PASS"
+    },
+    {
+      "name": "table users",
+      "status": "PASS"
+    },
+    {
+      "name": "table guest_sources",
+      "status": "PASS"
+    },
+    {
+      "name": "table sessions",
+      "status": "PASS"
+    },
+    {
+      "name": "table states",
+      "status": "PASS"
+    },
+    {
+      "name": "table state_history",
+      "status": "PASS"
+    },
+    {
+      "name": "table operations",
+      "status": "PASS"
+    },
+    {
+      "name": "table quotas",
+      "status": "PASS"
+    },
+    {
+      "name": "table jobs",
+      "status": "PASS"
+    },
+    {
+      "name": "table usage_ledger",
+      "status": "PASS"
+    },
+    {
+      "name": "table parts",
+      "status": "PASS"
+    },
+    {
+      "name": "table provider_costs",
+      "status": "PASS"
+    },
+    {
+      "name": "table provider_cost_details",
+      "status": "PASS"
+    },
+    {
+      "name": "table provider_cost_events",
+      "status": "PASS"
+    },
+    {
+      "name": "table limits",
+      "status": "PASS"
+    },
+    {
+      "name": "table worker_leases",
+      "status": "PASS"
+    },
+    {
+      "name": "table retention_retry",
+      "status": "PASS"
+    },
+    {
+      "name": "table settings",
+      "status": "PASS"
+    },
+    {
+      "name": "table assets",
+      "status": "PASS"
+    },
+    {
+      "name": "environment ENABLE_PAID_PROVIDERS",
+      "status": "PASS"
+    },
+    {
+      "name": "environment MOCK_PROVIDERS",
+      "status": "PASS"
+    },
+    {
+      "name": "environment NODE_ENV",
+      "status": "PASS"
+    },
+    {
+      "name": "environment PUBLIC_ORIGIN",
+      "status": "PASS"
+    },
+    {
+      "name": "environment DATA_DIR",
+      "status": "PASS"
+    },
+    {
+      "name": "environment APIMART_API_KEY",
+      "status": "PASS"
+    },
+    {
+      "name": "environment APIMART_IMAGE_MODEL",
+      "status": "PASS"
+    },
+    {
+      "name": "environment APIMART_COST_UNIT",
+      "status": "PASS"
+    },
+    {
+      "name": "environment DEEPSEEK_API_KEY",
+      "status": "PASS"
+    },
+    {
+      "name": "environment DEEPSEEK_MODEL",
+      "status": "PASS"
+    },
+    {
+      "name": "environment PORT",
+      "status": "PASS"
+    },
+    {
+      "name": "environment APIMART_TIMEOUT_MS",
+      "status": "PASS"
+    },
+    {
+      "name": "environment APIMART_IMAGE_RESERVE_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment DEEPSEEK_OUTPUT_RESERVE_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment ASSET_OWNER_MAX_BYTES",
+      "status": "PASS"
+    },
+    {
+      "name": "environment ASSET_GLOBAL_MAX_BYTES",
+      "status": "PASS"
+    },
+    {
+      "name": "environment DAILY_PROVIDER_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment USER_DAILY_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment MONTHLY_PROVIDER_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment LIFETIME_PROVIDER_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment USER_MONTHLY_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment USER_LIFETIME_BUDGET_MICRO_USD",
+      "status": "PASS"
+    },
+    {
+      "name": "environment PROVIDER_CONCURRENCY",
+      "status": "PASS"
+    },
+    {
+      "name": "environment PROVIDER_REQUESTS_PER_MINUTE",
+      "status": "PASS"
+    },
+    {
+      "name": "Unreleased separated",
+      "status": "PASS"
+    },
+    {
+      "name": "current plan links handbook",
+      "status": "PASS"
+    },
+    {
+      "name": "delivery standard links handbook",
+      "status": "PASS"
+    }
+  ],
+  "scope": "Read-only document presence, local file links and source inventory; not semantic review, external URL availability, heading-anchor validation or product tests."
+}

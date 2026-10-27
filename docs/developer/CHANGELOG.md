@@ -8,6 +8,8 @@
 
 ### Added
 
+- Render实际部署尝试记录：GitHub已授权，但Blueprint及普通Static Site均被绑卡验证阻断；遵守不绑卡限制停止，无公网发布。见[报告](../current/12-render-deployment-blocker.md)。
+
 - Issue#51：Netlify账号封禁后改用Render Free Static Sites，新增Blueprint零付费静态部署候选、免费CI预检与版本化步骤；尚未取得真实Render域名，**未正式发布**。
 
 

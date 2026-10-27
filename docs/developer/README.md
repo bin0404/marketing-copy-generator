@@ -39,3 +39,5 @@
 ## 最新发布候选（2026-10-27）
 
 [Render Free静态免费Mock部署准备](../current/11-render-free-demo-deployment.md)是当前候选（Issue#51）；Netlify账号被封禁后不再使用PR#50的配置。源代码仍为private、原05F/V15和Google Fonts不变。Render未获得任何实际URL，尚不能标为已发布。
+
+最新实操：[Render付款验证阻断](../current/12-render-deployment-blocker.md)。GitHub授权已完成，两个创建入口仍要求绑卡；按用户零费用且不绑卡要求停止，网站未上线。

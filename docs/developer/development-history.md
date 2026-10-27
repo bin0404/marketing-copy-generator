@@ -69,3 +69,7 @@ Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44�
 ## 2026-10-27：Issue#51 Render免费部署替代阶段
 
 用户反馈Netlify封禁。为避免将废弃Netlify配置带入新站点，当前以PR#46 HEAD `a16d11f91d9073228ec2f10298a560383c4771f3`为精确父提交，另建`deploy/05f-render-free-demo`及独立Draft PR；原[PR#50](https://github.com/bin0404/marketing-copy-generator/pull/50)未合并，仅历史留存。新增`render.yaml`、静态预检/安全头与操作说明，最终SHA见本PR元数据，下批再冻结写入。**当前没有真实Render站点地址，不能记录为发布完成。**
+
+## 2026-10-27：Render 实际创建尝试
+
+PR52候选Commit `a27390abd172562de1d0046cfa088748976bc387` / tree `2828c5c208560c25d0bfc79eb006e85dd0b44e4a` 已审。实际GitHub授权后，Blueprint绑卡阻断；用户追加批准普通Static Site，但同样返回need_payment_info。没有实际部署SHA/域名或发布版本。报告独立分支audit/05f-render-deployment-blocker，最终提交见该分支/PR元数据；原PR52和main不改。
