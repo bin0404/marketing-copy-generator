@@ -77,3 +77,7 @@ Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44�
 ## 2026-10-27：Issue #58（未公开）
 
 PR57精确提交 `4b33efcbb00b66b3f2bcfe3b44886aea2f8c6f2d`、tree `0ab9c3f034ebe0f9dcdb273c3b3033f1bd9d158c` 已通过 [独立审核](https://github.com/bin0404/marketing-copy-generator/pull/57#pullrequestreview-5661449282)。本批新隔离分支 `audit/05f-sites-mock-risk` 堆叠其 `audit/05f-sites-native-headers`，仅测试/CI/报告及证据变更，产品五文件与部署历史一致；[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)待本批独立审核。最终SHA/tree和实际CI以本批Draft PR元数据为准。无合并/发布；本轮Sites查询NOT_FOUND，最后确认的owner-only状态来自前批，不能写成本轮已实时确认。
+
+## 2026-10-27 Issue #60 原 Sites 接管核查
+
+基于 PR59 `c0d3c316aa3fc8b1ab6188e45b8e89d2ebdf463b` / tree `01af4753fd23a9c90cfd2f29e504afc2d61032dc`；PR59 独立审核 5662177374 已通过限定范围。新分支 `audit/05f-sites-account-handoff` 仅文档/证据；精确本轮head/tree由新Draft PR与CI记录。原项目/URL已核实存在，用户手动公开；新连接器仍NOT_FOUND，未接管或部署，无产品发布变化。见[报告](../current/16-sites-account-handoff.md)。

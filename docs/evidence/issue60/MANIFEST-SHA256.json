@@ -1,0 +1,47 @@
+[
+  {
+    "path": "README.md",
+    "size": 972,
+    "sha256": "38bfefd60a05d4b5e1e152bc0c63015c6d2553303a485e43cc7854abf549e7e8"
+  },
+  {
+    "path": "historical-version.json",
+    "size": 661,
+    "sha256": "10637f607f39aa1bccbbeef3bdeb265349ee7427a229c8c7fc264c81a3af503d"
+  },
+  {
+    "path": "local-docs.json",
+    "size": 41966,
+    "sha256": "832e6d1205557e130ac9608f283ca66d03b71b4d9af0d915aa37b24f67a519e8"
+  },
+  {
+    "path": "official-sources.json",
+    "size": 916,
+    "sha256": "90a09a1017657e4f8ff4959a1202ddd68b7c9346b87bb6b79f514edd757daa73"
+  },
+  {
+    "path": "original-site-visible.png",
+    "size": 57392,
+    "sha256": "375230a6fd6d7f72ab37cd87dfc5d421c66cf0c3f57a7cf9b5122d75b96404b6"
+  },
+  {
+    "path": "platform-observations.json",
+    "size": 2795,
+    "sha256": "896752322ac7b36bb3bd77e152856ca498750b6800e90881e687bb1f40fdfa44"
+  },
+  {
+    "path": "protected-tree.json",
+    "size": 67238,
+    "sha256": "3fdd8991ee3adf9ef9112e249d3cfadaa6cbc338019048dc279e793dc3937cf9"
+  },
+  {
+    "path": "settings-project-crop.png",
+    "size": 31807,
+    "sha256": "38fbce4ee448df71e15abfd8eb33c9689ac10c5d2d6d4bee6890d29ec598fb7f"
+  },
+  {
+    "path": "share-audience-crop.png",
+    "size": 9077,
+    "sha256": "0e80350b85f3a4f65106b1ff3038d4dca7c8d9f45e5b03036799358b28d62adb"
+  }
+]

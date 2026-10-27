@@ -45,3 +45,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 ## ADR：Issue #58 将合成演示风险与正式 SaaS 准入分开
 
 用户选择方案B。[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)依据具体攻击语料和真实浏览器结果判断，不能把缺少CSP直接写为已存在XSS，亦不能将未复现漏洞写为全部安全。局部meta只限制base/object/form/referrer；内联脚本反例仍执行，未提供原生头、出网或点击劫持保障。真实Sites挑战未验，因此不应用POC、不重新公开。无HIGH复现时建议仅合成求职展示候选，仍须ChatGPT审核及用户单独接受风险/公开授权。保留原产品与全部历史决定。
+
+## Issue #60：原站优先，公开与编辑分开核实
+
+依据[接管报告](../current/16-sites-account-handoff.md)：不将 NOT_FOUND 当删除，不将 GitHub 可读或网址公开当 Sites 编辑权限。原站个人账户与新连接器身份不同，当前接管 BLOCKED；不为此购买工作空间、迁移或重建。用户手动公开事实单独记录，H01不关闭；新站仅后备方案待批。

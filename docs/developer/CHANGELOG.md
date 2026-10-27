@@ -8,6 +8,8 @@
 
 ### Added
 
+- Issue #60：新增[原 Sites 接管核查](../current/16-sites-account-handoff.md)。原站存在；新连接器无可用编辑权限；用户手动公开已记录，H01保留，无产品或Sites写入，后备重建待批。
+
 - Issue #58：新增纯静态Mock输入/存储/导出/权限安全测试、七页像素对比和仅localhost的部分meta POC，未复现HIGH；产品与Sites发布不变，H01未关闭，当前Sites权限无法重新确认。见[专项报告](../current/15-sites-public-demo-risk-assessment.md)。
 
 - Issue #56：补充 Sites 原生安全头、平台挑战兼容性、当前 Pro 托管权益核查及脱敏设置证据。当前仍仅所有者可见，H01 未关闭；产品、视觉、部署和访问权限未变。见[核查报告](../current/14-sites-native-security-and-cost.md)。
