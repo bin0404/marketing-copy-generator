@@ -49,3 +49,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 ## Issue #60：原站优先，公开与编辑分开核实
 
 依据[接管报告](../current/16-sites-account-handoff.md)：不将 NOT_FOUND 当删除，不将 GitHub 可读或网址公开当 Sites 编辑权限。原站个人账户与新连接器身份不同，当前接管 BLOCKED；不为此购买工作空间、迁移或重建。用户手动公开事实单独记录，H01不关闭；新站仅后备方案待批。
+
+## Issue #62：匿名实测与正式上线分层
+
+[本轮决定](../current/17-sites-anonymous-public-acceptance.md)：以空Cookie/存储上下文验证原公开URL，不用owner会话替代；以实际响应体比较来源，HTML平台注入单独记录；功能15项通过与H01四项失败同时成立。保持原站/受众/视觉/历史PR，不为验收接管或重建。

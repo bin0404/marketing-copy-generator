@@ -51,3 +51,7 @@
 ## 最新核查（2026-10-27，Issue #60）
 
 PR59 已通过[限定范围独立审核](https://github.com/bin0404/marketing-copy-generator/pull/59#pullrequestreview-5662177374)。[原站接管核查](../current/16-sites-account-handoff.md)：原站存在；新连接器接管受阻。当前公开状态来自用户手动操作，未修复 H01；原站版本尚不能重新读取。上文 owner-only/UNKNOWN 为历史时点。
+
+## 最新核查（2026-10-27，Issue #62）
+
+PR61已通过[独立审核](https://github.com/bin0404/marketing-copy-generator/pull/61#pullrequestreview-5662434788)，接管仍BLOCKED。[匿名公网验收](../current/17-sites-anonymous-public-acceptance.md)通过15项主要功能/访问测试；H01四头缺失，部署元数据等3项暂缓。原站可用于限定合成Mock展示，不代表正式安全上线。没有站点/产品变更。

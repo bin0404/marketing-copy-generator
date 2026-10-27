@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-27T05:19:21.651Z",
+  "status": 200,
+  "anonymous": true,
+  "initialProfileImported": false,
+  "originalSha256": "d19191d0c00b745e68138fe9d8b9d6eac233ee4a648b7f13ae234dc399680730",
+  "receivedSha256": "15f30bdd3129cb6879cdf6ff43792cdc8646aaced691e4233cb92db5241f89fa",
+  "originalBytes": 949,
+  "receivedBytes": 1887,
+  "commonPrefixCharacters": 934,
+  "commonSuffixCharacters": 15,
+  "originalMiddleBytes": 0,
+  "extraBytes": 938,
+  "originalIsExactSubsequenceWithOneInsertion": true,
+  "insertedScriptTagCount": 0,
+  "containsChallengePlatformPath": true,
+  "containsChallengeParametersMarker": true,
+  "challengeRequests": [
+    {
+      "method": "GET",
+      "type": "script",
+      "path": "/cdn-cgi/challenge-platform/scripts/[platform-script]"
+    },
+    {
+      "method": "GET",
+      "type": "script",
+      "path": "/cdn-cgi/challenge-platform/scripts/[platform-script]"
+    }
+  ],
+  "blockedHosts": [],
+  "interpretation": "Byte comparison: whether historical 949-byte HTML is preserved with one insertion. Platform origin inferred from same-origin challenge markers and requests; not an authoritative deployment ID. Inserted script contents and tokens are not saved."
+}

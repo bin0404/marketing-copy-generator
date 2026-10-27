@@ -121,3 +121,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 ## Issue #60 权限维护边界
 
 [接管核查](../current/16-sites-account-handoff.md)已找到原站；用户手动公开不代表H01修复或新账号编辑授权。新连接器无项目/版本读取能力，个人站点外部邮箱分享仅授予查看。未改安全头、产品、部署或受众。后备方案必须另批且零新增购买。
+
+## Issue #62 最新匿名响应证据
+
+[真实匿名验收](../current/17-sites-anonymous-public-acceptance.md)观察到原站实际HTTP200、有限API GET与审计空POST真实404、无业务API或收费供应商请求。仍缺CSP/XFO/nosniff/Referrer-Policy；平台验证脚本与XHR正常存在，不得以客户端测试拦截器冒充线上安全策略。仅合成Mock适用；新账号编辑权限未解决。
