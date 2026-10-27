@@ -81,3 +81,7 @@ PR57精确提交 `4b33efcbb00b66b3f2bcfe3b44886aea2f8c6f2d`、tree `0ab9c3f034eb
 ## 2026-10-27 Issue #60 原 Sites 接管核查
 
 基于 PR59 `c0d3c316aa3fc8b1ab6188e45b8e89d2ebdf463b` / tree `01af4753fd23a9c90cfd2f29e504afc2d61032dc`；PR59 独立审核 5662177374 已通过限定范围。新分支 `audit/05f-sites-account-handoff` 仅文档/证据；精确本轮head/tree由新Draft PR与CI记录。原项目/URL已核实存在，用户手动公开；新连接器仍NOT_FOUND，未接管或部署，无产品发布变化。见[报告](../current/16-sites-account-handoff.md)。
+
+## 2026-10-27 Issue #62 真实匿名公网验收
+
+基于已审PR61 `443b63a2df279323b75ead265e6745ce49ee0b40` / tree `97c8c8eb35bc89bfa6417ccdb0333b01943bb5b6`，新分支 `audit/05f-public-anonymous-acceptance`。本地匿名Chromium15项通过、4安全头FAIL、3 DEFERRED，内容四资源一致/HTML平台插入，不取得Sites后台版本。新报告SHA/tree由Draft PR及CI冻结；无发布/权限/产品更改，详见[报告](../current/17-sites-anonymous-public-acceptance.md)。

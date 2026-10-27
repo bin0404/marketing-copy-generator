@@ -165,3 +165,7 @@ PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐�
 ## Issue #60 原站接管现状
 
 [原站接管核查](16-sites-account-handoff.md)：原 ID/URL 存在；新 Sites 连接器仍无可用编辑权限。原所有者个人账户，尚无共同工作空间证据。用户在核查期间手动公开，当前 UI 已显示公开；Codex 未修改受众，H01未修复。本轮仅文档，后备重建必须另批。
+
+## Issue #62 原站匿名公网验收
+
+[匿名验收报告](17-sites-anonymous-public-acceptance.md)：全新未登录Chromium完成首页、七页及主要Mock功能，15项通过；4个HTTP安全头仍缺失，3项明确暂缓。可作为合成静态Mock面试演示，不是正式SaaS。原站未变，未重新部署；接管仍受阻。

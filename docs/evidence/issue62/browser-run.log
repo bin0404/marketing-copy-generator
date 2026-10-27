@@ -1,0 +1,15 @@
+PASS S00 anonymous homepage opens without ChatGPT login
+PASS S01 seven hash routes, refresh, back and forward on actual static bundle
+PASS S02 login navigation does not authenticate; optional inputs discarded on confirmation
+PASS S03 professional and merchant require selection and confirmation; prices unchanged
+PASS S04 advanced Mock image equals committed fixed PNG, no real image API
+PASS S05 copy and marketing solution return explicitly fixed Mock content
+PASS S06 logout restores guest and revokes advanced Mock
+PASS S07 P02 actual UI add survives refresh and a new tab, isolated new profile stays empty
+PASS S08 P03 actual UI new brand survives refresh and a new tab
+PASS S09 no application API/provider/payment requests or runtime errors
+PASS S10 fresh independent context does not inherit P03 drafts or membership
+PASS S11 Google Fonts loads in actual anonymous browser
+PASS S12 static assets compare with historical five-file manifest
+PASS S13 finite harmless API and missing-path GET/POST do not return application success
+PASS S14 final runtime and network log remains free of real business APIs

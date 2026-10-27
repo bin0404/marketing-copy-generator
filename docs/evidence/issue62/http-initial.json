@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-27T05:09:42.710851+00:00",
+  "client": "Python urllib, no cookie jar or credentials",
+  "requestedUrl": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site/",
+  "responseUrl": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site/",
+  "status": 200,
+  "bytes": 1887,
+  "sha256": "193f1186e60153d8130c241f067515e67e0f82e8a9bc2a4c9447baece759b6ea",
+  "headers": {
+    "content-type": "text/html",
+    "cache-control": "public, max-age=0, must-revalidate",
+    "server": "cloudflare"
+  },
+  "note": "Not browser access evidence. No response body, cookies or challenge tokens saved."
+}

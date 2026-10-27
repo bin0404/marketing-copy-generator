@@ -50,3 +50,7 @@
 ## 正式发布
 
 尚无。只有获准合并、发布并核实tag、Release、部署对象后，才从Unreleased移出对应条目，记录真实版本、日期、Commit/tree和发布证据；不得一次把全部Draft历史标为上线。后续若只做文档修订，在Unreleased准确记文档范围，不伪造用户功能变化。
+
+## 2026-10-27 Issue #62 验收记录（非新部署）
+
+新增[匿名公网验收](../current/17-sites-anonymous-public-acceptance.md)及脱敏脚本、截图、HTTP/资源哈希证据；15项通过，H01四项失败。用户此前手动公开后首次本轮完整匿名交互核查；没有新增产品功能或部署，仍Unreleased技术主链。
