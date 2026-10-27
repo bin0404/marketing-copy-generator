@@ -8,6 +8,8 @@
 
 ### Added
 
+- Issue #64：新增[90秒/5分钟云笔工坊AI求职演示与用户使用说明](../current/18-interview-demo-and-user-guide.md)、功能真实性矩阵与10个面试问答。仅Docs-only资料，未改Sites、05F产品或API/支付，不构成正式Release或B18完整教学视频。
+
 - Issue #60：新增[原 Sites 接管核查](../current/16-sites-account-handoff.md)。原站存在；新连接器无可用编辑权限；用户手动公开已记录，H01保留，无产品或Sites写入，后备重建待批。
 
 - Issue #58：新增纯静态Mock输入/存储/导出/权限安全测试、七页像素对比和仅localhost的部分meta POC，未复现HIGH；产品与Sites发布不变，H01未关闭，当前Sites权限无法重新确认。见[专项报告](../current/15-sites-public-demo-risk-assessment.md)。

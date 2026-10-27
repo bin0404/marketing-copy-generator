@@ -85,3 +85,7 @@ PR57精确提交 `4b33efcbb00b66b3f2bcfe3b44886aea2f8c6f2d`、tree `0ab9c3f034eb
 ## 2026-10-27 Issue #62 真实匿名公网验收
 
 基于已审PR61 `443b63a2df279323b75ead265e6745ce49ee0b40` / tree `97c8c8eb35bc89bfa6417ccdb0333b01943bb5b6`，新分支 `audit/05f-public-anonymous-acceptance`。本地匿名Chromium15项通过、4安全头FAIL、3 DEFERRED，内容四资源一致/HTML平台插入，不取得Sites后台版本。新报告SHA/tree由Draft PR及CI冻结；无发布/权限/产品更改，详见[报告](../current/17-sites-anonymous-public-acceptance.md)。
+
+## 2026-10-27 Issue #64｜下一阶段求职展示文档包（无产品／站点发布）
+
+在[PR #63](https://github.com/bin0404/marketing-copy-generator/pull/63) head `b72193b727eb063b3a45d935c90e1624d6ff27f9`基础上建立新隔离Docs-only分支，不更改05F产品、旧D/main、历史Draft或Sites。新增[18 求职演示与用户说明](../current/18-interview-demo-and-user-guide.md)，对应[Issue64](https://github.com/bin0404/marketing-copy-generator/issues/64)；PR最终SHA/tree和CI以GitHub实际交付记录为准。此处只是文档里程碑，不冒充B18完整产品内教程或正式Release。四HTTP头缺口、仅Mock、原Codex账户编辑受阻保留。

@@ -125,3 +125,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 ## Issue #62 最新匿名响应证据
 
 [真实匿名验收](../current/17-sites-anonymous-public-acceptance.md)观察到原站实际HTTP200、有限API GET与审计空POST真实404、无业务API或收费供应商请求。仍缺CSP/XFO/nosniff/Referrer-Policy；平台验证脚本与XHR正常存在，不得以客户端测试拦截器冒充线上安全策略。仅合成Mock适用；新账号编辑权限未解决。
+
+## 求职演示资料使用边界（Issue #64）
+
+现有云笔工坊AI已通过2026-10-27的[Issue62匿名公网功能验收](../current/17-sites-anonymous-public-acceptance.md)，但真站Document缺CSP/XFO/nosniff/Referrer-Policy四项安全头，真实身份/支付/AI未启用。新制作[求职展示说明](../current/18-interview-demo-and-user-guide.md)只能供**合成数据静态Mock**使用，明确禁止访客输入真实客户/经营/密码/API密钥。没有必要以写文档为由再次访问Site设置或启用收费API；页面内help/video依旧没有获得本轮施工授权。用户本人决定暂不操作。

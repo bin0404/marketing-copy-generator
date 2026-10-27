@@ -55,3 +55,7 @@ PR59 已通过[限定范围独立审核](https://github.com/bin0404/marketing-co
 ## 最新核查（2026-10-27，Issue #62）
 
 PR61已通过[独立审核](https://github.com/bin0404/marketing-copy-generator/pull/61#pullrequestreview-5662434788)，接管仍BLOCKED。[匿名公网验收](../current/17-sites-anonymous-public-acceptance.md)通过15项主要功能/访问测试；H01四头缺失，部署元数据等3项暂缓。原站可用于限定合成Mock展示，不代表正式安全上线。没有站点/产品变更。
+
+## Phase F｜求职作品集与试用说明（Issue #64）
+
+[云笔工坊AI求职演示与用户使用说明](../current/18-interview-demo-and-user-guide.md)包含90秒短讲、5分钟匿名静态Mock导览、用户安全提醒、真实能力矩阵和10个面试问答；只根据已审核05F现行方案、Issue58安全测试及Issue62匿名公网验收整理。**这是不触碰网站的Docs-only制作，不能把帮助入口/视频或者真实收费AI写成已经开发。** 用户本轮不需登录或完成任何Site操作。

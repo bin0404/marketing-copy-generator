@@ -169,3 +169,7 @@ PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐�
 ## Issue #62 原站匿名公网验收
 
 [匿名验收报告](17-sites-anonymous-public-acceptance.md)：全新未登录Chromium完成首页、七页及主要Mock功能，15项通过；4个HTTP安全头仍缺失，3项明确暂缓。可作为合成静态Mock面试演示，不是正式SaaS。原站未变，未重新部署；接管仍受阻。
+
+## Issue #64：求职展示文档包（不修改网站，2026-10-27）
+
+用户决定当前暂不亲自操作账号或网站，下一阶段优先复用已通过[PR63独立审核](https://github.com/bin0404/marketing-copy-generator/pull/63#pullrequestreview-5662681910)的静态公开演示，制作[90秒／5分钟求职导览、功能真实性矩阵与面试问答](18-interview-demo-and-user-guide.md)。这属于纯文档工作，不等于现有Site版本变化或B18全部用户教程/视频完成。四项HTTP安全头H01缺失及当前仅Mock、真实AI/支付延期结论保持有效。
