@@ -47,3 +47,7 @@
 - 本批GitHub Draft PR、精确SHA/tree、CI真实日志及开发手册才是已验收的范围；Node测试能证明静态构建文件形状和配置字段，**不等于真实Render站点及蓝图服务器侧安全验收**。
 - 如有失败，优先在Render内停止或撤销该独立静态站点/Blueprint；不要修改旧GitHub PR/main、不删除历史工作区或改Figma。若无可用免费Render账号或遭遇平台审核阻断，应停止并报告原因，不试图绕过封禁/欺诈识别。
 - 另外的Firebase Hosting Spark免费方案可作为未来备用，但本轮只采用Render以减少账号和脚本切换成本；任何未来迁移也必须重新核实官方政策和无付费承诺。
+
+## 2026-10-27 实操更新：当前账号被付款验证阻断
+
+GitHub已授权，Hobby与无卡状态已核对；Blueprint和经用户追加批准的普通Static Site均要求绑卡，后者返回need_payment_info。未提交卡信息、没有公网网址；详见[实际阻断报告](12-render-deployment-blocker.md)。此前准备方案不等于免卡创建成功。

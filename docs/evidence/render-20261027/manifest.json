@@ -1,0 +1,40 @@
+{
+  "source_commit": "a27390abd172562de1d0046cfa088748976bc387",
+  "files": [
+    {
+      "path": "billing-after-charges.png",
+      "size": 330387,
+      "sha256": "924f935214aeed57010e5ddb385f68e8c34ea353ffe9ae294be66c4383b12e0c"
+    },
+    {
+      "path": "billing-before.png",
+      "size": 312277,
+      "sha256": "613e462545ec62f7e758e67f537f2c00a311b118a00eee6dc2865b1e2089e479"
+    },
+    {
+      "path": "blueprint-card-required.png",
+      "size": 215406,
+      "sha256": "457fa1a34b608df86fef53bb3675250e0805e90d5816e18bed661ef2616a928e"
+    },
+    {
+      "path": "developer-docs.json",
+      "size": 32255,
+      "sha256": "f65fa594de601fb77e8625276dfe7f84ae2498cd808b7b574032203dfaa0f96b"
+    },
+    {
+      "path": "no-active-services.png",
+      "size": 252065,
+      "sha256": "c521b90fc02d0f4c8ba67fd6d246ebaf911e1930e290897f493caaac12d72c10"
+    },
+    {
+      "path": "render-config.tap",
+      "size": 350,
+      "sha256": "57a50a42dfd5647f373a8fd34f3d499c0c2292df98861fb43690456d778ead16"
+    },
+    {
+      "path": "static-site-card-required.png",
+      "size": 275042,
+      "sha256": "d573100ae74bf653602a0cd44177039a2eac65fded68671155483588d0338f73"
+    }
+  ]
+}
