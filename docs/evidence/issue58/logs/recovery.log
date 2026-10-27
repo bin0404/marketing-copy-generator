@@ -1,0 +1,20 @@
+PASS S01 seed, manual add and reload are identical including totals
+PASS S02 reload update/delete and ID uniqueness
+PASS S03 new category/product import is atomic and repeat import is idempotent
+PASS S04 closed days/brief survive and new sale unsets zero mark
+PASS S05 cross-module concurrent adds retain every row
+PASS B01 full brand/version/history/P01 survive reload
+PASS B02 rename keeps immutable bound history; restore and draft survive
+PASS B03 publish with switch atomically updates P01; delete atomically clears it
+PASS B04 concurrent creation and draft edits retain unrelated brands
+PASS P01 rejected writes leave durable payload unchanged and return failure
+PASS P02 nested corruption/dangling refs/schema/revision are rejected without deleting raw data
+PASS P03 size boundary/read denial/no Web Locks fail closed
+PASS P04 rollback/missing key cannot overwrite previously observed durable state
+PASS P05 legacy summaries preserved; detached history is explicit and new ghost links refused
+PASS Q01 service and current Mock agree at Beijing day/month boundaries for all four tiers
+PASS Q02 current Mock actual execution and fresh executor preserve same month then reset
+PASS Q03 legacy migration anchors existing usage without clearing it
+PASS Q04 service SQLite reopening preserves free/pro/merchant monthly usage across days
+PASS Q05 legacy failed reset persistence retains old usage; corrected quota label is monthly
+TOTAL 19 PASS 19

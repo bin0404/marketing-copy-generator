@@ -157,3 +157,7 @@ PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐�
 ## 最新核查：Issue #56（2026-10-27）
 
 [14 Sites 原生安全与费用](14-sites-native-security-and-cost.md)：PR55 部署/演示证据已独立通过，公开安全仍未通过。站点继续 owner-only，H01 原生头能力未获确认；当前 Pro 包含托管依据已核实，专属余量与未来费用未知。仅文档研究，不改变现行视觉、业务、会员政策或启用正式服务。
+
+## Issue #58 当前安全评估边界
+
+[15 纯静态Mock公开安全专项](15-sites-public-demo-risk-assessment.md)：用户选择方案B，仅审计和localhost部分meta实验。未复现HIGH，产品/视觉不变；不启用正式认证、支付、供应商、真实数据或公开访问。是否接受剩余风险由ChatGPT独立审核后交用户决定。

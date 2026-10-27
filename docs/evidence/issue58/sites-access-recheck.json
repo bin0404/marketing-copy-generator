@@ -1,0 +1,12 @@
+{
+  "checkedOn": "2026-10-27",
+  "operation": "Sites get_site read-only",
+  "projectId": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d",
+  "result": "NOT_FOUND",
+  "message": "SitesConnectorError: Sites project not found",
+  "currentAccessVerified": false,
+  "lastVerifiedEvidence": "docs/evidence/issue56/sites-status.json",
+  "lastVerifiedMode": "custom owner-only revision 3",
+  "mutationsPerformed": 0,
+  "interpretation": "Current connector could not resolve this project. Does not prove deletion or public/private state. No Site changes were made."
+}

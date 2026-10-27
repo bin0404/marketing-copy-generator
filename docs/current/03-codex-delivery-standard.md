@@ -80,3 +80,5 @@ ChatGPT独立审核产品决定及证据；GitHub管理Issue/Draft PR/CI；Codex
 最新部署验收索引：[Issue #54 Sites 实操与公开准入](13-chatgpt-sites-deployment-audit.md)。实际部署与公开安全通过分别记录，不能以返回URL替代验收。
 
 现行追加索引：[14 Sites 原生安全头与套餐权益核查](14-sites-native-security-and-cost.md)。Issue56仅文档/证据 Draft PR，当前站点保持仅所有者可见；报告与免费 CI 经 GitHub 交付，不需重复上传完整 ZIP。
+
+最新专项索引：[15 Sites 纯静态Mock安全专项](15-sites-public-demo-risk-assessment.md)。只通过新堆叠Draft PR、精确SHA/tree和原始CI交付，不要求重复上传完整ZIP；不得将局部meta实验视为H01关闭或重新公开授权。

@@ -43,3 +43,7 @@
 ## 当前核查状态（2026-10-27，Issue #56）
 
 [Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)：PR #55 的部署/演示证据已通过独立审核，公开安全仍 NO-GO。当前仅所有者可见；未找到已验证的原生静态安全头入口，平台整体能力 UNKNOWN。官方已明确当前 Pro 包含托管，精确额度与未来收费未知。本轮只读研究和文档交付，不改产品、不部署。
+
+## 最新核查（2026-10-27，Issue #58）
+
+[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)：基于已审核 PR57；本地20项安全检查和七页对照通过，未复现HIGH，产品不变。H01未关闭，当前Sites只读查询NOT_FOUND，最近已验证owner-only不等于本轮复核成功；不重新公开。独立审核尚待完成。

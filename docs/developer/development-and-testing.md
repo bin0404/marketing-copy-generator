@@ -68,3 +68,7 @@ Issue43新增命令：先在根运行 `node scripts/static-demo-readiness.mjs`�
 交付包含 Draft PR、完整 Commit/tree SHA、冻结到 SHA 的手册／审计入口、每个 CI run 和 artifact；敏感本机历史清单不上传。只提交白名单脱敏证据；不要让 Cookie、Key、密码、真实数据库或个人信息进入文档/日志。完整 ZIP 可留本机，不要求用户重复传包。
 
 回退以新提交 `git revert <本批提交>` 为原则；Issue43仅测试设施／CI／文档，不涉及数据库恢复。堆叠分支撤回某层要先分析后续依赖，未经批准不改旧 PR base、强推或 reset 用户文件。恢复数据另见 [安全与运维](security-and-operations.md)。
+
+## Issue #58 专项复测
+
+先运行 `node scripts/static-demo-readiness.mjs`，再运行 `node --import ./prototypes/05f/tests/ci-network-guard.mjs --import ./prototypes/05f/tests/register.mjs scripts/static-demo-security.mjs`。默认离线19项，`S58_ONLINE_FONTS=true`只额外允许原Google Fonts域并执行第20项；不访问Sites。[Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)说明阳性对照、有限语料和POC边界，静态CI上传safe-artifact，不修改原C12套件或产品。

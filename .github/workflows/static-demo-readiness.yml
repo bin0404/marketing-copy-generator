@@ -61,6 +61,10 @@ jobs:
           set -euo pipefail
           node --test scripts/static-demo-audit.test.mjs
           APIMART_API_KEY=SYNTHETIC43 DEEPSEEK_API_KEY=SYNTHETIC43 VITE_SECRET=SYNTHETIC43 node scripts/static-demo-readiness.mjs
+      - name: Issue58 synthetic XSS storage export and partial meta checks
+        run: |
+          set -euo pipefail
+          node --import ./prototypes/05f/tests/ci-network-guard.mjs --import ./prototypes/05f/tests/register.mjs scripts/static-demo-security.mjs | tee prototypes/05f/evidence/static-regression/issue58-security.log
       - name: Independent localhost host policy and CSP browser regression
         run: node scripts/static-host-readiness.mjs
       - name: Reuse existing C12 driver without changing suites
@@ -79,6 +83,7 @@ jobs:
           path: |
             prototypes/05f/evidence/static-readiness/safe-artifact/
             prototypes/05f/evidence/static-host/safe-artifact/
+            prototypes/05f/evidence/static-security/safe-artifact/
             prototypes/05f/evidence/static-regression/
             prototypes/05f/evidence/ci-e2e/safe-artifact/
           retention-days: 7
