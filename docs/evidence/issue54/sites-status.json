@@ -1,0 +1,40 @@
+{
+  "author": "李斌",
+  "project_id": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d",
+  "version_id": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d~appgver_bc1ce6454408819188111b9b6baebae1",
+  "version_number": 1,
+  "deployment_id": "appgdep_6adffcd56b508191b67f5b97eca3db87",
+  "deployment_status": "succeeded",
+  "url": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site",
+  "source_commit": "a16d11f91d9073228ec2f10298a560383c4771f3",
+  "source_tree": "336ee76fee69eb1d6125c265e856be823b3b513f",
+  "sites_commit": "4083b1e32c21399ee16de4f6686a91113ef964ee",
+  "sites_tree": "5a1dcd84784d2f295122fc6da5974fe4913bf25f",
+  "access_history": [
+    {
+      "revision": 1,
+      "access": "owner-private"
+    },
+    {
+      "revision": 2,
+      "access": "public",
+      "time_utc": "2026-10-27T01:23:56.081999+00:00"
+    },
+    {
+      "revision": 3,
+      "access": "custom owner only",
+      "reason": "Missing security headers; public acceptance gate incomplete"
+    }
+  ],
+  "final_owner_count": 1,
+  "final_external_visitors": 0,
+  "plan_observed": "Pro",
+  "codex_weekly_remaining_percent_observed": 17,
+  "extra_credit_balance_observed": 0,
+  "sites_remaining_hosting_quota": "NOT EXPOSED by available tool / inspected usage page",
+  "additional_purchase": false,
+  "auto_recharge_enabled_by_task": false,
+  "billing_claim": "No purchase/upgrade/card/recharge initiated. Sites-specific consumption and monetary ledger not exposed; do not infer permanent free or unlimited hosting.",
+  "status": "DEPLOYED PRIVATE; PUBLIC RELEASE BLOCKED",
+  "source_upload_scope": "Only five unchanged built assets plus hosting manifest; provenance outside public dist; no GitHub history or backend."
+}

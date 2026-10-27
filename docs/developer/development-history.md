@@ -65,3 +65,7 @@ Issue43新隔离分支 `audit/05f-static-host-policy`，base为 `audit/05f-stati
 Issue45在全新隔离克隆建立 `docs/05f-publishing-options`，base为PR44分支 `audit/05f-static-host-policy`。只新增[08决策报告](../current/08-static-demo-publishing-options.md)并同步现行索引、手册入口、运维清单、CHANGELOG、BACKLOG B12/B16和D16，所有产品/测试/CI/依赖不变。最终本批PR/Commit/tree与实际文档CI运行见新Draft PR元数据，不在文件中循环自引用。本轮尚待独立审核，不记录正式版本号。
 
 2026-10-26开工核对21个旧PR仍Draft/open/unmerged、26个原远端head和main保持快照，Release/tag为空。历史30工作区及119验收文件/2链接保留。依赖顺序在上文15层之后为PR40→42→44→本批；这里只记录祖先关系，不授权合并或重新进行模拟合并。
+
+## 2026-10-27：Issue #54 ChatGPT Sites
+
+基于 PR #46 Commit `a16d11f91d9073228ec2f10298a560383c4771f3` / tree `336ee76fee69eb1d6125c265e856be823b3b513f`，在独立克隆复用5个原静态文件。Sites来源提交 `4083b1e32c21399ee16de4f6686a91113ef964ee` 为其独立产物仓库提交，不是重写 GitHub 原历史。第1版真实部署成功，公开验收发现安全头缺口后恢复私有。GitHub报告分支 `deploy/05f-chatgpt-sites` 仅改文档/证据，最终SHA见本轮Draft PR；不合并或改动旧PR。详见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。

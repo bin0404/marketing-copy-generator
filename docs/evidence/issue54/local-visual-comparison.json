@@ -1,0 +1,54 @@
+{
+  "scope": "Local baseline dist versus byte-identical Sites candidate dist; same IAB viewport with reduced-motion media. Not cloud validation.",
+  "comparisons": [
+    {
+      "baseline": "baseline-fusion-account.jpg",
+      "candidate": "sites-fusion-account.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "f2c51e9ac4f332931cb6272458a6bb0c11d314a99e1c21c82c49e85a4d58d6e6",
+      "candidate_sha256": "f2c51e9ac4f332931cb6272458a6bb0c11d314a99e1c21c82c49e85a4d58d6e6"
+    },
+    {
+      "baseline": "baseline-fusion-analytics.jpg",
+      "candidate": "sites-fusion-analytics.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "c09facfb5c06bb5a037f3786aa670a0380feaea7b8133edff0e498e8b5922b7e",
+      "candidate_sha256": "c09facfb5c06bb5a037f3786aa670a0380feaea7b8133edff0e498e8b5922b7e"
+    },
+    {
+      "baseline": "baseline-fusion-brand.jpg",
+      "candidate": "sites-fusion-brand.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "a37b0aa1c357fb1725dadc276faf8666bd9daac01860da3fa1e4bc4929881ba8",
+      "candidate_sha256": "a37b0aa1c357fb1725dadc276faf8666bd9daac01860da3fa1e4bc4929881ba8"
+    },
+    {
+      "baseline": "baseline-fusion-library.jpg",
+      "candidate": "sites-fusion-library.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "891dad087af04b0782bbc3d6bc33c9b7308f8a53feedd35aaf61e68e4eba84c3",
+      "candidate_sha256": "891dad087af04b0782bbc3d6bc33c9b7308f8a53feedd35aaf61e68e4eba84c3"
+    },
+    {
+      "baseline": "baseline-fusion-plans.jpg",
+      "candidate": "sites-fusion-plans.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "d992087e1872f4acdee0b6cf01f7686b99c585b0913a34ceff15bb55ca4869b6",
+      "candidate_sha256": "d992087e1872f4acdee0b6cf01f7686b99c585b0913a34ceff15bb55ca4869b6"
+    },
+    {
+      "baseline": "baseline-fusion-studio.jpg",
+      "candidate": "sites-fusion-studio.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "2d7e271e3cf2fb2be0792a40c8b4a4a37e268d10155c56986b2124cfaafcb1dc",
+      "candidate_sha256": "2d7e271e3cf2fb2be0792a40c8b4a4a37e268d10155c56986b2124cfaafcb1dc"
+    },
+    {
+      "baseline": "baseline-fusion.jpg",
+      "candidate": "sites-fusion.jpg",
+      "identical_bytes": true,
+      "baseline_sha256": "8e7c575eb52b39b683cf77a710fe146b40dcab09d8f1e45f6b63f7c68c96d547",
+      "candidate_sha256": "8e7c575eb52b39b683cf77a710fe146b40dcab09d8f1e45f6b63f7c68c96d547"
+    }
+  ]
+}

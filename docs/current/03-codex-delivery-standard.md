@@ -76,3 +76,5 @@ Issue35 时点原型 U07、U11、U26 的三项 DEFERRED 保留为历史事实；
 ChatGPT独立审核产品决定及证据；GitHub管理Issue/Draft PR/CI；Codex执行本批授权代码、测试和文档；Figma本轮不施工，任何新的可见设计先获用户批准。
 
 交付单个堆叠Draft PR后停止等待ChatGPT审核。审核发现缺陷，按用户授权补修同一PR；核心证据PASS后的下一免费工单由ChatGPT按用户授权安排，不据此自行扩大本批任务。未经单独明确授权，不合并main或PR、不部署、不启用真实认证/验证码/支付/收费供应商、不购买资源、不修改已批准Figma视觉。此前获准的单次推送不扩展为对任意分支、私有证据或外部对象的发布许可。
+
+最新部署验收索引：[Issue #54 Sites 实操与公开准入](13-chatgpt-sites-deployment-audit.md)。实际部署与公开安全通过分别记录，不能以返回URL替代验收。
