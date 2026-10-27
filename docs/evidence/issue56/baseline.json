@@ -1,0 +1,9 @@
+{
+  "baseCommit": "533ff957dbcbfde969df6956204286fe1277bf79",
+  "baseTree": "6942a8fab34e2783e2b940c59e2ccf2dd2651a06",
+  "baseBranch": "deploy/05f-chatgpt-sites",
+  "branch": "audit/05f-sites-native-headers",
+  "mainBefore": "edbaf78ae1281435ac91c5216801f64967222bc5",
+  "baselineWorkspaceTrackedAndUntrackedStatus": "clean",
+  "historyWorkspacesModified": false
+}

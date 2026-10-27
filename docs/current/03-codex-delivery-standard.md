@@ -78,3 +78,5 @@ ChatGPT独立审核产品决定及证据；GitHub管理Issue/Draft PR/CI；Codex
 交付单个堆叠Draft PR后停止等待ChatGPT审核。审核发现缺陷，按用户授权补修同一PR；核心证据PASS后的下一免费工单由ChatGPT按用户授权安排，不据此自行扩大本批任务。未经单独明确授权，不合并main或PR、不部署、不启用真实认证/验证码/支付/收费供应商、不购买资源、不修改已批准Figma视觉。此前获准的单次推送不扩展为对任意分支、私有证据或外部对象的发布许可。
 
 最新部署验收索引：[Issue #54 Sites 实操与公开准入](13-chatgpt-sites-deployment-audit.md)。实际部署与公开安全通过分别记录，不能以返回URL替代验收。
+
+现行追加索引：[14 Sites 原生安全头与套餐权益核查](14-sites-native-security-and-cost.md)。Issue56仅文档/证据 Draft PR，当前站点保持仅所有者可见；报告与免费 CI 经 GitHub 交付，不需重复上传完整 ZIP。

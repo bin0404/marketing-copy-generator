@@ -42,3 +42,7 @@
 ## Issue #54：Sites 公开准入仍受阻
 
 B16 静态演示改用 ChatGPT Sites；Netlify/Render仅保留历史，不继续部署。已实现原样产物保存、私有部署、13 项本地和9项公网测试；公开访问已回退。H01：安全响应头与出网强制隔离缺口；H02：Sites专属余额/计费明细未暴露；H03：缓存再验证差异。最小适配需独立审核，不在本批实现。见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。
+
+## Issue #56 对 H01/H02 的现行判定
+
+[Issue #56 原生安全头与套餐权益核查](../current/14-sites-native-security-and-cost.md)：H01 仍阻断公开；静态 manifest 和当前 UI 无安全头配置入口，整个平台原生支持 UNKNOWN，未实施修复。H02 已补足官方当前 Pro 包含托管依据，不能将额外额度0当成托管耗尽；专属余量/超额规则 UNKNOWN，不再把提供私人账单作为本轮前置条件。H03 自定义缓存能力仍未确认。保持 owner-only，任何再公开须单独批准。

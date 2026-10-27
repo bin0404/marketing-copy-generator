@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-10-27T01:56:05.996Z",
+  "source": "Sites get_site read-only",
+  "id": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d",
+  "status": "active",
+  "version": 1,
+  "url": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site",
+  "mode": "custom",
+  "revision": 3,
+  "owners": 1,
+  "otherUsers": 0,
+  "groups": 0,
+  "externalVisitors": 0,
+  "sourceCredentialRequested": false,
+  "mutationsPerformed": 0
+}
