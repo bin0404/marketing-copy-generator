@@ -53,3 +53,7 @@ Issue #41只检查构建物和回环预览，不对外发布。基于PR40的原�
 ## Issue #62：匿名实测与正式上线分层
 
 [本轮决定](../current/17-sites-anonymous-public-acceptance.md)：以空Cookie/存储上下文验证原公开URL，不用owner会话替代；以实际响应体比较来源，HTML平台注入单独记录；功能15项通过与H01四项失败同时成立。保持原站/受众/视觉/历史PR，不为验收接管或重建。
+
+## Issue #64：下一阶段先服务面试展示与用户说明，暂不动站点
+
+用户明确决定暂时不亲自操作网站/账号并要求继续下一步。鉴于已有[Issue62匿名公网验收](../current/17-sites-anonymous-public-acceptance.md)，优先制作[求职演示与使用说明](../current/18-interview-demo-and-user-guide.md)：90秒、5分钟、有证据的功能真实性矩阵和合成数据保护提醒，**仅Docs**。原Sites已有链接/公开受众不作额外设置，不要求新Codex取得旧Site编辑权，不声称H01被修复，也不启动真实DeepSeek/APIMart、支付、云账户与新收费资源。后续真实产品/用户帮助UI与B07/B08需单独授权，保持已确认05F视觉。
