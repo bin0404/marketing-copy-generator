@@ -8,6 +8,8 @@
 
 ### Added
 
+- Issue #54：保存并实际部署现有05F/V15到Sites；公开安全头核查未通过，已恢复私有。13项本地、9项公网功能检查和七页本地视觉对比通过，未修改产品或视觉。见[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)。
+
 - Issue #45：新增静态托管/字体发布决策包、成本模型和运营批准清单，只读官方资料；没有产品、字体、脚本、CI或部署变化。见[08发布决策](../current/08-static-demo-publishing-options.md)。Issue43/PR44已通过独立审核，仍Draft、未合并、未发布。
 
 - Issue #43：新增仅绑定localhost的静态宿主规则模拟、真实HTTP/CSP/缓存测试及七页同构建视觉对照；只作本地演练，不是生产服务器或部署。详见[托管规则报告](../current/07-static-host-policy-readiness.md)。

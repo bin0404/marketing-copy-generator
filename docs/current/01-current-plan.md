@@ -2,6 +2,8 @@
 
 作者：李斌
 
+**最新状态（Issue #54）**：用户授权改用Sites，不再继续Netlify/Render。现有Mock已真实部署为私有第1版；公开验收安全头缺失，已收回公开。详见[现行Sites实操报告](13-chatgpt-sites-deployment-audit.md)。下文旧阶段“未授权托管”保留历史语境，不否定本次明确授权。
+
 最新决策研究：[Issue #45 静态发布与字体方案](08-static-demo-publishing-options.md)，只研究、不上线。Issue43的[localhost规则](07-static-host-policy-readiness.md)已通过[PR44独立审核](https://github.com/bin0404/marketing-copy-generator/pull/44#pullrequestreview-5654286449)；与PR40/42一样仍未合并、未发布。未批准真实托管、字体变更或后端开通。
 
 开发与维护入口：[开发者手册](../developer/README.md)（Issue #39，基于 PR #38；不改写本文件原有历史基线）。

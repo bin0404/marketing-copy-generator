@@ -1,0 +1,32 @@
+{
+  "author": "李斌",
+  "node": "24.22.0",
+  "pnpm": "10.34.7",
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit",
+    "exit_code": 0,
+    "stdout": "empty on success"
+  },
+  "build": {
+    "command": "VITE_05F_SERVER=false ENABLE_PAID_PROVIDERS=false MOCK_PROVIDERS=false pnpm build",
+    "exit_code": 0
+  },
+  "static_controller": {
+    "command": "EVIDENCE_DIR=... node scripts/static-demo-readiness.mjs",
+    "exit_code": 0,
+    "checks_passed": 13
+  },
+  "public_browser": {
+    "command": "node evidence/public-e2e.mjs",
+    "exit_code": 0,
+    "checks_passed": 9
+  },
+  "visual": {
+    "pairs": 7,
+    "identical": 7,
+    "scope": "local baseline versus Sites candidate; reduced motion"
+  },
+  "backend_regression": "NOT RUN; unchanged backend not deployed",
+  "live_security_headers": "FAIL",
+  "public_release": "BLOCKED; restored owner-only"
+}

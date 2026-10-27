@@ -1,0 +1,9 @@
+PASS S01 seven hash routes, refresh, back and forward on actual static bundle
+PASS S02 login navigation does not authenticate; optional inputs discarded on confirmation
+PASS S03 professional and merchant require selection and confirmation; prices unchanged
+PASS S04 advanced Mock image equals committed fixed PNG, no real image API
+PASS S05 copy and marketing solution return explicitly fixed Mock content
+PASS S06 logout restores guest and revokes advanced Mock
+PASS S07 P02 actual UI add survives refresh and a new tab, isolated new profile stays empty
+PASS S08 P03 actual UI new brand survives refresh and a new tab
+PASS S09 no application API/provider/payment requests or runtime errors

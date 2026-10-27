@@ -35,3 +35,7 @@
 各页提供源码链接。源码路径相对于仓库根目录；命令明确工作目录。任何验证结论标记执行时间、精确 SHA、命令与原始日志；未做的生产验证直接写“未验证”。不把开发历史当产品发布日志，也不把静态像素一致当动画验收。
 
 组织方法参考 [Diátaxis 的四类文档](https://diataxis.fr/)、[arc42 的架构记录框架](https://arc42.org/documentation/) 和 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，按本仓库实际规模裁剪。接口清单是 Markdown 参考，不声称已经维护机器可读 [OpenAPI](https://spec.openapis.org/oas/) 定义。
+
+## 最新实操状态（2026-10-27，Issue #54）
+
+[Issue #54 Sites 实操与公开准入核查](../current/13-chatgpt-sites-deployment-audit.md)：已保存并实际部署第 1 版；短暂公开测试后发现安全响应头缺失，已恢复仅自己可见。静态 Mock 功能通过不等于公开安全准入通过。正式 SaaS、收费 AI、认证和支付仍未启用。

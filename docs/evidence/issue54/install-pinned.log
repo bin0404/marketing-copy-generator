@@ -1,0 +1,25 @@
+Recreating /Users/bin/Documents/ChatGPT/云笔工坊AI/05F-Issue54-Sites-20261027/checkout/prototypes/05f/node_modules
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +51
++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 51, reused 51, downloaded 0, added 51, done
+
+dependencies:
++ react 19.2.4
++ react-dom 19.2.4
++ sharp 0.35.5
+
+devDependencies:
++ @tailwindcss/vite 4.2.2
++ @types/node 22.19.17
++ @types/react 19.2.14
++ @types/react-dom 19.2.3
++ @vitejs/plugin-react 6.0.1
++ oxfmt 0.2.0
++ playwright 1.64.1
++ tailwindcss 4.2.2
++ typescript 5.9.3
++ vite 8.1.6
+
+Done in 360ms using pnpm v10.34.7
