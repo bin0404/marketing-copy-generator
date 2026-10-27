@@ -47,3 +47,7 @@
 ## 最新核查（2026-10-27，Issue #58）
 
 [Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)：基于已审核 PR57；本地20项安全检查和七页对照通过，未复现HIGH，产品不变。H01未关闭，当前Sites只读查询NOT_FOUND，最近已验证owner-only不等于本轮复核成功；不重新公开。独立审核尚待完成。
+
+## 最新核查（2026-10-27，Issue #60）
+
+PR59 已通过[限定范围独立审核](https://github.com/bin0404/marketing-copy-generator/pull/59#pullrequestreview-5662177374)。[原站接管核查](../current/16-sites-account-handoff.md)：原站存在；新连接器接管受阻。当前公开状态来自用户手动操作，未修复 H01；原站版本尚不能重新读取。上文 owner-only/UNKNOWN 为历史时点。

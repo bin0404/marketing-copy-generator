@@ -1,0 +1,14 @@
+{
+  "source": "PR55/57 versioned records; not current platform revalidation",
+  "productCommit": "a16d11f91d9073228ec2f10298a560383c4771f3",
+  "productTree": "336ee76fee69eb1d6125c265e856be823b3b513f",
+  "sitesSourceCommit": "4083b1e32c21399ee16de4f6686a91113ef964ee",
+  "sitesSourceTree": "5a1dcd84784d2f295122fc6da5974fe4913bf25f",
+  "version": 1,
+  "versionId": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d~appgver_bc1ce6454408819188111b9b6baebae1",
+  "deploymentId": "appgdep_6adffcd56b508191b67f5b97eca3db87",
+  "historicalStatus": "succeeded",
+  "historicalAccessRevision": 3,
+  "historicalAudience": "custom owner-only",
+  "currentVersionVerified": false
+}

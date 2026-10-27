@@ -117,3 +117,7 @@ node --experimental-strip-types server/backup-cli.ts restore --source "$backup_d
 ## Issue #58 静态演示边界
 
 [Issue #58 纯静态 Mock 安全专项](../current/15-sites-public-demo-risk-assessment.md)：Mock身份/额度和localStorage不是安全边界，同一浏览器登出不删除合成草稿。公开前必须限制真实资料输入、确认平台权限及剩余头部/挑战风险；本批20项Chromium检查未复现HIGH并不授权公开。局部meta POC仅在localhost，不能当XFO/nosniff或完整CSP替代。平台读取NOT_FOUND仅表示当前不可复核，不能擅自重建、部署或开放访问。
+
+## Issue #60 权限维护边界
+
+[接管核查](../current/16-sites-account-handoff.md)已找到原站；用户手动公开不代表H01修复或新账号编辑授权。新连接器无项目/版本读取能力，个人站点外部邮箱分享仅授予查看。未改安全头、产品、部署或受众。后备方案必须另批且零新增购买。

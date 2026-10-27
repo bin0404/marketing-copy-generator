@@ -161,3 +161,7 @@ PR32 ChatGPT独立通过的是GitHub可核验C11/C12范围；其Review没有逐�
 ## Issue #58 当前安全评估边界
 
 [15 纯静态Mock公开安全专项](15-sites-public-demo-risk-assessment.md)：用户选择方案B，仅审计和localhost部分meta实验。未复现HIGH，产品/视觉不变；不启用正式认证、支付、供应商、真实数据或公开访问。是否接受剩余风险由ChatGPT独立审核后交用户决定。
+
+## Issue #60 原站接管现状
+
+[原站接管核查](16-sites-account-handoff.md)：原 ID/URL 存在；新 Sites 连接器仍无可用编辑权限。原所有者个人账户，尚无共同工作空间证据。用户在核查期间手动公开，当前 UI 已显示公开；Codex 未修改受众，H01未修复。本轮仅文档，后备重建必须另批。
