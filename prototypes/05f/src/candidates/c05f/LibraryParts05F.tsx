@@ -249,7 +249,7 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
     notify(ok ? `已发起 ${ok} 张图片下载` : '图片未能导出，请查看原因', ok && !expired && !fail ? 'ok' : 'warn')
   }
   const zip = () => {
-    put('zip', { tone: 'warn', text: '原型演示：未生成也未下载任何 ZIP 文件。正式版将把 TXT 与全部 PNG 打包；当前请分别使用上方的 TXT 与图片下载。' })
+    put('zip', { tone: 'warn', text: '原型演示：未生成也未下载任何 ZIP 文件。后续计划将 TXT 与图片按实际格式打包；当前请分别使用上方的 TXT 与图片下载。' })
     notify('ZIP 打包为原型演示，未生成真实文件', 'warn')
   }
 

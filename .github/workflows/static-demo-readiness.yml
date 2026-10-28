@@ -8,6 +8,7 @@ on:
       - 'prototypes/05f/**'
       - 'docs/current/06-static-demo-release-readiness.md'
       - 'docs/current/07-static-host-policy-readiness.md'
+      - 'docs/current/gb3r-candidate-inventory.json'
       - '.github/workflows/static-demo-readiness.yml'
   workflow_dispatch:
 permissions:
@@ -65,15 +66,24 @@ jobs:
         run: |
           set -euo pipefail
           node --import ./prototypes/05f/tests/ci-network-guard.mjs --import ./prototypes/05f/tests/register.mjs scripts/static-demo-security.mjs | tee prototypes/05f/evidence/static-regression/issue58-security.log
-      - name: Independent localhost host policy and CSP browser regression
-        run: node scripts/static-host-readiness.mjs
+      - name: Preserve legacy baseline in an isolated checkout
+        run: |
+          set -euo pipefail
+          legacy="$RUNNER_TEMP/legacy-05f-static"
+          git worktree add --detach "$legacy" 10560e04669380b9f34ae0d1508418d42f22444d
+          ln -s "$GITHUB_WORKSPACE/prototypes/05f/node_modules" "$legacy/prototypes/05f/node_modules"
+          cd "$legacy"
+          git diff --exit-code e7269303f522f5f96510f12647ee0b423be48852 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
+          node scripts/static-demo-readiness.mjs
+          node scripts/static-host-readiness.mjs
+      - name: Independent candidate localhost host policy and CSP browser regression
+        run: node scripts/static-host-gb3r-readiness.mjs
       - name: Reuse existing C12 driver without changing suites
         working-directory: prototypes/05f
         run: pnpm test:e2e
       - name: Compare independent static rebuilds and verify immutable product
         run: |
           diff -r prototypes/05f/evidence/static-readiness/private-dist prototypes/05f/evidence/ci-e2e/builds/final-prototype-dist
-          git diff --exit-code e7269303f522f5f96510f12647ee0b423be48852 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
           node scripts/check-developer-docs.mjs > prototypes/05f/evidence/static-regression/developer-docs.json
       - name: Upload only safe counters, synthetic screenshots and test names
         if: always()
