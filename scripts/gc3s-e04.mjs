@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {performance} from 'node:perf_hooks'
+import {waitE04,reloadE04} from '../prototypes/05f/tests/e04-convergence.mjs'
 const root=resolve('prototypes/05f'),require=createRequire(join(root,'package.json'))
 const {build,preview}=await import('file://'+require.resolve('vite'))
 const {chromium}=require('playwright')
@@ -15,7 +16,7 @@ writeFileSync(fixture,fixtureText)
 await build({root,build:{outDir:dist,rolldownOptions:{input:fixture}}})
 const server=await preview({root,build:{outDir:dist},preview:{host:'127.0.0.1',port:0,strictPort:true}})
 const origin=`http://127.0.0.1:${server.httpServer.address().port}`,browser=await chromium.launch({headless:true,args:['--disable-background-networking']})
-const schedules=['concurrent','a-first','b-first','split-first'],key='yunbi-v2-p02-snapshot-v1',summary=[]
+const schedules=['concurrent','a-first','b-first','split-first','negative-blocked','negative-missing'],key='yunbi-v2-p02-snapshot-v1',summary=[]
 const script=({key})=>{
  let sequence=0;const log=[];window.__gc3sLog=log
  const snapshot=raw=>{try{const v=JSON.parse(raw);return v?.payload?.records?{revision:v.revision,count:v.payload.records.length}:null}catch{return null}}
@@ -37,7 +38,7 @@ const script=({key})=>{
  emit('document_init')
 }
 async function run(schedule,iteration){
- const ctx=await browser.newContext({viewport:{width:1600,height:1400},serviceWorkers:'block'});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());await ctx.addInitScript(script,{key});const a=await ctx.newPage(),b=await ctx.newPage();let outcome='FAIL',reason='UNKNOWN',result=[],preA=[],preB=[],matched=[],forensics=null;const timings=[],clock=performance.now(),url=origin+'/evidence/gc3s-fixture.html#/fusion/analytics'
+ const ctx=await browser.newContext({viewport:{width:1600,height:1400},serviceWorkers:'block'});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());await ctx.addInitScript(script,{key});const a=await ctx.newPage(),b=await ctx.newPage();let outcome='FAIL',reason='UNKNOWN',result=[],preA=[],preB=[],matched=[],forensics=null,negativeTimeout=null;const timings=[],clock=performance.now(),url=origin+'/evidence/gc3s-fixture.html#/fusion/analytics'
  const marker=(stage,detail={})=>timings.push({stage,elapsedMs:Math.round(performance.now()-clock),...detail})
  try{
   marker('a_navigation_begin');await a.goto(url);marker('a_navigation_end');const aInitial=await a.evaluate(k=>({seed:window.recovery?.seedCount??null,snapshot:(()=>{let s=JSON.parse(localStorage.getItem(k)||'null');return s?{count:s.payload.records.length,revision:s.revision}:null})()}),key)
@@ -50,10 +51,17 @@ async function run(schedule,iteration){
   else if(schedule==='split-first'){const first=await add(a,1);[x,y]=await Promise.all([add(a,9),add(b,10)]);x=[...first,...x]}
   else [x,y]=await Promise.all([add(a,10),add(b,10)])
   result=[...x,...y];marker('actions_complete',{results:result.length,successful:result.filter(Boolean).length,unique:new Set(result.filter(Boolean).map(r=>r.id)).size})
-  const ids=result.filter(Boolean).map(r=>r.id);const snap=await a.evaluate(([k,ids])=>{const s=JSON.parse(localStorage.getItem(k));const saved=new Set(s.payload.records.map(r=>r.id));return {count:s.payload.records.length,revision:s.revision,matched:ids.map(id=>saved.has(id))}},[key,ids]);matched=snap.matched;marker('before_reload',{count:snap.count,revision:snap.revision,matched:matched.filter(Boolean).length})
-  assert.ok(result.every(Boolean),'returned operation');assert.equal(new Set(ids).size,20,'unique returned ids');assert.equal(snap.count,308,'original 308 before reload');assert.equal(snap.matched.filter(Boolean).length,20,'returned ids persisted')
-  preB=await b.evaluate(()=>window.__gc3sLog??[]);await b.reload();const after=await b.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));return {count:s.payload.records.length,revision:s.revision}},key);marker('after_reload',after);assert.equal(after.count,308,'original 308 after reload');outcome='PASS';reason=null
- }catch(e){reason=e?.code==='ERR_ASSERTION'?'ASSERTION':e?.name==='TimeoutError'?'TIMEOUT':'OTHER';marker('failed',{type:reason});await a.screenshot({path:join(out,`${schedule}-${iteration}-failure.png`)}).catch(()=>{})
+  const ids=result.filter(Boolean).map(r=>r.id)
+  assert.equal(result.length,20,'20 operations');assert.ok(result.every(Boolean),'returned operation');assert.equal(new Set(ids).size,20,'unique returned ids')
+  if(schedule==='negative-blocked')await a.evaluate(k=>{const original=Storage.prototype.getItem;Storage.prototype.getItem=function(key){return key===k?null:original.call(this,key)}},key)
+  if(schedule==='negative-missing'){
+   await waitE04([a,b],key,ids,(event,data)=>marker('control_setup_'+event,data))
+   await b.evaluate(([k,id])=>{const s=JSON.parse(localStorage.getItem(k));s.payload.records=s.payload.records.filter(r=>r.id!==id);s.revision++;localStorage.setItem(k,JSON.stringify(s))},[key,ids[19]])
+  }
+  const resultWait=await waitE04([a,b],key,ids,(event,data)=>{marker('E04_'+event,data);if(event==='timeout')negativeTimeout=data})
+  matched=ids.map(()=>true);preA=await a.evaluate(()=>window.__gc3sLog??[]);preB=await b.evaluate(()=>window.__gc3sLog??[])
+  await reloadE04([a,b],key,ids,(event,data)=>marker('E04_'+event,data));outcome='PASS';reason=null
+ }catch(e){reason=e?.code==='E04_CONVERGENCE_TIMEOUT'?'TIMEOUT':e?.code==='ERR_ASSERTION'?'ASSERTION':e?.name==='TimeoutError'?'TIMEOUT':'OTHER';marker('failed',{type:reason});if(reason==='TIMEOUT'&&negativeTimeout&&((schedule==='negative-blocked'&&!negativeTimeout.tabs[0].valid&&negativeTimeout.tabs[1].count===308&&negativeTimeout.tabs[1].matched===20)||(schedule==='negative-missing'&&negativeTimeout.tabs[1].count===307&&negativeTimeout.tabs[1].matched===19))){outcome='CONTROL_PASS';marker('negative_control_expected_timeout',{type:schedule})}await a.screenshot({path:join(out,`${schedule}-${iteration}-failure.png`)}).catch(()=>{})
   if(result.length===20&&result.every(Boolean)){
    const ids=result.map(r=>r.id),observe=page=>page.evaluate(([k,ids])=>{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s)return null;const saved=new Set(s.payload.records.map(r=>r.id));return {count:s.payload.records.length,revision:s.revision,matched:ids.filter(id=>saved.has(id)).length}},[key,ids]);
    forensics={immediateA:await observe(a),immediateB:await observe(b)};marker('failure_observed_immediate',forensics)
@@ -68,5 +76,5 @@ async function run(schedule,iteration){
  const detail={schema:1,syntheticOnly:true,schedule,iteration,outcome,reason,node:process.versions.node,browser:browser.version(),platform:process.platform,arch:process.arch,fixtureSha256:createHash('sha256').update(fixtureText).digest('hex'),returned:result.filter(Boolean).map((r,i)=>({id:anon(r.id),persisted:matched[i]??null})),timings,forensics,events}
  writeFileSync(join(out,`${schedule}-${iteration}.json`),JSON.stringify(detail,null,2));summary.push({schedule,iteration,outcome,reason});console.log(JSON.stringify(summary.at(-1)));await ctx.close()
 }
-try{for(const schedule of schedules)for(let i=1;i<=5;i++)await run(schedule,i)}finally{writeFileSync(join(out,'summary.json'),JSON.stringify({schema:1,syntheticOnly:true,summary},null,2));await browser.close();await new Promise(r=>server.httpServer.close(r))}
-if(summary.some(x=>x.outcome!=='PASS'))process.exitCode=1
+try{for(const schedule of schedules)for(let i=1;i<=(schedule.startsWith('negative-')?1:5);i++)await run(schedule,i)}finally{writeFileSync(join(out,'summary.json'),JSON.stringify({schema:1,syntheticOnly:true,summary},null,2));await browser.close();await new Promise(r=>server.httpServer.close(r))}
+if(summary.some(x=>x.outcome!==(x.schedule.startsWith('negative-')?'CONTROL_PASS':'PASS')))process.exitCode=1

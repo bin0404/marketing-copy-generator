@@ -1,5 +1,5 @@
 # Author: 李斌. Fixed synthetic browser samples, no paid providers.
-name: 05F G-C3S E04 trace
+name: 05F G-C3T E04 convergence and controls
 on:
   pull_request:
     paths:
@@ -32,7 +32,7 @@ jobs:
           npm install --global pnpm@10.34.7 --ignore-scripts
           pnpm --dir prototypes/05f install --frozen-lockfile --ignore-scripts
           pnpm --dir prototypes/05f exec playwright install --with-deps --only-shell chromium
-      - name: Execute four schedules, five fixed iterations each
+      - name: Execute four schedules five times and two negative controls
         run: node --import ./prototypes/05f/tests/ci-network-guard.mjs scripts/gc3s-e04.mjs
       - name: Upload only synthetic, anonymized traces and failure screenshots
         if: always()

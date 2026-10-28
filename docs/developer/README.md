@@ -101,3 +101,5 @@ G-C3R 首次 GitHub 固定样本十次通过，但 [40760358928](https://github.
 G-C3S 使用独立测试注入记录 E04 双标签锁、匿名事务 ID、快照版本/数量和生命周期；本机四种固定交错各 5 次通过。对 G-C3R 的 307 条原始失败，种子差异与写入丢失仍待失败当次证据区分，Issue #69 保持 Open。详见 [G-C3S 追踪报告](../current/24-gc3s-e04-trace.md)。
 
 G-C3S 首轮 [GitHub 追踪 40764807035](https://github.com/bin0404/marketing-copy-generator/actions/runs/40764807035) 20 次中并发第 1 次复现 307：两个种子均 288；B 标签最后一次写入 revision 20/308 条，而 A 首次读取到 revision 19/307 条、随后收到 revision 20 存储事件。证据支持跨标签状态尚未传播的测试时序解释，但首次断言失败后未验证刷新结果，历史失败及产品数据持久性不能据此一概判定；见 [G-C3S 报告](../current/24-gc3s-e04-trace.md)。
+
+G-C3T 按已审核范围为 E04 增加最多 2 秒的双标签最终状态观察，保留立即的 20 次成功/唯一 ID 和 308 条、20 ID 持久化及双标签刷新断言；阻断读取和真实删除合成记录两项负控必须超时失败。测试窗口不构成新产品同步时限承诺；详见 [G-C3T 审计](../current/25-gc3t-convergence-audit.md)。Issue #69 保持 Open。
