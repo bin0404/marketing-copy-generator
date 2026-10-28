@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "syntheticOnly": true,
+  "summary": [
+    {
+      "schedule": "concurrent",
+      "iteration": 1,
+      "outcome": "FAIL",
+      "reason": "ASSERTION"
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null
+    }
+  ]
+}

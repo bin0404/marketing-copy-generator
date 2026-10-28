@@ -37,7 +37,7 @@ const script=({key})=>{
  emit('document_init')
 }
 async function run(schedule,iteration){
- const ctx=await browser.newContext({viewport:{width:1600,height:1400},serviceWorkers:'block'});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());await ctx.addInitScript(script,{key});const a=await ctx.newPage(),b=await ctx.newPage();let outcome='FAIL',reason='UNKNOWN',result=[],preB=[],matched=[];const timings=[],clock=performance.now(),url=origin+'/evidence/gc3s-fixture.html#/fusion/analytics'
+ const ctx=await browser.newContext({viewport:{width:1600,height:1400},serviceWorkers:'block'});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());await ctx.addInitScript(script,{key});const a=await ctx.newPage(),b=await ctx.newPage();let outcome='FAIL',reason='UNKNOWN',result=[],preA=[],preB=[],matched=[],forensics=null;const timings=[],clock=performance.now(),url=origin+'/evidence/gc3s-fixture.html#/fusion/analytics'
  const marker=(stage,detail={})=>timings.push({stage,elapsedMs:Math.round(performance.now()-clock),...detail})
  try{
   marker('a_navigation_begin');await a.goto(url);marker('a_navigation_end');const aInitial=await a.evaluate(k=>({seed:window.recovery?.seedCount??null,snapshot:(()=>{let s=JSON.parse(localStorage.getItem(k)||'null');return s?{count:s.payload.records.length,revision:s.revision}:null})()}),key)
@@ -53,11 +53,19 @@ async function run(schedule,iteration){
   const ids=result.filter(Boolean).map(r=>r.id);const snap=await a.evaluate(([k,ids])=>{const s=JSON.parse(localStorage.getItem(k));const saved=new Set(s.payload.records.map(r=>r.id));return {count:s.payload.records.length,revision:s.revision,matched:ids.map(id=>saved.has(id))}},[key,ids]);matched=snap.matched;marker('before_reload',{count:snap.count,revision:snap.revision,matched:matched.filter(Boolean).length})
   assert.ok(result.every(Boolean),'returned operation');assert.equal(new Set(ids).size,20,'unique returned ids');assert.equal(snap.count,308,'original 308 before reload');assert.equal(snap.matched.filter(Boolean).length,20,'returned ids persisted')
   preB=await b.evaluate(()=>window.__gc3sLog??[]);await b.reload();const after=await b.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));return {count:s.payload.records.length,revision:s.revision}},key);marker('after_reload',after);assert.equal(after.count,308,'original 308 after reload');outcome='PASS';reason=null
- }catch(e){reason=e?.code==='ERR_ASSERTION'?'ASSERTION':e?.name==='TimeoutError'?'TIMEOUT':'OTHER';marker('failed',{type:reason});await a.screenshot({path:join(out,`${schedule}-${iteration}-failure.png`)}).catch(()=>{})}
+ }catch(e){reason=e?.code==='ERR_ASSERTION'?'ASSERTION':e?.name==='TimeoutError'?'TIMEOUT':'OTHER';marker('failed',{type:reason});await a.screenshot({path:join(out,`${schedule}-${iteration}-failure.png`)}).catch(()=>{})
+  if(result.length===20&&result.every(Boolean)){
+   const ids=result.map(r=>r.id),observe=page=>page.evaluate(([k,ids])=>{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s)return null;const saved=new Set(s.payload.records.map(r=>r.id));return {count:s.payload.records.length,revision:s.revision,matched:ids.filter(id=>saved.has(id)).length}},[key,ids]);
+   forensics={immediateA:await observe(a),immediateB:await observe(b)};marker('failure_observed_immediate',forensics)
+   try{await a.waitForFunction(k=>{const s=JSON.parse(localStorage.getItem(k)||'null');return s?.revision>=20},key,{timeout:2000});forensics.propagated=true}catch{forensics.propagated=false}
+   forensics.eventualA=await observe(a);forensics.eventualB=await observe(b);marker('failure_observed_eventual',forensics)
+   preA=await a.evaluate(()=>window.__gc3sLog??[]);preB=await b.evaluate(()=>window.__gc3sLog??[]);await a.reload();await b.reload();forensics.reloadedA=await observe(a);forensics.reloadedB=await observe(b);marker('failure_observed_after_reload',forensics)
+  }
+ }
  const rawA=await a.evaluate(()=>window.__gc3sLog??[]).catch(()=>[]),rawB=await b.evaluate(()=>window.__gc3sLog??[]).catch(()=>[])
  const labels=new Map();let next=0;const anon=id=>{if(!labels.has(id))labels.set(id,`id-${String(++next).padStart(2,'0')}`);return labels.get(id)}
- const events=[...rawA.map(e=>({...e,tab:'A'})),...[...preB,...rawB].map(e=>({...e,tab:'B'}))].sort((x,y)=>x.t-y.t||x.tab.localeCompare(y.tab)||x.seq-y.seq).map(e=>({...e,...(e.added?{added:e.added.map(anon)}:{})}))
- const detail={schema:1,syntheticOnly:true,schedule,iteration,outcome,reason,node:process.versions.node,browser:browser.version(),platform:process.platform,arch:process.arch,fixtureSha256:createHash('sha256').update(fixtureText).digest('hex'),returned:result.filter(Boolean).map((r,i)=>({id:anon(r.id),persisted:matched[i]??null})),timings,events}
+ const events=[...[...preA,...rawA].map(e=>({...e,tab:'A'})),...[...preB,...rawB].map(e=>({...e,tab:'B'}))].sort((x,y)=>x.t-y.t||x.tab.localeCompare(y.tab)||x.seq-y.seq).map(e=>({...e,...(e.added?{added:e.added.map(anon)}:{})}))
+ const detail={schema:1,syntheticOnly:true,schedule,iteration,outcome,reason,node:process.versions.node,browser:browser.version(),platform:process.platform,arch:process.arch,fixtureSha256:createHash('sha256').update(fixtureText).digest('hex'),returned:result.filter(Boolean).map((r,i)=>({id:anon(r.id),persisted:matched[i]??null})),timings,forensics,events}
  writeFileSync(join(out,`${schedule}-${iteration}.json`),JSON.stringify(detail,null,2));summary.push({schedule,iteration,outcome,reason});console.log(JSON.stringify(summary.at(-1)));await ctx.close()
 }
 try{for(const schedule of schedules)for(let i=1;i<=5;i++)await run(schedule,i)}finally{writeFileSync(join(out,'summary.json'),JSON.stringify({schema:1,syntheticOnly:true,summary},null,2));await browser.close();await new Promise(r=>server.httpServer.close(r))}
