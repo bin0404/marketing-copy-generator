@@ -1,0 +1,1645 @@
+{
+  "syntheticOnly": true,
+  "samples": [
+    {
+      "schedule": "concurrent",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 483,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 16,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 590,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 671,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 358,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 9,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 443,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 513,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 334,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 422,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 490,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 354,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 441,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 512,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "concurrent",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 364,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 11,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 462,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 536,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 352,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 13,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 435,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 504,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 342,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 10,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 425,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 501,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 343,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 431,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 512,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 360,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 10,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 446,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 524,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "a-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 351,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 10,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 436,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 506,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 437,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 526,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 601,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 384,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 13,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 465,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 533,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 321,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 15,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 406,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 468,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 325,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 401,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 463,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "b-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 315,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 10,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 389,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 450,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 1,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 336,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 9,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 412,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 473,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 2,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 311,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 386,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 445,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 3,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 311,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 387,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 448,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 4,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 311,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 12,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 386,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 447,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "split-first",
+      "iteration": 5,
+      "outcome": "PASS",
+      "reason": null,
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 313,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_converged",
+          "elapsedMs": 9,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 386,
+          "tab": "A",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        },
+        {
+          "stage": "E04_reloaded",
+          "elapsedMs": 449,
+          "tab": "B",
+          "snapshot": {
+            "valid": true,
+            "count": 308,
+            "revision": 20,
+            "matched": 20,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "schedule": "negative-blocked",
+      "iteration": 1,
+      "outcome": "CONTROL_PASS",
+      "reason": "TIMEOUT",
+      "writes": 20,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 326,
+          "tabs": [
+            {
+              "valid": false,
+              "count": null,
+              "revision": null,
+              "matched": 0,
+              "missing": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "E04_timeout",
+          "elapsedMs": 2006,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": false,
+              "count": null,
+              "revision": null,
+              "matched": 0,
+              "missing": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            },
+            {
+              "valid": true,
+              "count": 308,
+              "revision": 20,
+              "matched": 20,
+              "missing": []
+            }
+          ]
+        },
+        {
+          "stage": "negative_control_expected_timeout",
+          "elapsedMs": 2332,
+          "type": "negative-blocked"
+        }
+      ]
+    },
+    {
+      "schedule": "negative-missing",
+      "iteration": 1,
+      "outcome": "CONTROL_PASS",
+      "reason": "TIMEOUT",
+      "writes": 21,
+      "timings": [
+        {
+          "stage": "E04_first_visible",
+          "elapsedMs": 368,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 307,
+              "revision": 21,
+              "matched": 19,
+              "missing": [
+                20
+              ]
+            },
+            {
+              "valid": true,
+              "count": 307,
+              "revision": 21,
+              "matched": 19,
+              "missing": [
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "E04_timeout",
+          "elapsedMs": 2003,
+          "timeoutMs": 2000,
+          "tabs": [
+            {
+              "valid": true,
+              "count": 307,
+              "revision": 21,
+              "matched": 19,
+              "missing": [
+                20
+              ]
+            },
+            {
+              "valid": true,
+              "count": 307,
+              "revision": 21,
+              "matched": 19,
+              "missing": [
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "negative_control_expected_timeout",
+          "elapsedMs": 2371,
+          "type": "negative-missing"
+        }
+      ]
+    }
+  ]
+}
