@@ -28,6 +28,6 @@
 
 ## GitHub 第二批固定样本：E04 真实复现
 
-提交 `292342b1257214636c92086e50dfe98c8e1394eb` 的[固定样本 40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 按预定次数完整执行：E04 单项 PASS、FAIL、PASS、FAIL、PASS；整套五次均 PASS。失败第 1、4 次都显示两标签同源、Web Locks 和桥接可用；20 次操作均返回成功、20 个 ID 唯一，但刷新前总记录数为 **307**，原断言预期 308。[十次脱敏原始诊断](evidence/gc3r/github-40761229997/)及 [GitHub 产物](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997/artifacts/12848526701)保留全部结果。
+提交 `292342b1257214636c92086e50dfe98c8e1394eb` 的[固定样本 40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 按预定次数完整执行：E04 单项 FAIL、PASS、PASS、FAIL、PASS；整套五次均 PASS。失败第 1、4 次都显示两标签同源、Web Locks 和桥接可用；20 次操作均返回成功、20 个 ID 唯一，但刷新前总记录数为 **307**，原断言预期 308。[十次脱敏原始诊断](evidence/gc3r/github-40761229997/)及 [GitHub 产物](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997/artifacts/12848526701)保留全部结果。
 
 现有诊断尚未在写入前读取每个标签的初始化行数，也未统计返回的 ID 在持久化快照中的命中数，**不能判断是初始化样本行数波动还是成功返回后丢失记录**。因此继续标记根因 UNKNOWN、不修改业务；下一版诊断增加这些数值，保持 308 的原断言及全部失败结果，不将样本重跑当作修复。
