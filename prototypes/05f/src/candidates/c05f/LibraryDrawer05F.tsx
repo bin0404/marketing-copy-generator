@@ -172,8 +172,8 @@ export default function LibraryDrawer05F({
           <div className="c05-meta">配图 · {ver.images.length ? `${ver.images.length} 张` : '无'}</div>
           {ver.images.length ? (
             <div className="mt-2 grid grid-cols-3 gap-2.5">
-              {ver.images.map((im) => (
-                <figure key={im.id}>
+              {ver.images.map((im, index) => (
+                <figure key={`${im.id}-${index}`}>
                   <div className="aspect-[3/4] overflow-hidden rounded-[7px] border border-[var(--line)]">
                     <Art05F im={im} />
                   </div>

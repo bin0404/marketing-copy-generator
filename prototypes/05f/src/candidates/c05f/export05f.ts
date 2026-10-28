@@ -18,8 +18,8 @@ export function imageSize05(bytes:Uint8Array, type:'png'|'jpg') {
  let i=2;while(i<bytes.length){if(bytes[i++]!==255)throw Error('corrupt');while(bytes[i]===255)i++;const marker=bytes[i++];if(marker===0xd9||marker===0xda)break;if(marker===0xd8||marker===0x01||(marker>=0xd0&&marker<=0xd7))continue;if(i+2>bytes.length)throw Error('corrupt');const n=dv.getUint16(i);if(n<2||i+n>bytes.length)throw Error('corrupt');if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker)){if(n<8)throw Error('corrupt');return {height:dv.getUint16(i+3),width:dv.getUint16(i+5)}}i+=n}throw Error('corrupt')
 }
 export type ImageError05 = 'expired'|'unauthorized'|'missing'|'unsupported'|'corrupt'|'failed'|'account'
-export async function checkedAsset05(url:string, revision:number):Promise<{blob:Blob;ext:'png'|'jpg';width:number;height:number}> {
- const signal=AbortSignal.timeout(10000);const response=await fetch(url,{credentials:'same-origin',redirect:'error',signal});
+export async function checkedAsset05(url:string, revision:number, outerSignal?:AbortSignal):Promise<{blob:Blob;ext:'png'|'jpg';width:number;height:number}> {
+ const signal=outerSignal ? AbortSignal.any([outerSignal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000);const response=await fetch(url,{credentials:'same-origin',redirect:'error',signal});
  if(revision!==accountRevision05F())throw Error('account');
  if(!response.ok)throw Error(response.status===401||response.status===403?'unauthorized':response.status===404||response.status===410?'missing':'failed');
  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();const length=Number(response.headers.get('content-length'));if(length>10*1024*1024)throw Error('unsupported');

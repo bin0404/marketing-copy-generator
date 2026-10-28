@@ -65,7 +65,7 @@ jobs:
       - name: Issue58 synthetic XSS storage export and partial meta checks
         run: |
           set -euo pipefail
-          node --import ./prototypes/05f/tests/ci-network-guard.mjs --import ./prototypes/05f/tests/register.mjs scripts/static-demo-security.mjs | tee prototypes/05f/evidence/static-regression/issue58-security.log
+          node --import ./prototypes/05f/tests/ci-network-guard.mjs --import ./prototypes/05f/tests/register.mjs scripts/static-demo-gb4-security.mjs | tee prototypes/05f/evidence/static-regression/issue58-security.log
       - name: Preserve legacy baseline in an isolated checkout
         run: |
           set -euo pipefail
@@ -76,8 +76,29 @@ jobs:
           git diff --exit-code e7269303f522f5f96510f12647ee0b423be48852 HEAD -- prototypes/05f src public package.json pnpm-lock.yaml
           node scripts/static-demo-readiness.mjs
           node scripts/static-host-readiness.mjs
-      - name: Independent candidate localhost host policy and CSP browser regression
-        run: node scripts/static-host-gb3r-readiness.mjs
+      - name: Preserve G-B3R candidate baseline separately
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/gb3r-static"
+          git worktree add --detach "$prior" d64f81d090fcc481b7146bc2c859dab52699880d
+          ln -s "$GITHUB_WORKSPACE/prototypes/05f/node_modules" "$prior/prototypes/05f/node_modules"
+          cd "$prior"
+          node scripts/static-demo-readiness.mjs
+          node scripts/static-host-gb3r-readiness.mjs
+      - name: Preserve G-B4 candidate baseline separately
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/gb4-static"
+          git worktree add --detach "$prior" 05d8e2eeca46a2b332587df1cc53358412af1b1c
+          ln -s "$GITHUB_WORKSPACE/prototypes/05f/node_modules" "$prior/prototypes/05f/node_modules"
+          cd "$prior"
+          node scripts/static-demo-readiness.mjs
+          node scripts/static-host-gb4-readiness.mjs
+      - name: Independent G-B4R candidate localhost host policy and CSP browser regression
+        run: |
+          node scripts/static-host-gb4r-readiness.mjs
+          cd prototypes/05f
+          node tests/gb4-host.mjs
       - name: Reuse existing C12 driver without changing suites
         working-directory: prototypes/05f
         run: pnpm test:e2e
