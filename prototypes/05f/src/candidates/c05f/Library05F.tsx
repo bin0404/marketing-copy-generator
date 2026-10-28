@@ -340,7 +340,7 @@ export default function Library05F() {
           <LibToast05F toast={toast} onClose={clear} className="bottom-5 left-1/2 w-[560px] -translate-x-1/2" />
         </div>
 
-        {dialog?.kind === 'export' && <ExportDialog05F piece={dialog.piece} notify={notify} onClose={() => setDialog(null)} />}
+        {dialog?.kind === 'export' && <ExportDialog05F allowZip piece={dialog.piece} notify={notify} onClose={() => setDialog(null)} />}
         {dialog?.kind === 'delete' &&
           (() => {
             const w = workOf05F(works, dialog.id)

@@ -36,7 +36,7 @@ try{
 // Separate necessary logic edits from protected visual bytes; never call all source files unchanged.
 const listed=spawnSync('git',['ls-tree','-r','--name-only',base],{cwd:repo,encoding:'utf8'});assert.equal(listed.status,0)
 const sourcePaths=listed.stdout.trim().split('\n').filter(p=>/^(src\/|public\/|prototypes\/05f\/(src\/|public\/))/.test(p)||['index.html','prototypes/05f/index.html'].includes(p))
-const allowed=['account05f.ts','accountStore05f.ts','brandStore05f.ts','salesStore05f.ts','LibraryParts05F.tsx','Workbench05F.tsx','library05f.ts'].map(p=>'prototypes/05f/src/candidates/c05f/'+p)
+const allowed=['account05f.ts','accountStore05f.ts','brandStore05f.ts','salesStore05f.ts','LibraryParts05F.tsx','Library05F.tsx','Workbench05F.tsx','library05f.ts'].map(p=>'prototypes/05f/src/candidates/c05f/'+p)
 const files=sourcePaths.map(path=>{const old=spawnSync('git',['show',base+':'+path],{cwd:repo,maxBuffer:16*1024*1024});assert.equal(old.status,0);const current=readFileSync(join(repo,path)),before=createHash('sha256').update(old.stdout).digest('hex'),after=createHash('sha256').update(current).digest('hex');assert.ok(before===after||allowed.includes(path),'Unauthorized visual/source change: '+path);return {path,before,after,unchanged:before===after}})
 assert.equal(files.length,149);assert.equal(files.filter(x=>!x.unchanged).length,7)
 writeFileSync(join(out,'source-comparison.json'),JSON.stringify({author:'李斌',baseline:base,count:files.length,unchanged:files.filter(x=>x.unchanged).length,changedLogicOnly:allowed,newLogicOnly:['prototypes/05f/src/candidates/c05f/prototypeValidation05f.ts','prototypes/05f/src/shared/prototypeSnapshot05f.ts','prototypes/05f/src/candidates/c05f/export05f.ts'],files},null,2))

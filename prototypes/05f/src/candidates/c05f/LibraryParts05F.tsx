@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import Icon from '../../shared/Icon'
 import ProductArt from '../../shared/ProductArt'
 import { art05 } from '../c05/theme05'
@@ -19,7 +19,9 @@ import {
 } from './library05f'
 import { libraryActions05F, useLibrary05F, workOf05F } from './libraryStore05f'
 import { safeExportName05, checkedAsset05 } from './export05f'
-import { accountRevision05F } from '../../shared/service05f'
+import { accountRevision05F, onIdentityBoundary05F } from '../../shared/service05f'
+import { demoIdentity05F } from './demoAccount05f'
+import { prepareZip05 } from './zip05f'
 import './analytics05f.css'
 import './library05f.css'
 
@@ -115,45 +117,29 @@ export function downloadTxt05(name: string, text: string) {
   }
 }
 
-/** Rasterises the on-screen ProductArt SVG to a 1080 × 1440 PNG. */
-export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null, onInfo?: (text:string)=>void): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
-  if (im.expired) return 'expired'
-  if (im.assetId && (!/^[-\w]{1,120}$/.test(im.assetId) || im.url !== `/api/05f/assets/${im.assetId}`)) return 'fail'
-  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
-    try { const result = await checkedAsset05(im.url, revision); if (accountRevision05F() !== revision) return 'fail'; saveBlob05(name(result.ext), result.blob); onInfo?.(`${result.ext.toUpperCase()} ${result.width}×${result.height}`); return 'ok' } catch (error) { const code = error instanceof Error ? (error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error.message) : ''; return (['unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x => x === code) ?? 'fail' }
-  }
+/** Prepare the actual image bytes; individual and ZIP downloads share this path. */
+export async function prepareArt05(im: LibImage05F, revision:number, sourceSvg?: SVGElement | null, signal?:AbortSignal):Promise<{blob:Blob;ext:'png'|'jpg';width:number;height:number}> {
+  if (signal?.aborted) throw Error('cancelled')
+  if (im.expired) throw Error('expired')
+  if (im.url && !im.assetId) throw Error('missing')
+  if (im.assetId && (!/^[-\w]{1,120}$/.test(im.assetId) || im.url !== `/api/05f/assets/${im.assetId}`)) throw Error('failed')
+  if (im.assetId) return checkedAsset05(im.url!, revision, signal)
   const svg = sourceSvg === undefined ? document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`) : sourceSvg
-  if (!svg) return 'fail'
-  try {
-    const W = 1080
-    const H = 1440
-    const clone = svg.cloneNode(true) as SVGSVGElement
-    clone.removeAttribute('style')
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('width', String(W))
-    clone.setAttribute('height', String(H))
-    const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
-    const img = new Image()
-    await new Promise<void>((res, rej) => {
-      img.onload = () => res()
-      img.onerror = () => rej(new Error('svg'))
-      img.src = src
-    })
-    const canvas = document.createElement('canvas')
-    canvas.width = W
-    canvas.height = H
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return 'fail'
-    ctx.drawImage(img, 0, 0, W, H)
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-    if (!blob) return 'fail'
-    if (accountRevision05F() !== revision) return 'fail'
-    saveBlob05(name('png'), blob)
-    onInfo?.(`PNG ${W}×${H}`)
-    return 'ok'
-  } catch {
-    return 'fail'
-  }
+  if (!svg) throw Error('missing')
+  const W=1080,H=1440,clone=svg.cloneNode(true) as SVGSVGElement
+  clone.removeAttribute('style');clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',String(W));clone.setAttribute('height',String(H))
+  const src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
+  const img=new Image()
+  await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(Error('corrupt'));img.src=src})
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');if(!ctx)throw Error('failed')
+  ctx.drawImage(img,0,0,W,H);const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'))
+  if(!blob)throw Error('failed');if(blob.size>10*1024*1024)throw Error('unsupported')
+  if(signal?.aborted)throw Error('cancelled');if(accountRevision05F()!==revision)throw Error('account')
+  return {blob,ext:'png',width:W,height:H}
+}
+export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null, onInfo?: (text:string)=>void): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
+ try { const result=await prepareArt05(im,revision,sourceSvg);if(accountRevision05F()!==revision)throw Error('account');saveBlob05(name(result.ext),result.blob);onInfo?.(`${result.ext.toUpperCase()} ${result.width}×${result.height}`);return 'ok' }
+ catch(error){const code=error instanceof Error ? (error.name==='TimeoutError'||error.name==='AbortError'?'timeout':error.message):'';return (['expired','unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x=>x===code)??'fail'}
 }
 
 /* ---------------- toast ---------------- */
@@ -204,10 +190,14 @@ function RowMsg({ m }: { m?: Msg }) {
   )
 }
 
-export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece05F; onClose: () => void; notify: (t: string, tone?: 'ok' | 'warn') => void }) {
+export function ExportDialog05F({ piece, onClose, notify, allowZip=false }: { piece: ExportPiece05F; onClose: () => void; notify: (t: string, tone?: 'ok' | 'warn') => void; allowZip?:boolean }) {
   const [msg, setMsg] = useState<Record<string, Msg>>({})
   const [manual, setManual] = useState(false)
+  const [zipBusy,setZipBusy]=useState(false)
+  const zipController=useRef<AbortController|null>(null)
+  useEffect(()=>{const cancel=()=>zipController.current?.abort();const off=onIdentityBoundary05F(cancel), offDemo=demoIdentity05F.subscribe(cancel);return ()=>{cancel();off();offDemo()}},[])
   const [openedRevision] = useState(accountRevision05F)
+  const [openedDemoIdentity] = useState(demoIdentity05F.get)
   const text = exportText05(piece)
   const name = (ext:'txt'|'png'|'jpg', suffix='') => safeExportName05(piece.title,piece.label,piece.workId,piece.versionId,suffix,ext)
   const put = (k: string, m: Msg) => setMsg((s) => ({ ...s, [k]: m }))
@@ -248,10 +238,29 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
     put('png', { tone: fail ? 'err' : expired ? 'warn' : 'ok', text: parts || '没有可下载的图片' })
     notify(ok ? `已发起 ${ok} 张图片下载` : '图片未能导出，请查看原因', ok && !expired && !fail ? 'ok' : 'warn')
   }
-  const zip = () => {
-    put('zip', { tone: 'warn', text: '原型演示：未生成也未下载任何 ZIP 文件。后续计划将 TXT 与图片按实际格式打包；当前请分别使用上方的 TXT 与图片下载。' })
-    notify('ZIP 打包为原型演示，未生成真实文件', 'warn')
+  const zip = async () => {
+    if(!allowZip){put('zip',{tone:'warn',text:'请在作品库中选择已保存版本后打包。'});return}
+    if(zipController.current){zipController.current.abort();return}
+    if(openedRevision!==accountRevision05F() || openedDemoIdentity!==demoIdentity05F.get()){put('zip',{tone:'err',text:'账户已切换，请重新打开作品后导出。'});return}
+    const controller=new AbortController();zipController.current=controller;setZipBusy(true)
+    const timer=window.setTimeout(()=>controller.abort(),30000)
+    try {
+      put('zip',{tone:'warn',text:'正在准备完整压缩包，可点击取消。'})
+      const blob=await prepareZip05(piece,async(im,i,signal)=>{
+        const imageSignal=AbortSignal.any([signal,AbortSignal.timeout(10000)])
+        const item=prepareArt05(im,openedRevision,document.querySelector<SVGElement>(`[data-export-index="${i}"] svg`),imageSignal)
+        return await Promise.race([item,new Promise<never>((_,reject)=>{imageSignal.addEventListener('abort',()=>reject(Error(signal.aborted?'cancelled':'timeout')),{once:true})})])
+      },controller.signal)
+      if(controller.signal.aborted || openedRevision!==accountRevision05F() || openedDemoIdentity!==demoIdentity05F.get())throw Error('cancelled')
+      saveBlob05(safeExportName05(piece.title,piece.label,piece.workId,piece.versionId,'','zip'),blob)
+      put('zip',{tone:'ok',text:'完整 ZIP 已准备并发起下载；是否保存由浏览器决定。'});notify('已发起 ZIP 下载')
+    } catch(error) {
+      const reason=error instanceof Error?error.message:'failed'
+      const messages:Record<string,string>={expired:'图片已过期',unauthorized:'图片无权限',missing:'图片不存在',corrupt:'图片损坏',unsupported:'图片格式或尺寸不支持',timeout:'图片读取超时',cancelled:'已取消、超时或账户已切换',text_limit:'文案超过 1 MiB',total_limit:'文件合计超过 32 MiB',too_many_images:'图片超过 9 张',image_limit:'图片超过 10 MiB'}
+      put('zip',{tone:'err',text:`压缩包未生成：${messages[reason]??'读取或打包失败'}。`});notify('ZIP 未生成，请查看原因','warn')
+    } finally {window.clearTimeout(timer);if(zipController.current===controller)zipController.current=null;setZipBusy(false)}
   }
+
 
   return (
     <Modal05F
@@ -358,13 +367,13 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-[13px] font-medium">
-              打包 ZIP <span className="p04-pill" data-tone="proto">原型演示 · 不生成文件</span>
+              打包 ZIP <span className="p04-pill" data-tone="proto">{allowZip ? '真实可用' : '原型演示 · 不生成文件'}</span>
             </div>
-            <div className="mt-0.5 text-[11.5px] text-[var(--mute)]">正式版：TXT + 全部配图打包为一个压缩包</div>
+            <div className="mt-0.5 text-[11.5px] text-[var(--mute)]">TXT、全部配图与清单打包为一个压缩包</div>
             <RowMsg m={msg.zip} />
           </div>
           <button type="button" className="p04-act self-start" onClick={zip}>
-            演示
+            {zipBusy ? '取消' : allowZip ? '打包下载' : '演示'}
           </button>
         </div>
       </div>
