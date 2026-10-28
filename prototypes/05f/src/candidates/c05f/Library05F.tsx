@@ -449,8 +449,8 @@ function WorkCard({ w, q, on, editing, onOpen, onFav }: { w: Work05F; q: string;
       <button type="button" className="p04-hit" aria-label={`查看详情：${v.title}`} onClick={onOpen} />
       <div className="p04-thumbs pointer-events-none" style={{ gridTemplateColumns: `repeat(${Math.max(1, imgs.length)}, 1fr)` }}>
         {imgs.length ? (
-          imgs.map((im) => (
-            <div key={im.id} className="overflow-hidden">
+          imgs.map((im, index) => (
+            <div key={`${im.id}-${index}`} className="overflow-hidden">
               <Art05F im={im} />
             </div>
           ))

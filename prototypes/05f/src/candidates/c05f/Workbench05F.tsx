@@ -521,7 +521,7 @@ function Images05F({
         )}
         {images.slice(0, 3).map((r, i) => (
           <figure
-            key={r.id}
+            key={`${r.id}-${i}`}
             className={`relative aspect-[3/4] overflow-hidden rounded-[6px] ${
               i === 0 ? 'outline-2 outline-offset-2 outline-[var(--tide)]' : ''
             } ${gen.runId && !loading ? 'c05-rise' : ''}`}
