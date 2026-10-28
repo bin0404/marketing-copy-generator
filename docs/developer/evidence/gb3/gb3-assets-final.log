@@ -1,0 +1,56 @@
+[
+  {
+    "browser": "chromium",
+    "type": "png",
+    "bytes": 102,
+    "sha256": "7491e02e638119a47037c5f158de1b1f6b29f64c81276f8befcb3a926de893bb"
+  },
+  {
+    "browser": "chromium",
+    "type": "jpg",
+    "bytes": 270,
+    "sha256": "b8ce65fd095e16d2d2fd7f6dff17570cd00c1af1a68a8ef200fe5f3b8c6bcfd1"
+  },
+  {
+    "browser": "chromium",
+    "type": "fake",
+    "result": "unsupported"
+  },
+  {
+    "browser": "chromium",
+    "type": "corrupt",
+    "result": "corrupt"
+  },
+  {
+    "browser": "chromium",
+    "type": "unauthorized",
+    "result": "unauthorized"
+  },
+  {
+    "browser": "firefox",
+    "type": "png",
+    "bytes": 102,
+    "sha256": "7491e02e638119a47037c5f158de1b1f6b29f64c81276f8befcb3a926de893bb"
+  },
+  {
+    "browser": "firefox",
+    "type": "jpg",
+    "bytes": 270,
+    "sha256": "b8ce65fd095e16d2d2fd7f6dff17570cd00c1af1a68a8ef200fe5f3b8c6bcfd1"
+  },
+  {
+    "browser": "firefox",
+    "type": "fake",
+    "result": "unsupported"
+  },
+  {
+    "browser": "firefox",
+    "type": "corrupt",
+    "result": "corrupt"
+  },
+  {
+    "browser": "firefox",
+    "type": "unauthorized",
+    "result": "unauthorized"
+  }
+]

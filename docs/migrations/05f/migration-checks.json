@@ -1,0 +1,42 @@
+{
+  "author": "李斌",
+  "date": "2026-10-24",
+  "source_commit": "27a74b0e3013344e9a7edd1386de8494668808bc",
+  "github_base_commit": "edbaf78ae1281435ac91c5216801f64967222bc5",
+  "imported_files": 132,
+  "excluded_archive_files": 26,
+  "byte_and_mode_match": true,
+  "lfs_pointers": 0,
+  "symlinks": 0,
+  "credential_filename_findings": 0,
+  "credential_pattern_findings": 0,
+  "review_notes": [
+    "密码命中为模拟登录表单字段，无硬编码账户凭据；真实密码未传入模拟登录动作",
+    "原 Make 部署脚本保留原样但未运行",
+    "根目录现有 CI 仅安装、测试、类型检查与构建，不含部署步骤"
+  ],
+  "checks_scope": "源码快照完整性、敏感信息与新增目录范围；不是重跑产品测试或全量安全审计",
+  "product_tests_rerun": false,
+  "previous_results": {
+    "typescript_exit_code": 0,
+    "build_exit_code": 0,
+    "automatic_pass": 34,
+    "automatic_deferred": 3,
+    "browser_valid_pass": 32,
+    "browser_valid_fail": 0,
+    "browser_invalid_attempts": 1,
+    "static_changed_pixels_each_page": 0
+  },
+  "allowed_addition_prefixes": [
+    "prototypes/05f/",
+    "docs/migrations/05f/"
+  ],
+  "git_parent": "edbaf78ae1281435ac91c5216801f64967222bc5",
+  "staged_additions": 135,
+  "staged_modifications": 0,
+  "staged_deletions": 0,
+  "source_git_blob_and_mode_matches": 132,
+  "existing_main_tree_unchanged": true,
+  "imported_whitespace_check_exit_code": 0,
+  "new_document_whitespace_check_exit_code": 0
+}

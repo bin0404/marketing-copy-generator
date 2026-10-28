@@ -1,0 +1,98 @@
+{
+  "author": "李斌",
+  "result": "PASS",
+  "historicalWorkspacesUnchanged": 26,
+  "separatePriorReproUnchanged": true,
+  "historicalUntrackedFilesUnchanged": 119,
+  "dependencyLinksUnchanged": 2,
+  "originalRemoteHeadsUnchanged": 22,
+  "newHeads": [],
+  "main": "edbaf78ae1281435ac91c5216801f64967222bc5",
+  "prs": [
+    {
+      "pr": 1,
+      "head": "acc46d08685d8dfb282958b3dd45138a0e1f3f9f",
+      "base": "main"
+    },
+    {
+      "pr": 5,
+      "head": "c8489f8323969b7d07f9eed5ba594b78cebcc375",
+      "base": "main"
+    },
+    {
+      "pr": 6,
+      "head": "d02ecadfd3b0ef6e523c24fdcd13a14d95dd3a40",
+      "base": "main"
+    },
+    {
+      "pr": 7,
+      "head": "3d7196ceff677cb360bf8cd920e99154ede77cf5",
+      "base": "import/05f-reviewed-prototype"
+    },
+    {
+      "pr": 8,
+      "head": "00285b3b96780f2678352af875df0df8b25e21dc",
+      "base": "import/05f-reviewed-prototype"
+    },
+    {
+      "pr": 10,
+      "head": "15719b095c41935abe93141a822bb121ad5b2a03",
+      "base": "ci/05f-independent"
+    },
+    {
+      "pr": 13,
+      "head": "076cc36c4eb897fc94eaa6709781bfa6eb5636d8",
+      "base": "feat/05f-service-entitlements-apimart"
+    },
+    {
+      "pr": 15,
+      "head": "fe3fb47fb801e80bfb239ae72eee66ae9b65042a",
+      "base": "feat/05f-complete-input-and-plans"
+    },
+    {
+      "pr": 17,
+      "head": "52319e160efee1f83e1dd7960e47d62ea52d9e96",
+      "base": "fix/05f-v15-stage-a"
+    },
+    {
+      "pr": 21,
+      "head": "d08b71295b0d4b6b8d82a2ca11c2762ea7842c4c",
+      "base": "feat/05f-v15-stage-b-service-wiring"
+    },
+    {
+      "pr": 24,
+      "head": "fd5911f67b7411facc2889e93c6e170bbdc2f6d6",
+      "base": "fix/05f-c01-trusted-proxy"
+    },
+    {
+      "pr": 26,
+      "head": "e95a86e66ce859abfc53648fccc7953d6984804f",
+      "base": "feat/05f-demo-account-controls"
+    },
+    {
+      "pr": 28,
+      "head": "1ba454d49de7a8d002d362fa2d5cf8f8dddb134d",
+      "base": "feat/05f-demo-confirmed-flow"
+    },
+    {
+      "pr": 30,
+      "head": "606bf8e7abc116162c195aed6023115a5f944b6c",
+      "base": "fix/05f-cost-image-safety"
+    },
+    {
+      "pr": 32,
+      "head": "3709a98790138f6225e97509f34b3ba143461d8b",
+      "base": "fix/05f-consistent-backup"
+    },
+    {
+      "pr": 34,
+      "head": "13b923f56f671561e8a0181242303b70291cef84",
+      "base": "fix/05f-dependency-browser-ci"
+    },
+    {
+      "pr": 36,
+      "head": "1e17201d1cde9f10858616a381669479af0ce71c",
+      "base": "docs/05f-current-plan-premerge-audit"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+/* Web fonts are an optional enhancement; every stack falls back to local system fonts. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&family=ZCOOL+XiaoWei&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=JetBrains+Mono:wght@400;500;700&family=Doto:wght@600;800&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;600;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans-sc: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-serif-sc: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-bodoni: 'Bodoni Moda', 'Didot', 'Bodoni 72', 'Noto Serif SC', 'Songti SC', serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Noto Sans SC', 'PingFang SC', monospace;
+  --font-doto: 'Doto', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --font-xiaowei: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --font-unbounded: 'Unbounded', 'Avenir Next', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --font-manrope: 'Manrope', 'Avenir Next', 'Noto Sans SC', 'PingFang SC', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans-sc);
+    background: #e9e7e2;
+    color: #1a1a1a;
+  }
+}
+
+/*
+ * Motion policy shared by every candidate:
+ * - html[data-motion='off'] (user switch, or the system "reduce motion" default) removes
+ *   all keyframe animation; every animated element is designed so its resting style is a
+ *   complete static pose.
+ * - Artboards scrolled off-screen pause their animations to keep the page light.
+ */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+}
+
+[data-inview='false'] *,
+[data-inview='false'] *::before,
+[data-inview='false'] *::after {
+  animation-play-state: paused !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,587 @@
+/*
+ * P05 我的账户 · 05F. Page rules are scoped to p05-* and read 05's tokens from c05.css; buttons,
+ * inputs, segments, tabs and toasts reuse the p02-* / p04-* controls. The html[data-yb-*] hooks at
+ * the end are the shared 动态背景 / 动物装饰 / 植物装饰 preferences for every 05F page — limited to .c05f, so
+ * the original candidates are untouched. html[data-motion='off'] (index.css) still stops everything.
+ */
+
+/* ---------- shell header + rail states (Shell05F) ---------- */
+.p05-signin {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 13px;
+  border: 1px solid var(--tide);
+  color: var(--tide);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.p05-signin:hover {
+  background: var(--tide);
+  color: #fff;
+}
+.c05-plan.p05-plan-free {
+  background: var(--foam);
+  color: var(--tide);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.c05f a.c05-avatar {
+  transition: box-shadow 0.16s ease;
+}
+.c05f a.c05-avatar:hover {
+  box-shadow: 0 0 0 3px rgba(47, 179, 163, 0.3);
+}
+.c05-avatar.p05-avatar-guest {
+  background: var(--line-2);
+  color: var(--mute);
+}
+.p05-rail-link {
+  display: flex;
+  margin: -4px;
+  padding: 4px;
+  border-radius: 8px;
+  transition: color 0.16s ease;
+}
+.p05-rail-link:hover {
+  color: #fff;
+}
+.c05f :is(.p05-signin, a.c05-avatar, .p05-rail-link):focus-visible {
+  outline: 2px solid var(--crest);
+  outline-offset: 2px;
+}
+
+/* ---------- page ---------- */
+.p05-sim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 11px;
+  border: 1px dashed #a9cbc4;
+  border-radius: 10px;
+  background: #f4faf8;
+}
+.p05-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(6, 43, 47, 0.04);
+}
+.p05-card-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p05-card-t {
+  font-family: var(--font-serif-sc);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.p05-avatar {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tide);
+  color: #fff;
+  font-family: var(--font-serif-sc);
+  font-size: 26px;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 12px 22px -12px rgba(6, 43, 47, 0.7);
+}
+.p05-avatar[data-tier='guest'] {
+  background: var(--line-2);
+  color: var(--mute);
+}
+.p05-avatar[data-tier='member'] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--sand),
+    0 12px 22px -12px rgba(6, 43, 47, 0.7);
+}
+.p05-avatar[data-size='sm'] {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+  box-shadow: none;
+}
+
+.p05-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.p05-tier[data-tier='guest'] {
+  background: var(--line-2);
+  color: var(--mute);
+}
+.p05-tier[data-tier='free'] {
+  background: rgba(47, 179, 163, 0.14);
+  color: var(--tide);
+}
+.p05-tier[data-tier='member'] {
+  background: linear-gradient(90deg, #f7e2ad, #f2c46d);
+  color: #5a3d06;
+}
+
+/* 示例 / 待完善 markers — deliberately plain, so sample values never read as official offers. */
+.p05-sample {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid #efd9a3;
+  background: #fbf1d8;
+  color: #7a5410;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.p05-todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 1px dashed #b7cfca;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.p05-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.p05-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--crest);
+  transition: width 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.p05-bar[data-level='high'] > span {
+  background: var(--sand);
+}
+.p05-bar[data-level='full'] > span {
+  background: #c9694a;
+}
+
+.p05-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  border-radius: 10px;
+  background: #c4d8d4;
+  transition: background-color 0.18s ease;
+}
+.p05-switch[data-on='true'] {
+  background: var(--tide);
+}
+.p05-switch:disabled {
+  opacity: 0.45;
+}
+.p05-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(6, 43, 47, 0.3);
+  transition: transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.p05-switch[data-on='true'] .p05-switch-knob {
+  transform: translateX(16px);
+}
+
+.p05-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.p05-row + .p05-row {
+  border-top: 1px solid var(--line-2);
+}
+.p05-row[data-sub='true'] {
+  padding-left: 42px;
+}
+.p05-row[data-off='true'] .p05-row-t {
+  color: var(--faint);
+}
+.p05-ic {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--foam);
+  color: var(--tide);
+}
+.p05-ic[data-tone='error'] {
+  background: #fdf0ea;
+  color: #b5573a;
+}
+.p05-ic[data-tone='sand'] {
+  background: #fbf1d8;
+  color: #9a6b2a;
+}
+.p05-ic[data-tone='mute'] {
+  background: var(--line-2);
+  color: var(--faint);
+}
+
+.p05-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.p05-gate[data-state='locked'] {
+  background:
+    repeating-linear-gradient(135deg, rgba(138, 163, 160, 0.09) 0 2px, transparent 2px 8px),
+    var(--paper);
+}
+
+.p05-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.p05-table th,
+.p05-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-2);
+  text-align: left;
+}
+.p05-table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.p05-table [data-cur='true'] {
+  background: rgba(47, 179, 163, 0.07);
+}
+.p05-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.p05-remind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 9px;
+  background: var(--paper);
+  font-size: 12.5px;
+}
+.p05-remind[data-tone='warn'] {
+  background: #fdf7ea;
+  color: #6b4a0e;
+}
+
+/* 严重错误 banner and in-dialog error */
+.p05-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #f0c9b9;
+  background: #fdf3ef;
+  color: #7d3420;
+  font-size: 12.5px;
+}
+.p05-alert-ic {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #c9694a;
+  color: #fff;
+}
+.p05-inline-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fdf3ef;
+  color: #b5573a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.p05-textarea {
+  display: block;
+  width: 100%;
+  min-height: 78px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.p05-textarea[aria-invalid='true'] {
+  border-color: #c9694a;
+}
+.p05-root .p05-textarea:focus-visible {
+  outline: 2px solid var(--crest);
+  outline-offset: 1px;
+}
+
+.p05-plan-opt {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.p05-plan-opt:hover {
+  border-color: #a9cbc4;
+}
+.p05-plan-opt[data-on='true'] {
+  border-color: var(--tide);
+  box-shadow: 0 0 0 3px rgba(47, 179, 163, 0.16);
+}
+.p05-plan-opt:has(input:focus-visible) {
+  outline: 2px solid var(--crest);
+  outline-offset: 2px;
+}
+.p05-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--tide);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.p02-btn.p05-btn-danger {
+  background: #c9694a;
+  box-shadow: none;
+}
+.p02-btn.p05-btn-danger:hover:not(:disabled) {
+  background: #b5573a;
+}
+
+.p05-spin {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: p05-spin 0.8s linear infinite;
+}
+@keyframes p05-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- help ---------- */
+.p05-mod {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.p05-code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--abyss);
+  color: var(--foam);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.p05-faq + .p05-faq {
+  border-top: 1px solid var(--line-2);
+}
+.p05-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 2px;
+  list-style: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+.p05-faq summary::-webkit-details-marker {
+  display: none;
+}
+.p05-faq summary:hover {
+  color: var(--tide);
+}
+.p05-faq summary:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--crest);
+  outline-offset: 1px;
+}
+.p05-chev {
+  margin-left: auto;
+  flex: none;
+  color: var(--faint);
+  transition: transform 0.2s ease;
+}
+.p05-faq[open] .p05-chev {
+  transform: rotate(180deg);
+}
+.p05-poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--abyss);
+}
+
+/* ---------- 海面 scene: .p05-bg = 动态背景, .p05-fauna = 动物装饰, .p05-flora = 植物装饰 ---------- */
+.p05-scene {
+  display: block;
+}
+.p05-wave {
+  animation: p05-wave 7s linear infinite;
+}
+.p05-wave-slow {
+  animation: p05-wave 11s linear infinite reverse;
+}
+@keyframes p05-wave {
+  to {
+    transform: translateX(-80px);
+  }
+}
+.p05-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: p05-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes p05-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.7) rotate(18deg);
+  }
+}
+.p05-bob {
+  animation: p05-bob 4s ease-in-out infinite alternate;
+}
+@keyframes p05-bob {
+  from {
+    transform: translateY(1px);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}
+.p05-glide {
+  animation: p05-glide 6s ease-in-out infinite alternate;
+}
+@keyframes p05-glide {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(16px, -4px);
+  }
+}
+.p05-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: p05-sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes p05-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* Resting pose (motion off) keeps the fish mid-scene. */
+.p05-swim {
+  animation: p05-swim 18s linear infinite;
+}
+@keyframes p05-swim {
+  from {
+    transform: translateX(-190px);
+  }
+  to {
+    transform: translateX(200px);
+  }
+}
+.p05-bubble {
+  opacity: 0.6;
+  animation: p05-bubble 3.4s ease-in infinite;
+}
+@keyframes p05-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+/* ---------- shared preference hooks (accountStore05f sets the attributes on <html>) ---------- */
+html[data-yb-bg='off']
+  .c05f
+  :is(.p05-bg, .c05-wave-84, .c05-wave-84r, .c05f-twinkle, .c05f-logo-wipe, .c05f-logo-star, .c05f-logo-twinkle, .c05-drift-a, .c05-drift-b, .c05-drift-c, .c05-moon),
+html[data-yb-fauna='off'] .c05f .p05-fauna,
+html[data-yb-flora='off'] .c05f .p05-flora {
+  animation: none !important;
+}

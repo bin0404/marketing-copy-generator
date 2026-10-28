@@ -1,0 +1,143 @@
+{
+  "author": "李斌",
+  "hostMode": false,
+  "complete": true,
+  "results": [
+    {
+      "name": "S01 seven hash routes, refresh, back and forward on actual static bundle",
+      "status": "PASS"
+    },
+    {
+      "name": "S02 login navigation does not authenticate; optional inputs discarded on confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "S03 professional and merchant require selection and confirmation; prices unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "S04 advanced Mock image equals committed fixed PNG, no real image API",
+      "status": "PASS"
+    },
+    {
+      "name": "S05 copy and marketing solution return explicitly fixed Mock content",
+      "status": "PASS"
+    },
+    {
+      "name": "S06 logout restores guest and revokes advanced Mock",
+      "status": "PASS"
+    },
+    {
+      "name": "S07 P02 actual UI add survives refresh and a new tab, isolated new profile stays empty",
+      "status": "PASS"
+    },
+    {
+      "name": "S08 P03 actual UI new brand survives refresh and a new tab",
+      "status": "PASS"
+    },
+    {
+      "name": "S09 missing Web Locks fails closed without reporting a save",
+      "status": "PASS"
+    },
+    {
+      "name": "S10 storage refusal preserves prior snapshot and input dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "S11 static API-looking paths are HTML fallbacks, never successful backend operations",
+      "status": "PASS"
+    },
+    {
+      "name": "S12 loopback Host, cross-origin and cache behavior are measured without remote request",
+      "status": "PASS"
+    },
+    {
+      "name": "S13 blocked-font fallback remains usable; no browser API/credential/provider traffic or page errors",
+      "status": "PASS"
+    }
+  ],
+  "failedCheck": null,
+  "pageErrors": 0,
+  "paidCalls": false,
+  "databaseStarted": false,
+  "authenticationBackendStarted": false,
+  "paymentBackendStarted": false,
+  "browserApiRequests": 0,
+  "externalRequestsAllowed": 0,
+  "blockedExternalRequests": 14,
+  "blockedHosts": [
+    "fonts.googleapis.com"
+  ],
+  "requestCounts": {
+    "127.0.0.1 / document / GET": 14,
+    "127.0.0.1 / script / GET": 14,
+    "127.0.0.1 / stylesheet / GET": 14,
+    "fonts.googleapis.com / stylesheet / GET": 14
+  },
+  "apiProbes": [
+    {
+      "path": "/api/05f/session",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/auth/register",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/auth/login",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/assets",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/orders",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/payments",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    },
+    {
+      "path": "/api/05f/auth/verify",
+      "get": 200,
+      "getType": "text/html",
+      "post": 404,
+      "jsonSuccess": false
+    }
+  ],
+  "cache": {
+    "indexCacheControl": "no-cache",
+    "assetCacheControl": "no-cache",
+    "indexConditionalStatus": 304,
+    "foreignOriginGET": 200,
+    "foreignOriginCORS": false,
+    "untrustedHostStatus": 403,
+    "scope": "Vite loopback preview only; production cache/host policy not configured or verified"
+  },
+  "fixedImage": {
+    "sha256": "7c87944e68e3cce3289ea140b0f0e66235ad9deeea72bd5ff955983fa1262f1c",
+    "matchesCommittedFixture": true
+  },
+  "cspChecks": null,
+  "scope": "Synthetic browser interaction with unmodified local static dist; all external resource requests aborted before transmission. Background/browser OS traffic is not a packet-capture claim. No deployment or mainland network test."
+}

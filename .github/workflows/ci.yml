@@ -5,26 +5,30 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: actions/checkout@v6
         with:
-          version: 10
+          persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
-          cache: pnpm
+          node-version: '24.22.0'
+          package-manager-cache: false
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.34.7 --ignore-scripts
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Run tests
         run: pnpm run test
@@ -34,3 +38,30 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      - name: Guard reviewed legacy D CSS bytes
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdirSync, readFileSync } from 'node:fs'
+          import { createHash } from 'node:crypto'
+          const names = readdirSync('dist/assets').filter(n => /^index-.*\.css$/.test(n))
+          if (names.length !== 1) throw new Error('ROOT_D_CSS_COUNT_CHANGED: ' + names.join(', '))
+          const bytes = readFileSync('dist/assets/' + names[0])
+          const sha = createHash('sha256').update(bytes).digest('hex')
+          if (bytes.length !== 27053 || sha !== '2c77608dfc5726387c2b0e2982c9a42285b9aa7d6ef94cd810fd447b1b17a4d1') {
+            throw new Error('ROOT_D_CSS_PARITY_FAILED: bytes=' + bytes.length + ' sha256=' + sha)
+          }
+          console.log('PASS legacy D CSS byte parity: ' + bytes.length + ' bytes; sha256=' + sha)
+          NODE
+      - name: Audit all dependency severities
+        run: |
+          mkdir -p evidence
+          pnpm audit --json > evidence/audit-root.json
+
+      - name: Upload audit JSON even on failure
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: root-dependency-audit
+          path: evidence/audit-root.json
+          retention-days: 7

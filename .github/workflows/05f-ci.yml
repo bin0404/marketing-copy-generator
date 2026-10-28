@@ -1,0 +1,130 @@
+# Independent, read-only checks for the reviewed 05F prototype.
+# The original root CI continues to verify Design D; this workflow checks 05F.
+name: 05F Prototype CI
+
+on:
+  push:
+    paths:
+      - 'prototypes/05f/**'
+      - '.github/workflows/05f-ci.yml'
+  pull_request:
+    paths:
+      - 'prototypes/05f/**'
+      - '.github/workflows/05f-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-05f:
+    name: 05F typecheck, build and regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: prototypes/05f
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.34.7 --ignore-scripts
+
+      - name: Install only 05F dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Audit every severity and preserve native license inventory
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          pnpm audit --json > evidence/audit-05f.json
+          EVIDENCE_DIR=evidence/native node tests/ci-native-notices.mjs
+          pnpm test:ci-safety
+
+      - name: Synthetic C07 counterexamples and real CLI roundtrip
+        env:
+          ENABLE_PAID_PROVIDERS: 'false'
+          CONTACT_VERIFICATION_REQUIRED: 'true'
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types tests/ci-backup-counterexamples.mjs
+          node --experimental-strip-types tests/ci-backup-roundtrip.mjs
+
+      - name: TypeScript — 05F
+        run: pnpm exec tsc --noEmit -p .
+
+      - name: Production build — 05F
+        run: pnpm run build
+
+      - name: Service TypeScript and no-paid Mock tests
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          pnpm run typecheck:server 2>&1 | tee evidence/server-typecheck.log
+          pnpm run test:server 2>&1 | tee evidence/server-tests.log
+          pnpm run build:service 2>&1 | tee evidence/service-build.log
+
+      - name: Store and business logic regression — 05F
+        run: |
+          set -euo pipefail
+          # The reviewed Make import intentionally omits the historical evidence directory.
+          mkdir -p evidence
+          node --import ./tests/register.mjs ./tests/regression.mjs 2>&1 | tee evidence/business.log
+          node --import ./tests/register.mjs ./tests/gb3-export.mjs 2>&1 | tee evidence/gb3-export.log
+
+          # Issue #37 closes the three historical deferrals; every original ID must pass.
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          const data = JSON.parse(readFileSync('evidence/unit-results.json', 'utf8'))
+          const rows = data.results
+          if (!Array.isArray(rows)) throw new Error('Missing 05F regression results')
+          const expected = [...Array.from({length:27},(_,i)=>'U'+String(i+1).padStart(2,'0')), ...Array.from({length:10},(_,i)=>'R'+String(i+1).padStart(2,'0'))]
+          const passed = rows.filter(x => x.status === 'PASS')
+          const deferred = rows.filter(x => x.status === 'DEFERRED')
+          const unexpected = rows.filter(x => x.status !== 'PASS')
+          const uniqueIds = new Set(rows.map(x => x.id))
+          const summary = [
+            '## 05F regression results',
+            `- Passed: ${passed.length}`,
+            `- Deferred (must be zero): ${deferred.map(x => x.id).join(', ') || 'none'}`,
+            `- Unexpected failures/deferred: ${unexpected.map(x => x.id).join(', ') || 'none'}`,
+            '- Scope: store and business logic with test doubles; not browser E2E, backend, or deployment.',
+            '',
+          ].join('\n')
+          console.log(summary)
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary)
+          }
+          if (rows.length !== 37 || passed.length !== 37 || uniqueIds.size !== 37 || expected.some(id => !uniqueIds.has(id)) || unexpected.length > 0) {
+            throw new Error('05F regression baseline failed (requires all 37 original IDs PASS, 0 deferred, 0 failures)')
+          }
+          NODE
+
+      - name: Local snapshot and Beijing period safety regression
+        run: node --import ./tests/register.mjs tests/local-recovery.mjs 2>&1 | tee evidence/local-recovery.log
+
+      - name: Upload 05F verification evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: 05f-verification
+          path: |
+            prototypes/05f/evidence/*.log
+            prototypes/05f/evidence/unit-results.json
+            prototypes/05f/evidence/local-recovery-results.json
+            prototypes/05f/evidence/audit-05f.json
+            prototypes/05f/evidence/native/
+            prototypes/05f/evidence/counterexamples/
+            prototypes/05f/evidence/roundtrip/
+          retention-days: 14

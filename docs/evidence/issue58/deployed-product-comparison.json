@@ -1,0 +1,35 @@
+{
+  "scope": "Fresh local build compared with versioned Issue54 deployment manifest, not a fresh authenticated Sites download",
+  "files": [
+    {
+      "path": "assets/index-BJ6gZZSG.css",
+      "deployedSHA256": "5a2a5f8d1bace884443fd2f6a0200bf8e572aa5fd3fcf7e4a522ca939f8f3860",
+      "rebuiltSHA256": "5a2a5f8d1bace884443fd2f6a0200bf8e572aa5fd3fcf7e4a522ca939f8f3860",
+      "equal": true
+    },
+    {
+      "path": "assets/index-CiQu_S2Y.js",
+      "deployedSHA256": "8ee6ac07a91926e666e79b210ffd86c6beceb7ff3b9e9529a295ce7f05e070d9",
+      "rebuiltSHA256": "8ee6ac07a91926e666e79b210ffd86c6beceb7ff3b9e9529a295ce7f05e070d9",
+      "equal": true
+    },
+    {
+      "path": "favicon.svg",
+      "deployedSHA256": "84856b1fa530b1ef445f1ea2c8eba3fe6518f6f90f8ef21f15177644ddeaeac5",
+      "rebuiltSHA256": "84856b1fa530b1ef445f1ea2c8eba3fe6518f6f90f8ef21f15177644ddeaeac5",
+      "equal": true
+    },
+    {
+      "path": "index.html",
+      "deployedSHA256": "d19191d0c00b745e68138fe9d8b9d6eac233ee4a648b7f13ae234dc399680730",
+      "rebuiltSHA256": "d19191d0c00b745e68138fe9d8b9d6eac233ee4a648b7f13ae234dc399680730",
+      "equal": true
+    },
+    {
+      "path": "robots.txt",
+      "deployedSHA256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+      "rebuiltSHA256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+      "equal": true
+    }
+  ]
+}

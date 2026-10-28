@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "url": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site/",
+  "headers": {
+    "cache-control": "public, max-age=0, must-revalidate",
+    "content-type": "text/html"
+  },
+  "expectedSecurityHeadersPresent": false
+}

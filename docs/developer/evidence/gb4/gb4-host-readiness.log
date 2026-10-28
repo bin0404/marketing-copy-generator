@@ -1,0 +1,11 @@
+{
+  "author": "李斌",
+  "complete": true,
+  "commit": "7d92193bc1dfc046ec03b3b6a9683aae95ecfcaa",
+  "tree": "1ea3aca949b57fd950f750dd137e64aabbd38ec4",
+  "httpGroups": 9,
+  "browserChecks": 14,
+  "visualPairs": 7,
+  "paidCalls": false,
+  "productionDeployed": false
+}

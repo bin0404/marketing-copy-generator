@@ -1,0 +1,13 @@
+PASS S01 seven hash routes, refresh, back and forward on actual static bundle
+PASS S02 login navigation does not authenticate; optional inputs discarded on confirmation
+PASS S03 professional and merchant require selection and confirmation; prices unchanged
+PASS S04 advanced Mock image equals committed fixed PNG, no real image API
+PASS S05 copy and marketing solution return explicitly fixed Mock content
+PASS S06 logout restores guest and revokes advanced Mock
+PASS S07 P02 actual UI add survives refresh and a new tab, isolated new profile stays empty
+PASS S08 P03 actual UI new brand survives refresh and a new tab
+PASS S09 missing Web Locks fails closed without reporting a save
+PASS S10 storage refusal preserves prior snapshot and input dialog
+PASS S11 static API-looking paths are HTML fallbacks, never successful backend operations
+PASS S12 loopback Host, cross-origin and cache behavior are measured without remote request
+PASS S13 blocked-font fallback remains usable; no browser API/credential/provider traffic or page errors

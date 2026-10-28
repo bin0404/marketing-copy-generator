@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/",
+    "bytes": 1887,
+    "sha256": "02717b44e609bb11595d5ed518ae2e6eaa7ea79e1ee9db2bb3f8700af54e0ca2",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "server": "cloudflare"
+    },
+    "source": "Actual browser response body"
+  },
+  {
+    "path": "/assets/index-BJ6gZZSG.css",
+    "bytes": 226374,
+    "sha256": "5a2a5f8d1bace884443fd2f6a0200bf8e572aa5fd3fcf7e4a522ca939f8f3860",
+    "status": 200,
+    "headers": {
+      "content-type": "text/css",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "server": "cloudflare"
+    },
+    "source": "Actual browser response body"
+  },
+  {
+    "path": "/assets/index-CiQu_S2Y.js",
+    "bytes": 977801,
+    "sha256": "8ee6ac07a91926e666e79b210ffd86c6beceb7ff3b9e9529a295ce7f05e070d9",
+    "status": 200,
+    "headers": {
+      "content-type": "text/javascript",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "server": "cloudflare"
+    },
+    "source": "Actual browser response body"
+  }
+]

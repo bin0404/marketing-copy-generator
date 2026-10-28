@@ -1,0 +1,40 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1137,
+      "sha256": "29f4a44c03eaab136f879067ddc5bdc8cf29067a4c4be1ac95a711a500bfab3d"
+    },
+    {
+      "path": "baseline.json",
+      "bytes": 366,
+      "sha256": "15786ff6606fe1aa37c410886dc3b8a215d4d35f334879afe0f1b6af8b29206c"
+    },
+    {
+      "path": "local-docs.json",
+      "bytes": 37336,
+      "sha256": "2d90e73be09a35f25efb84ed190c07382b9df4f1850b3edbddadf8991dd0d2f6"
+    },
+    {
+      "path": "platform-surface.json",
+      "bytes": 808,
+      "sha256": "96088991408db8224ebfc6746108d6a4789518968bc58cc62b412102dc2dbd8a"
+    },
+    {
+      "path": "protected-tree.json",
+      "bytes": 75326,
+      "sha256": "d1b1f10d82647d53b8f320b17ebb50bff70d041182f11f2aaa197d657f6dc67a"
+    },
+    {
+      "path": "settings-owner-only.jpg",
+      "bytes": 36712,
+      "sha256": "d48dac012037038e2e1f2e2ee9c4cc3e12c9f16855e5a057eb6ed3994652d1a5"
+    },
+    {
+      "path": "sites-status.json",
+      "bytes": 417,
+      "sha256": "c8e91bbbc3c621eb3e48f8f80a27ade33ffd0f485fff9e54c07b238a9ab6dab5"
+    }
+  ]
+}

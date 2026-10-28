@@ -1,0 +1,78 @@
+{
+  "author": "李斌",
+  "recordedAt": "2026-10-27T04:53:10.290526+00:00",
+  "evidenceLevel": "Codex live tool/UI observation; not an independently signed platform export",
+  "projectId": "appgprj_6adffae23c7c8191bc64befa8bd2cd4d",
+  "originalUrl": "https://yunbi-ai-05f-demo.deepsnipe131.chatgpt.site/",
+  "connector": {
+    "get_site": {
+      "error": "SitesConnectorError: Sites project not found",
+      "error_code": "NOT_FOUND",
+      "code": 404
+    },
+    "list_site_versions": {
+      "error": "SitesConnectorError: Sites project not found",
+      "error_code": "NOT_FOUND",
+      "code": 404
+    },
+    "list_sites": {
+      "limit": 50,
+      "include_editable": true,
+      "returnedItems": 1,
+      "cursor": null,
+      "originalProjectMatches": 0
+    },
+    "accountEvidence": "Owner email on current caller-owned Site differs from browser original owner; full emails excluded",
+    "sameAccountAsBrowserOwner": false,
+    "workspaceId": null,
+    "workspaceType": "UNKNOWN",
+    "canEditOriginal": "NOT_AVAILABLE_IN_CURRENT_CONNECTION"
+  },
+  "browser": {
+    "settingsUrl": "https://chatgpt.com/space/sites/appgprj_6adffae23c7c8191bc64befa8bd2cd4d/settings",
+    "title": "云笔工坊AI · 05F/V15 免费 Mock 演示",
+    "selectedAccountType": "个人账户",
+    "displayedPlan": "Pro",
+    "shareList": {
+      "owners": 1,
+      "otherNamedUsersObserved": 0
+    },
+    "latestAudienceLabel": "公开 / 所有人可见",
+    "visitOpenedExactOriginalUrl": true,
+    "renderedDocumentTitle": "云笔工坊AI V2.0 · 视觉候选方案 05–08",
+    "liveVersionNumber": "UNKNOWN",
+    "deploymentId": "UNKNOWN",
+    "sourceCommit": "UNKNOWN",
+    "scope": "Authenticated owner browser, not anonymous audience or full seven-page acceptance"
+  },
+  "audienceTimeline": [
+    {
+      "order": 1,
+      "observation": "Owner-only observed earlier in this task; no saved raw screenshot for that earlier observation"
+    },
+    {
+      "order": 2,
+      "observation": "Fresh list/share/settings show public; cropped screenshots saved"
+    },
+    {
+      "order": 3,
+      "observation": "User directly confirmed they manually made the site public in another session"
+    }
+  ],
+  "mutations": {
+    "sitesCreate": 0,
+    "sitesSaveVersion": 0,
+    "sitesDeploy": 0,
+    "sitesAccessChangesByAgent": 0,
+    "invites": 0,
+    "purchase": 0,
+    "userManuallyChangedAudience": true
+  },
+  "limitations": [
+    "NOT_FOUND does not establish deletion or complete ACL",
+    "Codex desktop account settings unavailable to computer-use; not bypassed",
+    "No authoritative common workspace ID or new account plan was exposed",
+    "Current deployed version cannot be substituted with historical version 1",
+    "No full emails, account IDs, cookies, tokens or secrets retained"
+  ]
+}

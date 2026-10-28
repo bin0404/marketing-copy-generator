@@ -1,0 +1,29 @@
+/* Presentation shell around the artboards (overview + candidate pages). */
+
+.pg-focus:focus-visible {
+  outline: 2px solid var(--pg-accent);
+  outline-offset: 3px;
+}
+
+.pg-display {
+  font-family: var(--pg-display);
+}
+
+.pg-glass {
+  background: color-mix(in srgb, var(--pg-bg) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+.pg-preview-cta {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.pg-preview:hover .pg-preview-cta,
+.pg-preview-link:focus-visible .pg-preview-cta {
+  opacity: 1;
+  transform: none;
+}

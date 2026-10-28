@@ -1,0 +1,6 @@
+PASS independent zipfile 0 entries 2 sha256 47c0abdd7c46b097a8701da386ba96201ce32414b0477f85a29f28ac98004525
+PASS independent zipfile 1 entries 3 sha256 a64cafce6448365c16ef5a69a2205f0a367b361aea0b48ed23792cce53cc9d29
+PASS independent zipfile 9 entries 11 sha256 39e0a2ce7daedde9a98442d95b01f9d676375c69e112a7eab30baa450095e977
+PASS independent zipfile mixed entries 4 sha256 01cba5e2de0da0f000a31f66cc02b59d343319209ca53dd1058fb71d93e14430
+PASS independent version isolation v2
+PASS independent distinct work isolation

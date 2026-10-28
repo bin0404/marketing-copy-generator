@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>05F 本地故障测试夹具</title></head>
+<body>
+<div id="fixture"><button id="fail">模拟存储拒写</button><button id="resume">恢复存储写入</button><button id="clear">测试清除本域偏好</button><span id="status">正常存储</span></div>
+<div id="root"></div>
+<script type="module">
+// Test-only entry, never imported by production. All data is disposable localhost test data.
+const nativeSet = Storage.prototype.setItem
+const nativeRemove = Storage.prototype.removeItem
+const nativeClear = Storage.prototype.clear
+let failed = false
+Storage.prototype.setItem = function (...args) { if (failed) throw new DOMException('fixture quota exceeded', 'QuotaExceededError'); return nativeSet.apply(this, args) }
+Storage.prototype.removeItem = function (...args) { if (failed) throw new DOMException('fixture storage blocked', 'SecurityError'); return nativeRemove.apply(this, args) }
+document.querySelector('#fail').onclick = () => { failed = true; document.querySelector('#status').textContent = '存储拒写中' }
+document.querySelector('#resume').onclick = () => { failed = false; document.querySelector('#status').textContent = '正常存储' }
+document.querySelector('#clear').onclick = () => { nativeClear.call(localStorage); document.querySelector('#status').textContent = '已清除本域测试偏好' }
+if (new URL(location.href).searchParams.get('scenario') === 'corrupt') {
+ sessionStorage.setItem('yunbi-v2-p02-brief', '{"strategies":[{}]}')
+ sessionStorage.setItem('yunbi-v2-p03-brand', '{"traits":[null]}')
+ sessionStorage.setItem('yunbi-v2-p04-library', '{"schema":2,"works":[],"stash":[],"editor":{}}')
+}
+await import('/src/main.tsx')
+</script>
+</body>
+</html>

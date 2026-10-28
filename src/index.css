@@ -1,4 +1,7 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source './';
+@source '../index.html';
+@source '../tests';
 
 @theme {
   --font-archivo: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;

@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-27T04:53:10.290526+00:00",
+  "sources": [
+    {
+      "url": "https://learn.chatgpt.com/docs/sites/publishing-and-sharing",
+      "sections": [
+        "Invite people outside your workspace",
+        "Collaborate on a site"
+      ],
+      "finding": "Same-workspace active member can receive edit access; external/personal-site email invites grant viewing only."
+    },
+    {
+      "url": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+      "sections": [
+        "Edit a Site with collaborators",
+        "Transfer Site ownership",
+        "Is Sites hosting included with ChatGPT Plus and Pro?"
+      ],
+      "finding": "Same-workspace editor can publish after owner first publish; FAQ currently includes hosting in Plus/Pro, with separate usage/storage limits."
+    }
+  ],
+  "scope": "Paraphrased findings only; docs can change; no whole-page copies"
+}

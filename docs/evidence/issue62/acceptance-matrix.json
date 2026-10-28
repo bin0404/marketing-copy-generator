@@ -1,0 +1,114 @@
+{
+  "author": "李斌",
+  "scope": "15 grouped primary acceptance checks + 4 actual HTTP header checks + 3 explicit limitations; supplemental HTML/brand proof not double-counted",
+  "counts": {
+    "PASS": 15,
+    "FAIL": 4,
+    "DEFERRED": 3
+  },
+  "rows": [
+    {
+      "name": "S00 anonymous homepage opens without ChatGPT login",
+      "status": "PASS"
+    },
+    {
+      "name": "S01 seven hash routes, refresh, back and forward on actual static bundle",
+      "status": "PASS"
+    },
+    {
+      "name": "S02 login navigation does not authenticate; optional inputs discarded on confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "S03 professional and merchant require selection and confirmation; prices unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "S04 advanced Mock image equals committed fixed PNG, no real image API",
+      "status": "PASS"
+    },
+    {
+      "name": "S05 copy and marketing solution return explicitly fixed Mock content",
+      "status": "PASS"
+    },
+    {
+      "name": "S06 logout restores guest and revokes advanced Mock",
+      "status": "PASS"
+    },
+    {
+      "name": "S07 P02 actual UI add survives refresh and a new tab, isolated new profile stays empty",
+      "status": "PASS"
+    },
+    {
+      "name": "S08 P03 actual UI new brand survives refresh and a new tab",
+      "status": "PASS"
+    },
+    {
+      "name": "S09 no application API/provider/payment requests or runtime errors",
+      "status": "PASS"
+    },
+    {
+      "name": "S10 fresh independent context does not inherit P03 drafts or membership",
+      "status": "PASS"
+    },
+    {
+      "name": "S11 Google Fonts loads in actual anonymous browser",
+      "status": "PASS"
+    },
+    {
+      "name": "S12 static assets compare with historical five-file manifest",
+      "status": "PASS"
+    },
+    {
+      "name": "S13 finite harmless API and missing-path GET/POST do not return application success",
+      "status": "PASS"
+    },
+    {
+      "name": "S14 final runtime and network log remains free of real business APIs",
+      "status": "PASS"
+    },
+    {
+      "id": "H01-content-security-policy",
+      "status": "FAIL",
+      "observedValue": null,
+      "source": "Actual anonymous browser main Document response",
+      "note": "Header absence is not proof of an exploited vulnerability; accepted Mock scope does not repair it."
+    },
+    {
+      "id": "H01-x-frame-options",
+      "status": "FAIL",
+      "observedValue": null,
+      "source": "Actual anonymous browser main Document response",
+      "note": "Header absence is not proof of an exploited vulnerability; accepted Mock scope does not repair it."
+    },
+    {
+      "id": "H01-x-content-type-options",
+      "status": "FAIL",
+      "observedValue": null,
+      "source": "Actual anonymous browser main Document response",
+      "note": "Header absence is not proof of an exploited vulnerability; accepted Mock scope does not repair it."
+    },
+    {
+      "id": "H01-referrer-policy",
+      "status": "FAIL",
+      "observedValue": null,
+      "source": "Actual anonymous browser main Document response",
+      "note": "Header absence is not proof of an exploited vulnerability; accepted Mock scope does not repair it."
+    },
+    {
+      "id": "D01",
+      "status": "DEFERRED",
+      "note": "Current Sites version/deployment/source SHA inaccessible to new account; content hashes are not deployment metadata."
+    },
+    {
+      "id": "D02",
+      "status": "DEFERRED",
+      "note": "Safari/Firefox/mobile/all-network-location and complete dynamic visual comparisons not run."
+    },
+    {
+      "id": "D03",
+      "status": "DEFERRED",
+      "note": "Account-specific Sites quota/billing unavailable; no purchase or paid-provider calls performed."
+    }
+  ]
+}

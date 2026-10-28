@@ -1,0 +1,10 @@
+{
+  "configuredBodyFont": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+  "externalHostsBlocked": [
+    "fonts.googleapis.com"
+  ],
+  "externalFontFilesDownloaded": 0,
+  "onlineVisualParityVerified": false,
+  "mainlandCarriersVerified": false,
+  "scope": "Computed font-family is CSS declaration, not proof of actual downloaded glyph font."
+}

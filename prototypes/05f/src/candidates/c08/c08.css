@@ -1,0 +1,797 @@
+/*
+ * Candidate 08 · Lunar Post
+ * Plain (unlayered) CSS like c05–c07. Container classes carry visuals only, so layout stays
+ * with Tailwind utilities on the same element. Every animation rests on its finished state:
+ * html[data-motion='off'] removes animations and leaves the base styles below.
+ */
+
+.c08 {
+  --bg: #12173a;
+  --deep: #0c1030;
+  --panel: #1a2155;
+  --raise: #222b6b;
+  --line: #2c3573;
+  --line-2: #3a4590;
+  --star: #4251b0;
+  --star-ink: #8f9ae6;
+  --ink: #f4eee2;
+  --sub: #a9a9c9;
+  --faint: #8c8fba;
+  --gold: #d6ab52;
+  --gold-2: #eed9a6;
+  --gold-deep: #8a6420;
+  --paper: #f4eee2;
+  --paper-ink: #1b2150;
+  --paper-sub: #5b5f86;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-sans-sc);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.c08 .unb {
+  font-family: var(--font-unbounded);
+  font-variant-numeric: tabular-nums;
+}
+
+.c08 .man {
+  font-family: var(--font-manrope);
+}
+
+/* Letter-spaced Manrope label. */
+.c08 .eyebrow {
+  font-family: var(--font-manrope);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.c08 :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.c08 ::selection {
+  background: rgba(214, 171, 82, 0.35);
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Night ground: an indigo glow from the top; stars are drawn by Stars08. */
+.c08-sky {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(66, 81, 176, 0.24), transparent 62%),
+    radial-gradient(60% 50% at 50% 55%, rgba(238, 217, 166, 0.05), transparent 70%),
+    var(--bg);
+}
+
+.c08-side {
+  background: rgba(12, 16, 48, 0.55);
+}
+
+.c08-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(26, 33, 85, 0.88);
+  box-shadow: inset 0 1px 0 rgba(238, 217, 166, 0.06);
+}
+
+/* Delivered: a gold foil edge. .c08-glow is the same edge as an overlay that can fade in. */
+.c08-card[data-lit='true'],
+.c08-glow {
+  border-color: rgba(214, 171, 82, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 217, 166, 0.12),
+    0 0 0 4px rgba(214, 171, 82, 0.08),
+    0 18px 40px -24px rgba(214, 171, 82, 0.55);
+}
+
+.c08-glow {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.c08-well {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(12, 16, 48, 0.6);
+}
+
+/* Gold foil hairline. */
+.c08-foil {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 171, 82, 0.75) 18%, #eed9a6 50%, rgba(214, 171, 82, 0.75) 82%, transparent);
+}
+
+/* Letter paper. */
+.c08-paper {
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow:
+    0 0 0 1px rgba(238, 217, 166, 0.55),
+    0 30px 60px -28px rgba(0, 0, 0, 0.75),
+    0 0 90px -12px rgba(238, 217, 166, 0.2);
+}
+
+.c08-hl {
+  background: linear-gradient(transparent 58%, rgba(214, 171, 82, 0.42) 58%);
+}
+
+.c08-sel {
+  background: rgba(66, 81, 176, 0.14);
+  box-shadow: inset 0 -1.5px 0 var(--star);
+}
+
+/* Perforated stamp edge: an inset solid core plus a row of teeth on every side. */
+.c08-perf {
+  padding: 8px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle at center, #000 2.7px, transparent 3.1px) 0 0 / 8px 8px round;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle at center, #000 2.7px, transparent 3.1px) 0 0 / 8px 8px round;
+}
+
+.c08-envelope {
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgba(238, 217, 166, 0.55),
+    0 30px 60px -28px rgba(0, 0, 0, 0.75);
+}
+
+/* ---------- Shell ---------- */
+
+.c08-top {
+  border-bottom: 1px solid var(--line);
+  background: rgba(12, 16, 48, 0.72);
+}
+
+.c08-sub {
+  border-bottom: 1px solid var(--line);
+  background: rgba(12, 16, 48, 0.3);
+}
+
+.c08-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 56px;
+  padding: 0 13px;
+  color: var(--sub);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.c08-nav[data-on='true'] {
+  color: var(--ink);
+}
+
+.c08-nav[data-on='true']::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.c08-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 171, 82, 0.75);
+  background: var(--raise);
+  color: var(--gold-2);
+  font-size: 13px;
+}
+
+.c08-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--sub);
+}
+
+/* ---------- Status dots ---------- */
+
+.c08-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(214, 171, 82, 0.18);
+}
+
+.c08-dot[data-tone='star'] {
+  background: var(--star-ink);
+  box-shadow: 0 0 0 3px rgba(143, 154, 230, 0.16);
+}
+
+.c08-dot[data-tone='off'] {
+  background: var(--line-2);
+  box-shadow: none;
+}
+
+.c08-breathe {
+  animation: c08-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes c08-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.c08-twinkle {
+  animation: c08-twinkle 4.8s ease-in-out infinite;
+}
+
+@keyframes c08-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.c08-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(34, 43, 107, 0.5);
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.c08-btn[data-tone='gold'] {
+  border-color: rgba(214, 171, 82, 0.6);
+  color: var(--gold-2);
+}
+
+.c08-primary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e3bd6b, #c99a3e);
+  color: #1b1a2e;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 16px 32px -16px rgba(214, 171, 82, 0.85);
+  transition: filter 0.3s var(--ease);
+}
+
+.c08-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.c08-primary:disabled {
+  cursor: default;
+}
+
+.c08-primary[data-busy='true'] {
+  background: rgba(34, 43, 107, 0.92);
+  color: var(--gold-2);
+  box-shadow: inset 0 0 0 1px rgba(214, 171, 82, 0.6);
+}
+
+.c08-primary kbd {
+  margin-left: auto;
+  font-family: var(--font-manrope);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+
+.c08-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.c08-chip[data-on='true'] {
+  border-color: rgba(214, 171, 82, 0.6);
+  background: rgba(214, 171, 82, 0.1);
+  color: var(--gold-2);
+}
+
+.c08-ver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-unbounded);
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+.c08-ver[data-on='true'] {
+  border-color: rgba(214, 171, 82, 0.6);
+  background: rgba(214, 171, 82, 0.1);
+  color: var(--gold-2);
+}
+
+.c08-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.c08-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.c08-switch[data-on='true'] {
+  background: rgba(214, 171, 82, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(214, 171, 82, 0.7);
+}
+
+.c08-switch[data-on='true']::after {
+  left: 15px;
+  background: var(--gold-2);
+}
+
+.c08-seg {
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  height: 32px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.c08-seg > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.c08-seg > span[data-on='true'] {
+  background: rgba(214, 171, 82, 0.16);
+  color: var(--gold-2);
+}
+
+/* Version tabs clipped to the top of the letter. */
+.c08-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: rgba(34, 43, 107, 0.6);
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.c08-tab[data-on='true'] {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-weight: 500;
+}
+
+/* AI actions on letter paper. */
+.c08-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 33, 80, 0.16);
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--paper-ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.c08-act svg {
+  color: var(--gold-deep);
+}
+
+.c08-delta {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(214, 171, 82, 0.14);
+  color: var(--gold-2);
+  font-family: var(--font-manrope);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.c08-delta[data-up='false'] {
+  background: rgba(66, 81, 176, 0.22);
+  color: var(--star-ink);
+}
+
+.c08-skel {
+  display: block;
+  border-radius: 3px;
+  background: rgba(27, 33, 80, 0.12);
+  animation: c08-breathe 1.6s ease-in-out infinite;
+}
+
+.c08 .c08-svg {
+  font-family: var(--font-manrope);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.c08 .c08-svg-sc {
+  font-family: var(--font-sans-sc);
+  font-size: 11px;
+}
+
+.c08 .c08-svg-unb {
+  font-family: var(--font-unbounded);
+  font-size: 9.5px;
+}
+
+/* ---------- Workbench (static frame) ---------- */
+
+/* Planet badge for a delivery platform; its size comes from utilities. */
+.c08-planet {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 171, 82, 0.45);
+  background: radial-gradient(circle at 34% 30%, #2b3580, var(--deep) 72%);
+  color: var(--gold-2);
+}
+
+/* Lifts masked stamps and seals off their surface; a filter follows the perforated edge. */
+.c08-lift {
+  filter: drop-shadow(0 1px 1.5px rgba(27, 33, 80, 0.35));
+}
+
+.c08-lift-deep {
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.5));
+}
+
+/* Dashed rule on letter paper. */
+.c08-rule {
+  border-top: 1px dashed rgba(27, 33, 80, 0.2);
+}
+
+/* ---------- Generation sequence ---------- */
+
+/* 封缄: the flap swings down over the front in 400ms, then the gold seal presses on. */
+.c08-flap {
+  transform-origin: 50% 0;
+  transform: perspective(900px) rotateX(0deg);
+  animation: c08-seal 400ms var(--ease) both;
+}
+
+@keyframes c08-seal {
+  from {
+    transform: perspective(900px) rotateX(180deg);
+  }
+}
+
+.c08-pop {
+  animation: c08-pop 320ms var(--out) both;
+}
+
+@keyframes c08-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Stroke draw on a pathLength="1" path; rests fully drawn. */
+.c08-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: c08-draw 600ms var(--ease) both;
+}
+
+@keyframes c08-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* 投递: a short dash runs the delivery arc (pathLength 1) at constant speed, then leaves. */
+.c08-courier {
+  stroke-dasharray: 0.035 2;
+  stroke-dashoffset: 0.2;
+  animation: c08-courier 600ms linear both;
+}
+
+@keyframes c08-courier {
+  from {
+    stroke-dashoffset: 0.04;
+  }
+  to {
+    stroke-dashoffset: -1.05;
+  }
+}
+
+/* A satellite dot drifting the full orbit, 60s a lap; at rest it waits at 10%. */
+.c08-drift {
+  stroke-dasharray: 0.001 1;
+  stroke-dashoffset: -0.1;
+  animation: c08-drift 60s linear infinite;
+}
+
+@keyframes c08-drift {
+  from {
+    stroke-dashoffset: -0.1;
+  }
+  to {
+    stroke-dashoffset: -1.1;
+  }
+}
+
+/* Satellite cards sway a few px along their orbit tangent (--dx, --dy). */
+.c08-float {
+  animation: c08-float 9s ease-in-out infinite alternate;
+}
+
+@keyframes c08-float {
+  from {
+    transform: translate(calc(var(--dx, 0px) * -1), calc(var(--dy, 0px) * -1));
+  }
+  to {
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+}
+
+/* 显影: blocks develop top to bottom like a print in moonlight. */
+.c08-develop {
+  animation: c08-develop 560ms var(--ease) both;
+}
+
+@keyframes c08-develop {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(4px);
+  }
+}
+
+/* The light band that sweeps the letter while it develops; rests hidden. */
+.c08-sweep {
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(238, 217, 166, 0), rgba(238, 217, 166, 0.5) 70%, rgba(255, 250, 235, 0.85) 96%, rgba(238, 217, 166, 0));
+  animation: c08-sweep 900ms var(--ease) both;
+}
+
+@keyframes c08-sweep {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(560px);
+  }
+}
+
+.c08-arrive {
+  animation: c08-arrive 420ms var(--out) both;
+}
+
+@keyframes c08-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.c08-depart {
+  opacity: 0;
+  animation: c08-depart 240ms var(--ease) both;
+}
+
+@keyframes c08-depart {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 邮戳: pressed in 380ms with a slight rebound; rests rotated 8°. */
+.c08-stamp {
+  transform: rotate(-8deg);
+  animation: c08-stamp 380ms ease-out both;
+}
+
+.c08-stamp-rest {
+  transform: rotate(-8deg);
+}
+
+@keyframes c08-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-20deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-6deg);
+  }
+  to {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+/* Ink ring spreading from the impact; rests hidden. */
+.c08-impact {
+  opacity: 0;
+  animation: c08-impact 700ms var(--out) both;
+}
+
+@keyframes c08-impact {
+  from {
+    opacity: 0.7;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.c08-toast {
+  animation: c08-toast 360ms var(--out) both;
+}
+
+@keyframes c08-toast {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.c08-rise {
+  animation: c08-rise 600ms var(--out) both;
+}
+
+@keyframes c08-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.c08-grow-x {
+  transform-origin: left center;
+  animation: c08-grow-x 1000ms var(--ease) both;
+}
+
+@keyframes c08-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Mark ---------- */
+
+.c08-mark-in {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: c08-mark-in 380ms ease-out both;
+}
+
+@keyframes c08-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-8deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(0.96) rotate(1deg);
+  }
+}
+
+.c08-mark-orbit {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: c08-spin 12s linear infinite;
+}
+
+.c08-spin {
+  animation: c08-spin 1.4s linear infinite;
+}
+
+@keyframes c08-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Presentation orbit: items ride an offset-path; at rest each keeps its own --at. */
+.c08-ride {
+  position: absolute;
+  left: 0;
+  top: 0;
+  offset-rotate: 0deg;
+  offset-distance: var(--at, 0%);
+  animation: c08-ride 60s linear infinite;
+}
+
+@keyframes c08-ride {
+  from {
+    offset-distance: var(--at, 0%);
+  }
+  to {
+    offset-distance: calc(var(--at, 0%) + 100%);
+  }
+}

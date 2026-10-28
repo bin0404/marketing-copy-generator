@@ -1,0 +1,190 @@
+{
+  "environment": "actual TypeScript modules via transpile loader; React subscription hook replaced with getSnapshot for store tests; in-memory Web Storage and Web Audio spies; not browser E2E",
+  "results": [
+    {
+      "id": "U01",
+      "name": "所有主路由和账户子页解析往返",
+      "status": "PASS"
+    },
+    {
+      "id": "U02",
+      "name": "销售筛选汇总与原始记录求和一致",
+      "status": "PASS"
+    },
+    {
+      "id": "U03",
+      "name": "CSV示例识别7条有效和1条无效",
+      "status": "PASS"
+    },
+    {
+      "id": "U04",
+      "name": "CSV不可能日期、负数和商品品类冲突被拒绝",
+      "status": "PASS"
+    },
+    {
+      "id": "U05",
+      "name": "CSV显式非法订单量不能静默替换",
+      "status": "PASS"
+    },
+    {
+      "id": "U06",
+      "name": "录入销售自动取消当天零销售标记",
+      "status": "PASS"
+    },
+    {
+      "id": "U07",
+      "name": "销售新增记录刷新后保留",
+      "status": "PASS"
+    },
+    {
+      "id": "U08",
+      "name": "仅销量变更应使营销建议标记过期",
+      "status": "PASS"
+    },
+    {
+      "id": "U09",
+      "name": "品牌发布与历史版本恢复不覆盖旧版本",
+      "status": "PASS"
+    },
+    {
+      "id": "U10",
+      "name": "品牌关联快照在发布新版后保持原版本",
+      "status": "PASS"
+    },
+    {
+      "id": "U11",
+      "name": "品牌档案与P01关联卡刷新后引用一致",
+      "status": "PASS"
+    },
+    {
+      "id": "U12",
+      "name": "P04收藏去重、暂存去重与30项上限",
+      "status": "PASS"
+    },
+    {
+      "id": "U13",
+      "name": "编辑保存追加版本，原内容不变",
+      "status": "PASS"
+    },
+    {
+      "id": "U14",
+      "name": "恢复旧版不改历史，保存时追加新版本",
+      "status": "PASS"
+    },
+    {
+      "id": "U15",
+      "name": "共享作品复制不覆盖他人作品",
+      "status": "PASS"
+    },
+    {
+      "id": "U16",
+      "name": "组合暂存与删除原作后继续编辑",
+      "status": "PASS"
+    },
+    {
+      "id": "U17",
+      "name": "P04刷新恢复全部作品、暂存和编辑器",
+      "status": "PASS"
+    },
+    {
+      "id": "U18",
+      "name": "账户身份、资料与偏好刷新恢复",
+      "status": "PASS"
+    },
+    {
+      "id": "U19",
+      "name": "模拟失败标记只消费一次",
+      "status": "PASS"
+    },
+    {
+      "id": "U20",
+      "name": "音效总开关/分类开关及试听例外",
+      "status": "PASS"
+    },
+    {
+      "id": "U21",
+      "name": "改名后作品作者与当前账户一致",
+      "status": "PASS"
+    },
+    {
+      "id": "U22",
+      "name": "损坏P02简报数据应被拒绝",
+      "status": "PASS"
+    },
+    {
+      "id": "U23",
+      "name": "损坏P03简报数据应被拒绝",
+      "status": "PASS"
+    },
+    {
+      "id": "U24",
+      "name": "损坏P04编辑器应回退有效初值",
+      "status": "PASS"
+    },
+    {
+      "id": "U25",
+      "name": "存储写入失败应向调用者报告保存失败",
+      "status": "PASS"
+    },
+    {
+      "id": "U26",
+      "name": "北京时间访客按日、免费按月；真实刷新读取并保留同月用量",
+      "status": "PASS"
+    },
+    {
+      "id": "U27",
+      "name": "旧版deco偏好迁移至动物和植物开关",
+      "status": "PASS"
+    },
+    {
+      "id": "R01",
+      "name": "建议指纹覆盖同总额重分布、比较期、零销售备注和目录",
+      "status": "PASS"
+    },
+    {
+      "id": "R02",
+      "name": "CSV只为空值估算；非法整数、非数字和单位-only拒绝",
+      "status": "PASS"
+    },
+    {
+      "id": "R03",
+      "name": "完整P04种子、保存和刷新快照通过校验",
+      "status": "PASS"
+    },
+    {
+      "id": "R04",
+      "name": "P04嵌套损坏及悬空引用全部拒绝且保留原始备份",
+      "status": "PASS"
+    },
+    {
+      "id": "R05",
+      "name": "P02/P03嵌套结构损坏恢复；有效简报刷新保留",
+      "status": "PASS"
+    },
+    {
+      "id": "R06",
+      "name": "所有P04写入失败均不提交内存、不追加版本、可重试",
+      "status": "PASS"
+    },
+    {
+      "id": "R07",
+      "name": "P02/P03存储失败阻止关联、解除、关联品牌编辑/删除/发布",
+      "status": "PASS"
+    },
+    {
+      "id": "R08",
+      "name": "账户/偏好拒写不提交状态且一次性失败开关不依赖存储",
+      "status": "PASS"
+    },
+    {
+      "id": "R09",
+      "name": "新作品/组合/品牌/版本使用当前身份；历史作者不变",
+      "status": "PASS"
+    },
+    {
+      "id": "R10",
+      "name": "读取权限/恢复备份失败不崩溃，不删除损坏原文",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,1216 @@
+/*
+ * Candidate 06 · Paper Orbit
+ * Plain (unlayered) CSS like c05, so component classes are never overridden
+ * by Tailwind's utility layer order. Tilt lives on paper layers only.
+ */
+
+.c06 {
+  --paper: #f5eee3;
+  --kraft: #e7d7bd;
+  --sheet: #fbf7f0;
+  --card: #fffdf8;
+  --char: #2a2420;
+  --ink: var(--char);
+  --ink-2: #4b4038;
+  /* Mirrors C06 in theme06.ts (candidate spec values). */
+  --mute: #6f6257;
+  --faint: #a8998a;
+  --line: #dccdb6;
+  --coral: #ee6a42;
+  --coral-deep: #b2432a;
+  --coral-ink: #9a3820;
+  --apricot: #f6b58e;
+  --apricot-soft: #fbe3d1;
+  --note: var(--apricot-soft);
+  --mist: #5d7489;
+  --mist-soft: #e3e9ee;
+  --rule: rgba(93, 116, 137, 0.17);
+  font-family: var(--font-sans-sc);
+  color: var(--char);
+}
+
+.c06 .hand {
+  font-family: var(--font-xiaowei);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.c06 .num {
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+
+.c06 :focus-visible {
+  outline: 2px solid var(--coral-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Surfaces ---------- */
+
+.c06-desk {
+  background-color: var(--kraft);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 250, 240, 0.5), transparent 62%);
+}
+
+.c06-desk-soft {
+  background-color: #efe3cf;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Paper layer behind a card's content (Paper06): only this layer tilts, the content stays level. */
+.c06-paper {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background-color: var(--card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    0 1px 1.5px rgba(74, 52, 30, 0.12),
+    0 12px 22px -14px rgba(74, 52, 30, 0.5);
+}
+
+.c06-paper[data-tone='sheet'] {
+  background-color: var(--sheet);
+}
+
+.c06-paper[data-tone='note'] {
+  background-color: var(--note);
+}
+
+.c06-paper[data-tone='mist'] {
+  background-color: var(--mist-soft);
+}
+
+.c06-paper[data-tone='graph'] {
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(rgba(93, 116, 137, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(93, 116, 137, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.c06-paper[data-tone='char'] {
+  background-color: var(--char);
+  box-shadow:
+    0 1px 1.5px rgba(42, 36, 32, 0.3),
+    0 14px 24px -12px rgba(42, 36, 32, 0.65);
+}
+
+/* A paper slip: the paper is drawn and tilted on ::before; content stays level. */
+.c06-slip {
+  position: relative;
+  isolation: isolate;
+}
+
+.c06-slip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--slip, var(--card));
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow:
+    0 1px 1.5px rgba(74, 52, 30, 0.12),
+    0 12px 22px -14px rgba(74, 52, 30, 0.5);
+}
+
+/* Washi tape. It sits above the paper but below the card content so text under it stays legible. */
+.c06-tape {
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  background-color: rgba(246, 181, 142, 0.7);
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.22) 0 4px, transparent 4px 8px);
+  transform: rotate(var(--r, -4deg));
+  clip-path: polygon(3% 0, 97% 0, 100% 22%, 96.5% 42%, 100% 62%, 96.5% 82%, 98.5% 100%, 1.5% 100%, 0 80%, 3.5% 60%, 0 40%, 3.5% 20%);
+  pointer-events: none;
+}
+
+.c06-tape[data-tone='mist'] {
+  background-color: rgba(93, 116, 137, 0.34);
+}
+
+.c06-tape[data-tone='coral'] {
+  background-color: rgba(238, 106, 66, 0.78);
+}
+
+.c06-ruled {
+  background-image: linear-gradient(transparent 33px, var(--rule) 33px);
+  background-size: 100% 34px;
+}
+
+.c06-ruled-soft {
+  background-image: linear-gradient(transparent 27px, rgba(93, 116, 137, 0.12) 27px);
+  background-size: 100% 28px;
+  background-position: 0 6px;
+}
+
+/* Manuscript ruling under Document06: 34px rows from a 14px top inset, plus a double coral margin. */
+.c06-rules {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 52px,
+      rgba(238, 106, 66, 0.42) 52px 53px,
+      transparent 53px 56px,
+      rgba(238, 106, 66, 0.42) 56px 57px,
+      transparent 57px
+    ),
+    linear-gradient(transparent 33px, var(--rule) 33px);
+  background-size:
+    100% 100%,
+    100% 34px;
+  background-position:
+    0 0,
+    0 14px;
+  background-repeat: no-repeat, repeat;
+}
+
+.c06-margin {
+  border-left: 1px solid rgba(238, 106, 66, 0.45);
+  border-right: 1px solid rgba(238, 106, 66, 0.45);
+}
+
+/* Index card: a red header rule that follows the card's tilt. */
+.c06-index::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 40px;
+  height: 1px;
+  background: rgba(238, 106, 66, 0.5);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+/* Fills its figure (Polaroid06); the figure's caption sits on the wide bottom margin. */
+.c06-polaroid {
+  position: absolute;
+  inset: 0;
+  background: #fffdf8;
+  padding: 5px 5px 22px;
+  box-shadow:
+    0 1px 1px rgba(74, 52, 30, 0.12),
+    0 10px 16px -10px rgba(74, 52, 30, 0.55);
+}
+
+/* ---------- Shell ---------- */
+
+/* Shell top bar: a paper strip with a stitched lower edge. */
+.c06-bar {
+  background-color: var(--paper);
+}
+
+.c06-bar,
+.c06-stitch {
+  box-shadow: 0 8px 16px -12px rgba(74, 52, 30, 0.45);
+}
+
+.c06-bar::after,
+.c06-stitch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  border-bottom: 1.5px dashed rgba(122, 107, 94, 0.32);
+  pointer-events: none;
+}
+
+.c06-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* The active item is circled by Ring06 instead of underlined. */
+.c06-nav[data-on='true'] {
+  color: var(--char);
+  font-weight: 600;
+}
+
+.c06-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  width: 252px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  background: rgba(231, 215, 189, 0.5);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.c06-search kbd {
+  margin-left: auto;
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 12px;
+}
+
+.c06-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--ink-2);
+}
+
+.c06-pip {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.c06-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--ink);
+  color: var(--apricot);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.c06-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--ink);
+  font-family: var(--font-xiaowei);
+  font-size: 16px;
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px rgba(74, 52, 30, 0.16);
+}
+
+.c06-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(74, 52, 30, 0.12);
+  background: rgba(255, 253, 248, 0.62);
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.c06-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.c06-dot.off {
+  background: var(--faint);
+}
+
+/* ---------- Controls ---------- */
+
+.c06-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(74, 52, 30, 0.18);
+  background: var(--card);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(74, 52, 30, 0.08);
+}
+
+.c06-btn.ink {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.c06-btn.coral {
+  border-color: transparent;
+  background: var(--coral);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Generate button: coral print block with an inked edge and offset shadow; presses into the page. */
+.c06-primary {
+  display: flex;
+  width: 100%;
+  height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1.5px solid var(--char);
+  border-radius: 10px;
+  background: var(--coral);
+  color: var(--char);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--char);
+  transition:
+    transform 0.16s,
+    box-shadow 0.16s,
+    background-color 0.16s;
+}
+
+.c06-primary:hover {
+  background: #f07a55;
+}
+
+.c06-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--char);
+}
+
+.c06-primary:disabled {
+  cursor: progress;
+}
+
+.c06-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 23px;
+  padding: 0 9px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.72);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.c06-chip.coral {
+  border-color: transparent;
+  background: rgba(238, 106, 66, 0.15);
+  color: var(--coral-ink);
+}
+
+.c06-chip.dash {
+  border-style: dashed;
+  border-color: #b9a58c;
+  background: transparent;
+}
+
+.c06-plat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(74, 52, 30, 0.16);
+  background: rgba(255, 253, 248, 0.55);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.c06-plat[data-on='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.c06-plat.add {
+  border-style: dashed;
+  border-color: rgba(74, 52, 30, 0.32);
+  background: transparent;
+}
+
+/* Form field on the manual-entry note: label above value, ruled like a handwriting line. */
+.c06-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 52, 30, 0.14);
+  border-bottom: 1.5px solid rgba(42, 36, 32, 0.4);
+  background: rgba(255, 253, 248, 0.8);
+  font-size: 12.5px;
+}
+
+.c06-checkbox {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 3px 4px 3px 5px;
+  transform: rotate(-4deg);
+}
+
+.c06-link {
+  color: var(--coral-deep);
+  font-weight: 500;
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.c06-leader {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 1.5px dotted rgba(122, 107, 94, 0.5);
+  transform: translateY(-3px);
+}
+
+.c06-numring {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--coral);
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--coral-deep);
+}
+
+.c06-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: rgba(238, 106, 66, 0.14);
+  color: var(--coral-ink);
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 13px;
+}
+
+.c06-delta.down {
+  background: rgba(93, 116, 137, 0.14);
+  color: #3f5466;
+}
+
+/* ---------- Data marks ---------- */
+
+.c06-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(122, 107, 94, 0.2) 0 2px, transparent 2px 6px);
+}
+
+.c06-marker {
+  height: 100%;
+  border-radius: 6px 3px 5px 2px;
+  background: var(--coral);
+  opacity: 0.88;
+}
+
+.c06-progress {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 3px 6px 4px 5px;
+  background: repeating-linear-gradient(90deg, rgba(122, 107, 94, 0.18) 0 2px, transparent 2px 6px);
+}
+
+/* Pencil-hatched empty track under a solid fill. */
+.c06-hatch {
+  background: repeating-linear-gradient(-45deg, rgba(42, 36, 32, 0.17) 0 1.5px, rgba(42, 36, 32, 0.05) 1.5px 4.5px);
+}
+
+.c06-future {
+  border: 1px dashed #c9b59b;
+  background: rgba(255, 253, 248, 0.6);
+}
+
+.c06-squiggle {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' preserveAspectRatio='none'%3E%3Cpath d='M1 2.5C3 .5 5 3.5 8 2s5-1 7 .5' fill='none' stroke='%23B2432A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* Hand-drawn loop (Ring06) stretched over its positioned parent; inline styles may re-place it. */
+.c06-ring {
+  position: absolute;
+  left: -9%;
+  top: -16%;
+  width: 118%;
+  height: 132%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.c06-hl {
+  position: relative;
+  display: inline-block;
+  color: var(--char);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Text selected for the AI toolbar: an apricot marker stroke. */
+.c06-sel {
+  background: linear-gradient(transparent 52%, rgba(246, 181, 142, 0.62) 52%, rgba(246, 181, 142, 0.62) 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: var(--char);
+}
+
+/* SVG text sets fonts only: fills come from attributes, which a CSS fill would override. */
+.c06-svg,
+.c06-svg-label {
+  font-family: var(--font-sans-sc);
+  font-size: 11px;
+}
+
+.c06-svg-num {
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 11.5px;
+}
+
+.c06-svg-hand {
+  font-family: var(--font-xiaowei);
+  font-size: 14px;
+}
+
+/* ---------- Cards, tabs and receipts ---------- */
+
+.c06-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.c06-tag,
+.c06-tag-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.c06-tag {
+  border: 1px solid rgba(178, 67, 42, 0.38);
+  background: rgba(255, 253, 248, 0.82);
+  color: var(--coral-deep);
+}
+
+.c06-tag-ghost {
+  border: 1px dashed rgba(42, 36, 32, 0.32);
+  color: var(--mute);
+}
+
+/* Platform ticket stub with side notches; the selected ticket is inked. */
+.c06-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px dashed rgba(42, 36, 32, 0.32);
+  color: var(--mute);
+  font-size: 12.5px;
+  white-space: nowrap;
+  -webkit-mask:
+    radial-gradient(circle 4px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 4px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+.c06-ticket[data-on='true'] {
+  border: 1px solid var(--char);
+  background: var(--char);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+/* Folder tabs on the manuscript; the open tab joins the sheet below it. */
+.c06-vtab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 253, 248, 0.45);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.c06-vtab[data-on='false'] {
+  color: var(--mute);
+}
+
+.c06-vtab[data-on='true'] {
+  height: 34px;
+  background: var(--sheet);
+  color: var(--char);
+  font-weight: 600;
+  box-shadow: 0 -6px 12px -8px rgba(74, 52, 30, 0.4);
+}
+
+.c06-size {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.6);
+  color: var(--mute);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.c06-size[data-on='true'] {
+  border-color: var(--char);
+  background: var(--card);
+  color: var(--char);
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--char);
+}
+
+.c06-num {
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--char);
+}
+
+.c06-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--char);
+  font-family: var(--font-bodoni);
+  font-style: italic;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.c06-kbd {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(42, 36, 32, 0.32);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.c06-ghost,
+.c06-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.c06-ghost {
+  padding: 0 10px;
+  color: var(--ink-2);
+}
+
+.c06-outline {
+  padding: 0 12px;
+  border: 1px solid var(--char);
+  background: var(--card);
+  color: var(--char);
+  font-weight: 500;
+  box-shadow: 2px 2px 0 var(--char);
+}
+
+/* AI toolbar: a strip of dark paper pointing at the selected sentence. */
+.c06-toolbar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--char);
+  color: #e9dfd0;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px -10px rgba(42, 36, 32, 0.7);
+}
+
+.c06-toolbar::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 0 0 2px;
+  background: var(--char);
+  transform: rotate(45deg);
+}
+
+.c06-toolbar .it {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.c06-toolbar .it[data-on='true'] {
+  background: rgba(255, 253, 248, 0.12);
+  color: #fffdf8;
+}
+
+.c06-toolbar .sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: rgba(255, 253, 248, 0.16);
+}
+
+.c06-dash {
+  height: 0;
+  border-top: 1.5px dashed rgba(42, 36, 32, 0.28);
+}
+
+/* Receipt paper with zigzag tear edges; the parent's drop-shadow follows the cut. */
+.c06-receipt {
+  background-color: var(--card);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x;
+}
+
+/* Platform bar: a torn strip of ink; the leading platform is coral. */
+.c06-strip {
+  border-radius: 1px;
+  background: var(--char);
+  opacity: 0.82;
+  clip-path: polygon(0 0, calc(100% - 3px) 0, 100% 35%, calc(100% - 2px) 62%, 100% 100%, 0 100%);
+}
+
+.c06-strip[data-top='true'] {
+  background: var(--coral);
+  opacity: 1;
+}
+
+/* ---------- Motion ---------- */
+
+.c06-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--coral);
+  animation: c06-blink 1.1s steps(1) infinite;
+}
+
+@keyframes c06-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Stroke drawing for paths with pathLength={1}: rings 700ms, chart lines 900ms. */
+.c06-draw {
+  stroke-dasharray: 1;
+  animation: c06-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.c06-draw-slow {
+  stroke-dasharray: 1;
+  animation: c06-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes c06-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.c06-ink {
+  animation: c06-ink 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes c06-ink {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.c06-drop {
+  animation: c06-drop 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes c06-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Note settling (Paper06 wrapper): drops in while its paper layer swings from -3deg to its own tilt. */
+.c06-settle {
+  animation: c06-settle 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.c06-settle > .c06-paper {
+  animation: c06-swing 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: inherit;
+}
+
+/* Manuscript landing on the sheet's paper layer: rotate 3deg to 0, Y -14px to 0. */
+.c06-land {
+  animation: c06-land 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes c06-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* No `to` frame: the swing ends on the layer's own inline rotation. */
+@keyframes c06-swing {
+  from {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes c06-land {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+.c06-stick {
+  animation: c06-stick 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes c06-stick {
+  from {
+    opacity: 0;
+    transform: scale(1.12) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.c06-orbit {
+  animation: c06-spin 1.2s linear infinite;
+}
+
+@keyframes c06-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.c06-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c06-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes c06-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+  }
+}
+
+.c06-dust {
+  animation: c06-dust 3s ease-in-out infinite;
+}
+
+@keyframes c06-dust {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Orbit trail: draws on, rests, then wipes from its tail. Rest state = full stroke. */
+.c06-trail {
+  animation: c06-trail 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes c06-trail {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+.c06-sweep {
+  animation: c06-sweep 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes c06-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+.c06-sketch {
+  border-radius: 3px;
+  background: repeating-linear-gradient(115deg, rgba(122, 107, 94, 0.3) 0 1.5px, transparent 1.5px 5px);
+  animation: c06-sketch 1.3s ease-in-out var(--d, 0s) infinite alternate;
+}
+
+@keyframes c06-sketch {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.c06-ping {
+  opacity: 0;
+  animation: c06-ping 2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+@keyframes c06-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.c06-fade {
+  animation: c06-fade 0.6s ease-out both;
+}
+
+@keyframes c06-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Gauge arc (pathLength 100, --len = score) grows from 0 to the score. */
+.c06-arc {
+  animation: c06-arc 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes c06-arc {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+
+.c06-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c06-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes c06-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+}
+
+/* Pencil-sketch placeholder while copy or images generate. */
+.c06-shimmer {
+  display: block;
+  background: repeating-linear-gradient(115deg, rgba(111, 98, 87, 0.28) 0 1.5px, rgba(111, 98, 87, 0.08) 1.5px 5px);
+  animation: c06-sketch 1.3s ease-in-out infinite alternate;
+}
+
+/* Logo showcase, 3.2s loop: the trail wipes on (900ms), the star lands with a bounce, both fade out. */
+.c06-logo-wipe {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: c06-logo-wipe 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes c06-logo-wipe {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  28%,
+  88% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.c06-logo-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c06-logo-star 3.2s ease-out infinite;
+}
+
+@keyframes c06-logo-star {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  44%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/*
+ * Orbit-trail star for the 2.4s generating phase, sampled along M36 34 Q720 6 1404 30.
+ * Keyframe offsets follow a sine ease; at rest it waits at the trail's start.
+ */
+.c06-trail-star {
+  transform: translate(36px, 34px);
+  animation: c06-trail-star 2.4s linear both;
+}
+
+@keyframes c06-trail-star {
+  0% {
+    transform: translate(36px, 34px);
+  }
+  23% {
+    transform: translate(207px, 27.8px);
+  }
+  33.3% {
+    transform: translate(378px, 23.3px);
+  }
+  42% {
+    transform: translate(549px, 20.3px);
+  }
+  50% {
+    transform: translate(720px, 19px);
+  }
+  58% {
+    transform: translate(891px, 19.3px);
+  }
+  66.7% {
+    transform: translate(1062px, 21.3px);
+  }
+  77% {
+    transform: translate(1233px, 24.8px);
+  }
+  100% {
+    transform: translate(1404px, 30px);
+  }
+}
