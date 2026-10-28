@@ -97,3 +97,7 @@ G-C3R 为 E01–E08 增加合成数据的阶段、时间、错误类型及相对
 G-C3R 首次 GitHub 固定样本十次通过，但 [40760358928](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358928) 的 P04 视觉检查出现批准区域外 8 像素，另一个[静态运行 40760359146](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760359146) 在历史基线视觉子检查失败；两者不能归因于恢复测试。具体证据与范围见 G-C3R 审计，所有失败保留。
 
 第二批 GitHub 固定样本 [40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 的 E04 第 1、4 次出现 307 而非 308 条，20 次均返回且 ID 唯一；整套 5 次通过。无法仅凭总数判断是初始数据差异还是保存丢失，根因仍 UNKNOWN；十次结果均已保留，继续通过更细的初始化和持久化命中计数调查。
+
+G-C3S 使用独立测试注入记录 E04 双标签锁、匿名事务 ID、快照版本/数量和生命周期；本机四种固定交错各 5 次通过。对 G-C3R 的 307 条原始失败，种子差异与写入丢失仍待失败当次证据区分，Issue #69 保持 Open。详见 [G-C3S 追踪报告](../current/24-gc3s-e04-trace.md)。
+
+G-C3S 首轮 [GitHub 追踪 40764807035](https://github.com/bin0404/marketing-copy-generator/actions/runs/40764807035) 20 次中并发第 1 次复现 307：两个种子均 288；B 标签最后一次写入 revision 20/308 条，而 A 首次读取到 revision 19/307 条、随后收到 revision 20 存储事件。证据支持跨标签状态尚未传播的测试时序解释，但首次断言失败后未验证刷新结果，历史失败及产品数据持久性不能据此一概判定；见 [G-C3S 报告](../current/24-gc3s-e04-trace.md)。
