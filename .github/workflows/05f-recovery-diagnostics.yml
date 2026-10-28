@@ -1,0 +1,63 @@
+# Author: 李斌. Fixed-count synthetic diagnostic samples; no paid providers.
+name: 05F Recovery Fixed Samples
+on:
+  pull_request:
+    paths:
+      - 'prototypes/05f/tests/local-recovery-e2e.mjs'
+      - '.github/workflows/05f-recovery-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: prototypes/05f
+        shell: bash
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DAILY_PROVIDER_BUDGET_MICRO_USD: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Install pinned free test dependencies
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Build once; execute exactly five E04 and five full samples
+        run: |
+          set -uo pipefail
+          export BUILD_ROOT="$RUNNER_TEMP/gc3r-build"
+          mkdir -p "$BUILD_ROOT" evidence/gc3r-safe
+          node node_modules/vite/bin/vite.js build --outDir "$BUILD_ROOT/final-prototype-dist" || exit 1
+          failures=0
+          for mode in e04 full; do
+            for iteration in 1 2 3 4 5; do
+              export EVIDENCE_DIR="$RUNNER_TEMP/gc3r-${mode}-${iteration}"
+              mkdir -p "$EVIDENCE_DIR"
+              if [ "$mode" = e04 ]; then export RECOVERY_E04_ONLY=1; else export RECOVERY_E04_ONLY=0; fi
+              if node --import ./tests/ci-network-guard.mjs --experimental-strip-types tests/local-recovery-e2e.mjs > "$EVIDENCE_DIR/private.log" 2>&1; then status=PASS; else status=FAIL; failures=$((failures+1)); fi
+              printf '%s %s %s\n' "$mode" "$iteration" "$status" | tee -a evidence/gc3r-safe/results.txt
+              if [ -f "$EVIDENCE_DIR/diagnostics.json" ]; then cp "$EVIDENCE_DIR/diagnostics.json" "evidence/gc3r-safe/${mode}-${iteration}.json"; else printf 'diagnostics unavailable\n' > "evidence/gc3r-safe/${mode}-${iteration}-missing.txt"; fi
+              if [ -f "$EVIDENCE_DIR/failure.png" ]; then cp "$EVIDENCE_DIR/failure.png" "evidence/gc3r-safe/${mode}-${iteration}-failure.png"; fi
+            done
+          done
+          test "$failures" -eq 0
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: 05f-recovery-fixed-samples-safe
+          path: prototypes/05f/evidence/gc3r-safe/
+          retention-days: 7
+          if-no-files-found: error

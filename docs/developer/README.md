@@ -87,3 +87,9 @@ PR61已通过[独立审核](https://github.com/bin0404/marketing-copy-generator/
 ### G-C2 合并与发布停止线
 
 G-C2 只创建**面向 main 的整合 Draft PR 用于审查**。需核实根 D 构建 CSS 字节/哈希、根 D 与 05F 的类型、构建、免费 Mock、浏览器、安全、视觉和完整差异；任一失败如实记录，不自动放宽约束。主链 #65/#66/#67 及其他旧 Draft 不合并、不更改 base。B07 Excel 继续暂缓；ZIP 精确 32 MiB 边界、低内存与部分实机浏览器仍未验证；ChatGPT Sites 的 H01 安全响应头缺口未关闭。**GitHub Draft PR ≠ main 合并 ≠ 网站部署 ≠ 正式 SaaS 生产验收。**
+
+## G-C3R｜合并后恢复回归诊断（2026-10-29）
+
+作者：李斌。main 合并提交 `d10e211948513642c5ca5a794ba6182e72d6e432` 的[静态工作流 40757256542](https://github.com/bin0404/marketing-copy-generator/actions/runs/40757256542) 在六组 97 项之后 `local-recovery-e2e` 失败、独立产物比较跳过；同提交[独立浏览器工作流 40757257101](https://github.com/bin0404/marketing-copy-generator/actions/runs/40757257101)成功。此前 [40753516070](https://github.com/bin0404/marketing-copy-generator/actions/runs/40753516070) 同一候选首次相同测试名称失败、第二次成功；[40752300257](https://github.com/bin0404/marketing-copy-generator/actions/runs/40752300257) 则是不同的视觉源码守卫问题。原始失败日志未暴露子进程断言，具体原因 **UNKNOWN**，不能推断这几次根因相同。
+
+G-C3R 为 E01–E08 增加合成数据的阶段、时间、错误类型及相对位置，E04 记录并发数量、唯一 ID 数与刷新前后记录数，不输出存储原文或凭据。CI 以固定样本各执行 E04 五次、完整测试五次，不自动重试、不削弱业务断言。Mac 本机固定样本分别 5/5、5/5 通过；这是未复现，不是根因已修复。GitHub CI 的运行与原始诊断须以本次实际运行结果为准。当前故障及 Issue #69 保持 OPEN，未完成复核前不得声称已关闭；详见 [G-C3R 审计](../current/23-gc3r-recovery-audit.md)。

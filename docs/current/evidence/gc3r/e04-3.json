@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "syntheticOnly": true,
+  "events": [
+    {
+      "event": "environment",
+      "elapsedMs": 0,
+      "node": "24.22.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "mode": "E04",
+      "buildIndexSha256": "f1d6409668cd2457053aa77821ad4609a2d0d3fd2772371d8357e07d0815894f"
+    },
+    {
+      "event": "fixture_transition_begin",
+      "elapsedMs": 448
+    },
+    {
+      "event": "fixture_transition_complete",
+      "elapsedMs": 717,
+      "sameOrigin": true,
+      "locksAvailable": true,
+      "bridgeReady": true
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 717,
+      "id": "E04"
+    },
+    {
+      "event": "E04_add_begin",
+      "elapsedMs": 717
+    },
+    {
+      "event": "E04_add_complete",
+      "elapsedMs": 911,
+      "resultCount": 20,
+      "truthyCount": 20,
+      "uniqueIds": 20
+    },
+    {
+      "event": "E04_assert_all_results",
+      "elapsedMs": 911
+    },
+    {
+      "event": "E04_assert_unique_ids",
+      "elapsedMs": 912
+    },
+    {
+      "event": "E04_assert_record_count_before_reload",
+      "elapsedMs": 931,
+      "recordCount": 308
+    },
+    {
+      "event": "E04_other_reload_begin",
+      "elapsedMs": 931
+    },
+    {
+      "event": "E04_assert_record_count_after_reload",
+      "elapsedMs": 1031,
+      "recordCount": 308
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 1031,
+      "id": "E04",
+      "durationMs": 314
+    }
+  ]
+}
