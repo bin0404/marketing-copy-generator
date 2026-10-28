@@ -116,13 +116,13 @@ export function downloadTxt05(name: string, text: string) {
 }
 
 /** Rasterises the on-screen ProductArt SVG to a 1080 × 1440 PNG. */
-export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
+export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
   if (im.expired) return 'expired'
   if (im.assetId && (!/^[-\w]{1,120}$/.test(im.assetId) || im.url !== `/api/05f/assets/${im.assetId}`)) return 'fail'
   if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
     try { const result = await checkedAsset05(im.url, revision); if (accountRevision05F() !== revision) return 'fail'; saveBlob05(name(result.ext), result.blob); return 'ok' } catch (error) { const code = error instanceof Error ? (error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error.message) : ''; return (['unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x => x === code) ?? 'fail' }
   }
-  const svg = document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`)
+  const svg = sourceSvg === undefined ? document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`) : sourceSvg
   if (!svg) return 'fail'
   try {
     const W = 1080
@@ -229,16 +229,15 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
     put('txt', ok ? { tone: 'ok', text: `已开始下载 ${name('txt')}（UTF-8）` } : { tone: 'err', text: '下载失败：浏览器阻止了文件下载。' })
     notify(ok ? 'TXT 已开始下载' : 'TXT 下载失败', ok ? 'ok' : 'warn')
   }
-  const png = async (list: LibImage05F[]) => {
+  const png = async (list: { im: LibImage05F; index: number }[]) => {
     let ok = 0
     let expired = 0
     let fail = 0
     const reasons = new Set<string>()
     const revision = openedRevision
     if (revision !== accountRevision05F()) { put('png', { tone: 'err', text: '账户已切换，请重新打开作品后导出。' }); return }
-    for (const im of list) {
-      const i = piece.images.findIndex(image => image.id === im.id)
-      const r = await downloadArt05(im, ext => name(ext, `__${String(i+1).padStart(2,'0')}`), revision)
+    for (const { im, index: i } of list) {
+      const r = await downloadArt05(im, ext => name(ext, `__${String(i+1).padStart(2,'0')}`), revision, document.querySelector<SVGElement>(`[data-export-index="${i}"] svg`))
       if (r === 'ok') ok++
       else if (r === 'expired') expired++
       else { fail++; reasons.add(({unauthorized:'无权限',missing:'资源不存在或已失效',unsupported:'格式或尺寸不支持',corrupt:'图片内容损坏或格式不匹配',account:'账户已切换',timeout:'读取超时',fail:'读取或下载请求失败'} as Record<string,string>)[r] ?? '导出失败') }
@@ -324,14 +323,15 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
             </div>
             {piece.images.length > 0 && (
               <div className="mt-2 flex gap-2">
-                {piece.images.map((im) => (
+                {piece.images.map((im, index) => (
                   <button
-                    key={im.id}
+                    key={`${im.id}-${index}`}
+                    data-export-index={index}
                     type="button"
                     className="group relative h-[72px] w-[54px] overflow-hidden rounded-[6px] border border-[var(--line)]"
                     title={im.expired ? '图片已过期，无法下载' : `下载「${im.label}」`}
                     aria-label={im.expired ? `${im.label}：已过期，无法下载` : `下载 ${im.label}`}
-                    onClick={() => png([im])}
+                    onClick={() => png([{ im, index }])}
                   >
                     <Art05F im={im} />
                     {!im.expired && (
@@ -345,7 +345,7 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
             )}
             <RowMsg m={msg.png} />
           </div>
-          <button type="button" className="p04-act self-start" disabled={!piece.images.length} onClick={() => png(piece.images)}>
+          <button type="button" className="p04-act self-start" disabled={!piece.images.length} onClick={() => png(piece.images.map((im, index) => ({ im, index })))}>
             <Icon name="download" size={13} />
             全部
           </button>
