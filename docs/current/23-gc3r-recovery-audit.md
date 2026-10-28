@@ -17,3 +17,11 @@
 ## 结论与限制
 
 **根因 UNKNOWN；Issue #69 保持 OPEN，合并后静态验收不可据此改为通过。** Chrome、Safari、Edge 真实设备及其他历史风险未补验；不部署或调用付费服务。后续应使用失败时脱敏诊断判断具体断言和代码位置，再区分测试时序、环境及真实产品缺陷；不可预先修改产品或删除失败证据。
+
+## GitHub 首次 PR 运行记录
+
+诊断代码提交 `cd0a3efee981ed3facf8babf3d4e902070fd0d61` 的 [固定样本 40760358992](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358992) 完成 E04 五次、整套五次，十次均 PASS；[脱敏原始样本](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358992/artifacts/12847992339) 由 GitHub 按期限保存。这一有限样本仍不足以定位旧失败的根因。
+
+同一提交的[浏览器运行 40760358928](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358928) 六组 97 项和 `local-recovery-e2e` 均通过，但随后 `local-recovery-visual` 失败，ZIP 步骤跳过。恢复测试[脱敏原始诊断](evidence/gc3r/github-browser-40760358928-recovery.json)记录 E04 同源、锁与桥接可用，20 次返回全部成功、20 个唯一 ID，刷新前后各 308 条。根据 GitHub 安全产物截图重新计算，P01–P03 差异为 0；P04 总差异 4460 像素，其中批准区域外 8 像素，坐标范围 x=1497–1498、y=1102–1172，区域外最大通道差 12/255。截图仅显示像素现象，触发原因 UNKNOWN，不放宽视觉断言。
+
+同一提交的[静态运行 40760359146](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760359146) 在**历史基线** `10560e0` 的视觉子检查失败，原始子进程日志未上传，原因 UNKNOWN；尚未执行后续 G-C2/G-C3R 检查，不能声称静态通过。此失败和 `local-recovery-e2e` 原失败必须分开记录。
