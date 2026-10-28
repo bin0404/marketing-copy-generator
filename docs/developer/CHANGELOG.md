@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- G-B3（开发中，未合并/未部署）：P04 TXT及图片导出可靠性，加入版本化安全文件名、图片真实格式及解码检查；ZIP仍为原型演示。
+
 ### Added
 
 - Issue #64：新增[90秒/5分钟云笔工坊AI求职演示与用户使用说明](../current/18-interview-demo-and-user-guide.md)、功能真实性矩阵与10个面试问答。仅Docs-only资料，未改Sites、05F产品或API/支付，不构成正式Release或B18完整教学视频。

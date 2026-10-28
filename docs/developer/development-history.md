@@ -2,6 +2,8 @@
 
 作者：李斌
 
+G-B3：基于 PR #65 `4072582c2b46ab37d14511bddd763a5811e0e3a8` 开发单版本 TXT/图片导出，尚待复核；B07 延期、ZIP 留至 G-B4。
+
 核查日期2026-10-26。以下日期为GitHub PR的 **created_at转北京时间**，不是代码最终提交日、用户批准日或发布日期。SHA为本轮读取的各PR最新head，已核对本地Git对象；某PR后来补修会使最终SHA晚于创建日。Issue39建档时18个历史PR均open/Draft/unmerged；Issue43复核20个既有PR仍保持该状态，Release和tag查询为空（2026-10-26）。
 
 用户已经确认PR38通过ChatGPT对源码和CI的独立审核；其Review覆盖范围见 [PR38审计](../current/05-local-recovery-audit.md)。更早各批批准依据当前Issue39和现行索引，不替未来审阅者宣称重新审过所有私人ZIP。**审核通过、CI通过、合并、正式发布是四个不同状态。**

@@ -94,8 +94,8 @@ export const curOf = (w: Work05F) => w.versions.find((v) => v.id === w.currentId
 export const nextVer = (w: Work05F) => `v${Math.max(0, ...w.versions.map((v) => Number(v.label.slice(1)) || 0)) + 1}`
 export const originLabel: Record<Origin05F, string> = { ai: 'AI 生成', edit: '人工修改', restore: '版本恢复', combine: '暂存组合' }
 
-export type ExportPiece05F = { title: string; paragraphs: Segment[][]; tags: string[]; images: LibImage05F[]; platform: string; kind: string; label: string }
-export const pieceOf = (w: Work05F, v: WorkVersion05F): ExportPiece05F => ({ ...v, platform: w.platform, kind: w.kind })
+export type ExportPiece05F = { workId: string; versionId: string; title: string; paragraphs: Segment[][]; tags: string[]; images: LibImage05F[]; platform: string; kind: string; label: string }
+export const pieceOf = (w: Work05F, v: WorkVersion05F): ExportPiece05F => ({ ...v, workId: w.id, versionId: v.id, platform: w.platform, kind: w.kind })
 export function exportText05(p: ExportPiece05F) {
   return [p.title, '', ...textOf(p.paragraphs).flatMap((t) => [t, '']), p.tags.join(' '), '', `—— ${p.platform} · ${p.kind} · ${p.label} · 云笔工坊AI 作品库（原型导出）`].join('\n')
 }
