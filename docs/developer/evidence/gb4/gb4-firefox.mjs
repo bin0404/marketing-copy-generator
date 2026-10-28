@@ -1,0 +1,8 @@
+import {firefox} from 'playwright';import {mkdirSync,writeFileSync} from 'node:fs';import assert from 'node:assert/strict'
+const out='evidence/gb4-firefox-downloads';mkdirSync(out,{recursive:true});const b=await firefox.launch({headless:true}),p=await b.newPage({acceptDownloads:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+try{
+for(const n of [0,1,9]){
+ await p.goto('http://127.0.0.1:5179/#/fusion/library');await p.evaluate(async(n)=>{const m=await import('/src/candidates/c05f/library05f.ts');let works=structuredClone(m.seedWorks05F);let v=works[0].versions[0];v.title='测试📦'.repeat(35);v.images=Array.from({length:n},(_,i)=>({...v.images[i%3],id:'same',label:'合成'}));sessionStorage.setItem('yunbi-v2-p04-library',JSON.stringify({schema:2,works,stash:structuredClone(m.seedStash05F),editor:structuredClone(m.seedEditor05F())}));},n);await p.reload();await p.getByRole('button',{name:/查看详情：/}).first().click();await p.getByRole('button',{name:'导出',exact:true}).click();const before=await p.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}));const row=p.locator('.p04-opt').filter({hasText:'打包 ZIP'});const [d]=await Promise.all([p.waitForEvent('download',{timeout:30000}),row.getByRole('button',{name:'打包下载'}).click()]);await d.saveAs(`${out}/${n}.zip`);await row.getByText(/已准备并发起下载/).waitFor();assert.equal(await p.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage})),before);console.log('PASS',n,'images ZIP downloaded; state unchanged')
+}
+assert.deepEqual(errors,[]);writeFileSync(`${out}/browser.json`,JSON.stringify({errors,counts:[0,1,9],storageUnchanged:true},null,2))
+}finally{await b.close()}
