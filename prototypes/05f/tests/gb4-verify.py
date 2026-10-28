@@ -12,3 +12,9 @@ for label,count in [('0',0),('1',1),('9',9),('mixed',2)]:
    if row['format']=='txt':assert blob.startswith(b'\xef\xbb\xbf')
    if label=='mixed' and row['format'] in ('png','jpeg'):assert blob==(base/('source.png' if row['format']=='png' else 'source.jpg')).read_bytes()
  print('PASS independent zipfile',label,'entries',len(names),'sha256',hashlib.sha256(p.read_bytes()).hexdigest())
+
+with zipfile.ZipFile(base/'v2.zip') as z:
+ assert z.testzip() is None
+ m=json.loads(z.read('manifest.json'));assert m['version']=='v2'
+ text=next(x for x in m['files'] if x['format']=='txt');assert 'v2' in z.read(text['path']).decode('utf-8-sig')
+print('PASS independent version isolation v2')
