@@ -116,11 +116,11 @@ export function downloadTxt05(name: string, text: string) {
 }
 
 /** Rasterises the on-screen ProductArt SVG to a 1080 × 1440 PNG. */
-export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
+export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null, onInfo?: (text:string)=>void): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
   if (im.expired) return 'expired'
   if (im.assetId && (!/^[-\w]{1,120}$/.test(im.assetId) || im.url !== `/api/05f/assets/${im.assetId}`)) return 'fail'
   if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
-    try { const result = await checkedAsset05(im.url, revision); if (accountRevision05F() !== revision) return 'fail'; saveBlob05(name(result.ext), result.blob); return 'ok' } catch (error) { const code = error instanceof Error ? (error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error.message) : ''; return (['unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x => x === code) ?? 'fail' }
+    try { const result = await checkedAsset05(im.url, revision); if (accountRevision05F() !== revision) return 'fail'; saveBlob05(name(result.ext), result.blob); onInfo?.(`${result.ext.toUpperCase()} ${result.width}×${result.height}`); return 'ok' } catch (error) { const code = error instanceof Error ? (error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error.message) : ''; return (['unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x => x === code) ?? 'fail' }
   }
   const svg = sourceSvg === undefined ? document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`) : sourceSvg
   if (!svg) return 'fail'
@@ -149,6 +149,7 @@ export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>st
     if (!blob) return 'fail'
     if (accountRevision05F() !== revision) return 'fail'
     saveBlob05(name('png'), blob)
+    onInfo?.(`PNG ${W}×${H}`)
     return 'ok'
   } catch {
     return 'fail'
@@ -234,15 +235,16 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
     let expired = 0
     let fail = 0
     const reasons = new Set<string>()
+    const info: string[] = []
     const revision = openedRevision
     if (revision !== accountRevision05F()) { put('png', { tone: 'err', text: '账户已切换，请重新打开作品后导出。' }); return }
     for (const { im, index: i } of list) {
-      const r = await downloadArt05(im, ext => name(ext, `__${String(i+1).padStart(2,'0')}`), revision, document.querySelector<SVGElement>(`[data-export-index="${i}"] svg`))
+      const r = await downloadArt05(im, ext => name(ext, `__${String(i+1).padStart(2,'0')}`), revision, document.querySelector<SVGElement>(`[data-export-index="${i}"] svg`), details => info.push(details))
       if (r === 'ok') ok++
       else if (r === 'expired') expired++
       else { fail++; reasons.add(({unauthorized:'无权限',missing:'资源不存在或已失效',unsupported:'格式或尺寸不支持',corrupt:'图片内容损坏或格式不匹配',account:'账户已切换',timeout:'读取超时',fail:'读取或下载请求失败'} as Record<string,string>)[r] ?? '导出失败') }
     }
-    const parts = [ok && `已发起 ${ok} 张图片下载`, expired && `${expired} 张已过期无法下载`, fail && `${fail} 张导出失败：${[...reasons].join('、')}`].filter(Boolean).join('，')
+    const parts = [ok && `已发起 ${ok} 张图片下载（${info.join("；")}）`, expired && `${expired} 张已过期无法下载`, fail && `${fail} 张导出失败：${[...reasons].join('、')}`].filter(Boolean).join('，')
     put('png', { tone: fail ? 'err' : expired ? 'warn' : 'ok', text: parts || '没有可下载的图片' })
     notify(ok ? `已发起 ${ok} 张图片下载` : '图片未能导出，请查看原因', ok && !expired && !fail ? 'ok' : 'warn')
   }
