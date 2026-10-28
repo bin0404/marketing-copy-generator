@@ -18,3 +18,8 @@ with zipfile.ZipFile(base/'v2.zip') as z:
  m=json.loads(z.read('manifest.json'));assert m['version']=='v2'
  text=next(x for x in m['files'] if x['format']=='txt');assert 'v2' in z.read(text['path']).decode('utf-8-sig')
 print('PASS independent version isolation v2')
+
+with zipfile.ZipFile(base/'v2.zip') as a,zipfile.ZipFile(base/'other-work.zip') as b:
+ assert b.testzip() is None
+ assert json.loads(a.read('manifest.json'))['workId'] != json.loads(b.read('manifest.json'))['workId']
+print('PASS independent distinct work isolation')
