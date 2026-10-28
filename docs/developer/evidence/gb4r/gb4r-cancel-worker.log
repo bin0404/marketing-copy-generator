@@ -1,0 +1,1 @@
+{"workerCreated":1,"workerTerminated":1,"playwrightObservedCreated":0,"playwrightObservedClosed":0,"downloads":0,"scope":"Cancellation occurs immediately after worker postMessage; worker entered zipSync is not proven"}

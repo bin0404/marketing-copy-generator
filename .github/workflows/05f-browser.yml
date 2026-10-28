@@ -74,6 +74,7 @@ jobs:
           node --import ./tests/ci-network-guard.mjs tests/gb4-version.mjs
           node --import ./tests/ci-network-guard.mjs tests/gb4-negative.mjs
           node --import ./tests/ci-network-guard.mjs tests/gb4-limits.mjs
+          node --import ./tests/ci-network-guard.mjs tests/gb4r-cancel-worker.mjs
           node --import ./tests/ci-network-guard.mjs tests/gb4-timeouts.mjs
           python3 tests/gb4-verify.py
 
