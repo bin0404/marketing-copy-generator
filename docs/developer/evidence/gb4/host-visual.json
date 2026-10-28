@@ -1,0 +1,61 @@
+{
+  "author": "李斌",
+  "complete": true,
+  "rows": [
+    {
+      "label": "P01",
+      "route": "fusion",
+      "changedPixels": 0,
+      "previewSha256": "1daa18befa9ac55f21d1037c5cb55110538068e6a1ff0ef38b8085cdd92897ce",
+      "hostSha256": "1daa18befa9ac55f21d1037c5cb55110538068e6a1ff0ef38b8085cdd92897ce"
+    },
+    {
+      "label": "P02",
+      "route": "fusion/analytics",
+      "changedPixels": 0,
+      "previewSha256": "9fdb3bc165694a80320c4e0510ae74031e604b137bc5c3313589d45e14b80005",
+      "hostSha256": "9fdb3bc165694a80320c4e0510ae74031e604b137bc5c3313589d45e14b80005"
+    },
+    {
+      "label": "P03",
+      "route": "fusion/brand",
+      "changedPixels": 0,
+      "previewSha256": "49051704d41a4f23da6eb23e39602e29a0e1d15bd5123cb563fd0b2e671e0273",
+      "hostSha256": "49051704d41a4f23da6eb23e39602e29a0e1d15bd5123cb563fd0b2e671e0273"
+    },
+    {
+      "label": "P04",
+      "route": "fusion/library",
+      "changedPixels": 0,
+      "previewSha256": "024c216fca31c7cebd4894d20546b8c460412b98c6be2207e3cabbaa51de6aae",
+      "hostSha256": "024c216fca31c7cebd4894d20546b8c460412b98c6be2207e3cabbaa51de6aae"
+    },
+    {
+      "label": "P05",
+      "route": "fusion/account",
+      "changedPixels": 0,
+      "previewSha256": "3f62cca71deaf9dad5d8ba9b0f3e093dba24dd51b920f34708084bfc1729387f",
+      "hostSha256": "3f62cca71deaf9dad5d8ba9b0f3e093dba24dd51b920f34708084bfc1729387f"
+    },
+    {
+      "label": "studio",
+      "route": "fusion/studio",
+      "changedPixels": 0,
+      "previewSha256": "0276b94b3f3ae24e1da1a902fa0ea0c733de196f21eda7c3a8abf4a9209d1220",
+      "hostSha256": "0276b94b3f3ae24e1da1a902fa0ea0c733de196f21eda7c3a8abf4a9209d1220"
+    },
+    {
+      "label": "plans",
+      "route": "fusion/plans",
+      "changedPixels": 0,
+      "previewSha256": "bac3c4b4a0fd7ad0181d878d78c999fd48a4b6c26d226783632e77aba90f1178",
+      "hostSha256": "bac3c4b4a0fd7ad0181d878d78c999fd48a4b6c26d226783632e77aba90f1178"
+    }
+  ],
+  "pageErrors": 0,
+  "cspViolations": [],
+  "blockedHosts": [
+    "fonts.googleapis.com"
+  ],
+  "scope": "Same build, OS, fallback fonts, fixed clock/random and test-only animation freeze. No CSP bypass. Not online-font parity or animation-timing proof."
+}
