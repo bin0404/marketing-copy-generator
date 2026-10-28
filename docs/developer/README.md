@@ -95,3 +95,5 @@ G-C2 只创建**面向 main 的整合 Draft PR 用于审查**。需核实根 D �
 G-C3R 为 E01–E08 增加合成数据的阶段、时间、错误类型及相对位置，E04 记录并发数量、唯一 ID 数与刷新前后记录数，不输出存储原文或凭据。CI 以固定样本各执行 E04 五次、完整测试五次，不自动重试、不削弱业务断言。Mac 本机固定样本分别 5/5、5/5 通过；这是未复现，不是根因已修复。GitHub CI 的运行与原始诊断须以本次实际运行结果为准。当前故障及 Issue #69 保持 OPEN，未完成复核前不得声称已关闭；详见 [G-C3R 审计](../current/23-gc3r-recovery-audit.md)。
 
 G-C3R 首次 GitHub 固定样本十次通过，但 [40760358928](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358928) 的 P04 视觉检查出现批准区域外 8 像素，另一个[静态运行 40760359146](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760359146) 在历史基线视觉子检查失败；两者不能归因于恢复测试。具体证据与范围见 G-C3R 审计，所有失败保留。
+
+第二批 GitHub 固定样本 [40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 的 E04 第 1、4 次出现 307 而非 308 条，20 次均返回且 ID 唯一；整套 5 次通过。无法仅凭总数判断是初始数据差异还是保存丢失，根因仍 UNKNOWN；十次结果均已保留，继续通过更细的初始化和持久化命中计数调查。

@@ -25,3 +25,9 @@
 同一提交的[浏览器运行 40760358928](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358928) 六组 97 项和 `local-recovery-e2e` 均通过，但随后 `local-recovery-visual` 失败，ZIP 步骤跳过。恢复测试[脱敏原始诊断](evidence/gc3r/github-browser-40760358928-recovery.json)记录 E04 同源、锁与桥接可用，20 次返回全部成功、20 个唯一 ID，刷新前后各 308 条。根据 GitHub 安全产物截图重新计算，P01–P03 差异为 0；P04 总差异 4460 像素，其中批准区域外 8 像素，坐标范围 x=1497–1498、y=1102–1172，区域外最大通道差 12/255。截图仅显示像素现象，触发原因 UNKNOWN，不放宽视觉断言。
 
 同一提交的[静态运行 40760359146](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760359146) 在**历史基线** `10560e0` 的视觉子检查失败，原始子进程日志未上传，原因 UNKNOWN；尚未执行后续 G-C2/G-C3R 检查，不能声称静态通过。此失败和 `local-recovery-e2e` 原失败必须分开记录。
+
+## GitHub 第二批固定样本：E04 真实复现
+
+提交 `292342b1257214636c92086e50dfe98c8e1394eb` 的[固定样本 40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 按预定次数完整执行：E04 单项 PASS、FAIL、PASS、FAIL、PASS；整套五次均 PASS。失败第 1、4 次都显示两标签同源、Web Locks 和桥接可用；20 次操作均返回成功、20 个 ID 唯一，但刷新前总记录数为 **307**，原断言预期 308。[十次脱敏原始诊断](evidence/gc3r/github-40761229997/)及 [GitHub 产物](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997/artifacts/12848526701)保留全部结果。
+
+现有诊断尚未在写入前读取每个标签的初始化行数，也未统计返回的 ID 在持久化快照中的命中数，**不能判断是初始化样本行数波动还是成功返回后丢失记录**。因此继续标记根因 UNKNOWN、不修改业务；下一版诊断增加这些数值，保持 308 的原断言及全部失败结果，不将样本重跑当作修复。
