@@ -78,6 +78,12 @@ PR61已通过[独立审核](https://github.com/bin0404/marketing-copy-generator/
 - 首次与复测的**基线截图一致**，差异来自第一次候选截图；因此不能归咎于旧基线被替换。G-C1R 在 macOS Chromium 156、1600×1400、DPR1、固定时间/随机数、冻结动效及阻断外部字体的条件下，300ms×5、1000ms×5 共十次检查，均仅有允许区域内的 4,690 像素差异，区域外 **0**。
 - 结果与抗锯齿或合成舍入的细微波动相符，但**首次确切触发机制 UNKNOWN**；不允许把原 FAIL 改写成 PASS，也不据此宣称所有屏宽、字体、设备及动画时序零差异。线上 Google Fonts 保真未验证。
 
+### G-C2 首轮 CI 意外失败与严格防回归处理
+
+- G-C2 最初提交 `0a4b52ea244f8a0954d2ccd8da1bb2e4ac511d03` 的根 `Frontend CI` **SUCCESS**：CSS 恰为 27,053 字节，SHA-256 与 main 完全一致；开发者文档及05F类型/业务检查也成功。**首次 05F Mock Browser E2E** [GitHub 记录](https://github.com/bin0404/marketing-copy-generator/actions/runs/40752300257) **FAIL** 于 `local-recovery-visual`，后续 ZIP 专项被跳过，不能算该 HEAD 的全量浏览器验收通过。
+- 从失败保留的原始七页面 PNG 独立检查，P04 的差异像素 **4,452**，均在此前批准的页底文字范围，另外六页均为 **0**；旧视觉检查脚本还会将获批变更的根 `src/index.css` 识别为未经批准的源码改动。故本批以**精确旧 CSS → 已批准扫描声明**的文本匹配作唯一例外，不扩大其他文件白名单，不放宽任何视觉像素范围。
+- 原 G-B4R 的产品 Git tree 与六静态文件哈希继续保留在历史独立工作树；新 G-C2 使用单独的 `gc2-candidate-inventory.json` 和 `static-host-gc2-readiness.mjs` 绑定新的测试树。此次必要测试变更不得被冒充为已有旧静态基线不变。**修复后的精确提交仍须通过完整 GitHub CI，首次失败保留为历史证据。**
+
 ### G-C2 合并与发布停止线
 
 G-C2 只创建**面向 main 的整合 Draft PR 用于审查**。需核实根 D 构建 CSS 字节/哈希、根 D 与 05F 的类型、构建、免费 Mock、浏览器、安全、视觉和完整差异；任一失败如实记录，不自动放宽约束。主链 #65/#66/#67 及其他旧 Draft 不合并、不更改 base。B07 Excel 继续暂缓；ZIP 精确 32 MiB 边界、低内存与部分实机浏览器仍未验证；ChatGPT Sites 的 H01 安全响应头缺口未关闭。**GitHub Draft PR ≠ main 合并 ≠ 网站部署 ≠ 正式 SaaS 生产验收。**
