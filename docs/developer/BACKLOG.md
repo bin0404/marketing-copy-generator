@@ -2,6 +2,8 @@
 
 作者：李斌
 
+G-B3 开发分支：B08 的 TXT/图片可靠性正在实施，ZIP、PDF、DOCX 未实现；未经独立审核和正式合并，不视为正式发布。
+
 本表以 PR #38 源码和现行批准记录为核查基线，维护日期2026-10-26。**这里只登记，不实施任何条目。** 优先级 P0=真实上线阻断，P1=重要产品缺口，P2=后续完善；不是工单排期。每行的“启动授权”独立于历史需求批准，没有当前执行授权不得施工。状态必须保留“已批准未施工、部分开发、仅 Mock、延期、取消、被替代、待决定、未验证”的差别。
 
 来源缩写均为可点击证据：[现行方案](../current/01-current-plan.md)、[Issue19 风险](https://github.com/bin0404/marketing-copy-generator/issues/19)、[Issue22 延期](https://github.com/bin0404/marketing-copy-generator/issues/22)、[Issue25 演示流程](https://github.com/bin0404/marketing-copy-generator/issues/25)、[Issue27 安全](https://github.com/bin0404/marketing-copy-generator/issues/27)、[Issue29 备份](https://github.com/bin0404/marketing-copy-generator/issues/29)、[Issue31 CI](https://github.com/bin0404/marketing-copy-generator/issues/31)、[Issue33 决策整理](https://github.com/bin0404/marketing-copy-generator/issues/33)、[Issue35 隔离](https://github.com/bin0404/marketing-copy-generator/issues/35)。源码对应见架构、接口、安全章节；状态不依据截图中“像是能用”推断。

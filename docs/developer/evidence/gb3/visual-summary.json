@@ -1,0 +1,58 @@
+{
+  "author": "李斌",
+  "baseline": "1e17201d1cde9f10858616a381669479af0ce71c",
+  "complete": true,
+  "rows": [
+    {
+      "route": "fusion",
+      "label": "P01",
+      "changedPixels": 0,
+      "beforeSha256": "10aec432bc5ea27007bf71acba237dbcca13e2ccf79a4eb3d81ff4476e99e339",
+      "afterSha256": "10aec432bc5ea27007bf71acba237dbcca13e2ccf79a4eb3d81ff4476e99e339"
+    },
+    {
+      "route": "fusion/analytics",
+      "label": "P02",
+      "changedPixels": 0,
+      "beforeSha256": "166ef0d37fd45b30508f7f6457bfe48381facdee36e328547d8a70000a8f58de",
+      "afterSha256": "166ef0d37fd45b30508f7f6457bfe48381facdee36e328547d8a70000a8f58de"
+    },
+    {
+      "route": "fusion/brand",
+      "label": "P03",
+      "changedPixels": 0,
+      "beforeSha256": "e6cb761eee0cce9bde34e6079f4c00a7286eb9343cb4a8cd29aaa3b8c858c40f",
+      "afterSha256": "e6cb761eee0cce9bde34e6079f4c00a7286eb9343cb4a8cd29aaa3b8c858c40f"
+    },
+    {
+      "route": "fusion/library",
+      "label": "P04",
+      "changedPixels": 0,
+      "beforeSha256": "e6fdab6d60a4a837a0ae8720709c737035f6ef9a3ca1b21165e02f2b859b0d3e",
+      "afterSha256": "e6fdab6d60a4a837a0ae8720709c737035f6ef9a3ca1b21165e02f2b859b0d3e"
+    },
+    {
+      "route": "fusion/account",
+      "label": "P05",
+      "changedPixels": 0,
+      "beforeSha256": "06adcdce9246bb1e14818df22da6cbeb9b72f22264453fe933d173caea504a77",
+      "afterSha256": "06adcdce9246bb1e14818df22da6cbeb9b72f22264453fe933d173caea504a77"
+    },
+    {
+      "route": "fusion/studio",
+      "label": "studio",
+      "changedPixels": 0,
+      "beforeSha256": "f8e3cc62f792a5cb856bca9809195e4b27dfe4bd65d67a290f21ffccb487c938",
+      "afterSha256": "f8e3cc62f792a5cb856bca9809195e4b27dfe4bd65d67a290f21ffccb487c938"
+    },
+    {
+      "route": "fusion/plans",
+      "label": "plans",
+      "changedPixels": 0,
+      "beforeSha256": "43383fccd9c151fd9a90523a08877980bba035d79d841b24e872c81629659fba",
+      "afterSha256": "43383fccd9c151fd9a90523a08877980bba035d79d841b24e872c81629659fba"
+    }
+  ],
+  "pageErrors": 0,
+  "scope": "Same OS/runtime/fonts; fixed clock and random; test-only CSS animation freeze. Static pixels only, not proof of animation timing or remote font availability."
+}

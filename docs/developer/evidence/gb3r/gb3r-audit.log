@@ -1,0 +1,18 @@
+✔ only whitelisted build environment survives (0.877167ms)
+✔ env and database file names rejected (1.547666ms)
+✔ source maps and private paths rejected (0.143958ms)
+✔ synthetic token shapes rejected (0.065625ms)
+✔ private key and secret assignments rejected (0.063625ms)
+✔ real provider endpoints rejected but API label alone is not a credential (0.326666ms)
+✔ font and namespace references classified without networking (0.08ms)
+✔ fixed data image is not a key (0.03975ms)
+✔ polluted parent is removed from actual child environment and checked (33.262625ms)
+✔ isolation assertion fails closed on a reintroduced key or enabled service (0.823208ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.077333

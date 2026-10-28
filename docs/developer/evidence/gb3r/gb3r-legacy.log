@@ -1,0 +1,24 @@
+Preparing worktree (detached HEAD 10560e0)
+HEAD is now at 10560e0 test(05f): validate localhost static host policy and audit evidence
+{
+  "author": "李斌",
+  "complete": true,
+  "commit": "10560e04669380b9f34ae0d1508418d42f22444d",
+  "tree": "ecbc9f2d737f71a05322fe003a3b83ca95a10a01",
+  "files": 5,
+  "browserChecks": 13,
+  "externalAllowed": 0,
+  "paidCalls": false,
+  "scope": "Local-only static build. No production deployment or mainland reachability claim."
+}
+{
+  "author": "李斌",
+  "complete": true,
+  "commit": "10560e04669380b9f34ae0d1508418d42f22444d",
+  "tree": "ecbc9f2d737f71a05322fe003a3b83ca95a10a01",
+  "httpGroups": 9,
+  "browserChecks": 14,
+  "visualPairs": 7,
+  "paidCalls": false,
+  "productionDeployed": false
+}

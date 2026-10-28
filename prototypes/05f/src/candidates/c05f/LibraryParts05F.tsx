@@ -6,7 +6,6 @@ import { Modal05F } from './Dialogs05F'
 import {
   charsOf,
   exportText05,
-  fileName05,
   meta05,
   originLabel,
   short05,
@@ -19,6 +18,8 @@ import {
   type WorkVersion05F,
 } from './library05f'
 import { libraryActions05F, useLibrary05F, workOf05F } from './libraryStore05f'
+import { safeExportName05, checkedAsset05 } from './export05f'
+import { accountRevision05F } from '../../shared/service05f'
 import './analytics05f.css'
 import './library05f.css'
 
@@ -107,7 +108,7 @@ function saveBlob05(name: string, blob: Blob) {
 export function downloadTxt05(name: string, text: string) {
   try {
     // BOM so Windows Notepad opens the Chinese text as UTF-8.
-    saveBlob05(`${fileName05(name)}.txt`, new Blob(['\ufeff', text], { type: 'text/plain;charset=utf-8' }))
+    saveBlob05(name, new Blob(['\ufeff', text], { type: 'text/plain;charset=utf-8' }))
     return true
   } catch {
     return false
@@ -115,12 +116,13 @@ export function downloadTxt05(name: string, text: string) {
 }
 
 /** Rasterises the on-screen ProductArt SVG to a 1080 × 1440 PNG. */
-export async function downloadArt05(im: LibImage05F, name: string): Promise<'ok' | 'expired' | 'fail'> {
-  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
-    try { const response = await fetch(im.url, {credentials:'same-origin'}); if (!response.ok) return 'fail'; const blob = await response.blob(); saveBlob05(`${fileName05(name)}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`, blob); return 'ok' } catch { return 'fail' }
-  }
+export async function downloadArt05(im: LibImage05F, name: (ext:'png'|'jpg')=>string, revision:number, sourceSvg?: SVGElement | null, onInfo?: (text:string)=>void): Promise<'ok' | 'expired' | 'fail' | 'unauthorized' | 'missing' | 'unsupported' | 'corrupt' | 'account' | 'timeout'> {
   if (im.expired) return 'expired'
-  const svg = document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`)
+  if (im.assetId && (!/^[-\w]{1,120}$/.test(im.assetId) || im.url !== `/api/05f/assets/${im.assetId}`)) return 'fail'
+  if (im.assetId && im.url === `/api/05f/assets/${im.assetId}`) {
+    try { const result = await checkedAsset05(im.url, revision); if (accountRevision05F() !== revision) return 'fail'; saveBlob05(name(result.ext), result.blob); onInfo?.(`${result.ext.toUpperCase()} ${result.width}×${result.height}`); return 'ok' } catch (error) { const code = error instanceof Error ? (error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error.message) : ''; return (['unauthorized','missing','unsupported','corrupt','account','timeout'] as const).find(x => x === code) ?? 'fail' }
+  }
+  const svg = sourceSvg === undefined ? document.querySelector(`[data-p04-art="${CSS.escape(im.id)}"] svg`) : sourceSvg
   if (!svg) return 'fail'
   try {
     const W = 1080
@@ -145,7 +147,9 @@ export async function downloadArt05(im: LibImage05F, name: string): Promise<'ok'
     ctx.drawImage(img, 0, 0, W, H)
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
     if (!blob) return 'fail'
-    saveBlob05(`${fileName05(name)}.png`, blob)
+    if (accountRevision05F() !== revision) return 'fail'
+    saveBlob05(name('png'), blob)
+    onInfo?.(`PNG ${W}×${H}`)
     return 'ok'
   } catch {
     return 'fail'
@@ -203,8 +207,9 @@ function RowMsg({ m }: { m?: Msg }) {
 export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece05F; onClose: () => void; notify: (t: string, tone?: 'ok' | 'warn') => void }) {
   const [msg, setMsg] = useState<Record<string, Msg>>({})
   const [manual, setManual] = useState(false)
+  const [openedRevision] = useState(accountRevision05F)
   const text = exportText05(piece)
-  const base = `${piece.title}_${piece.label}`
+  const name = (ext:'txt'|'png'|'jpg', suffix='') => safeExportName05(piece.title,piece.label,piece.workId,piece.versionId,suffix,ext)
   const put = (k: string, m: Msg) => setMsg((s) => ({ ...s, [k]: m }))
   const live = piece.images.filter((im) => !im.expired)
 
@@ -220,26 +225,31 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
     }
   }
   const txt = () => {
-    const ok = downloadTxt05(base, text)
-    put('txt', ok ? { tone: 'ok', text: `已开始下载 ${fileName05(base)}.txt（UTF-8）` } : { tone: 'err', text: '下载失败：浏览器阻止了文件下载。' })
+    if (openedRevision !== accountRevision05F()) { put('txt', { tone: 'err', text: '账户已切换，请重新打开作品后导出。' }); return }
+    const ok = downloadTxt05(name('txt'), text)
+    put('txt', ok ? { tone: 'ok', text: `已开始下载 ${name('txt')}（UTF-8）` } : { tone: 'err', text: '下载失败：浏览器阻止了文件下载。' })
     notify(ok ? 'TXT 已开始下载' : 'TXT 下载失败', ok ? 'ok' : 'warn')
   }
-  const png = async (list: LibImage05F[]) => {
+  const png = async (list: { im: LibImage05F; index: number }[]) => {
     let ok = 0
     let expired = 0
     let fail = 0
-    for (const [i, im] of list.entries()) {
-      const r = await downloadArt05(im, `${piece.title}_${i + 1}_${im.label}`)
+    const reasons = new Set<string>()
+    const info: string[] = []
+    const revision = openedRevision
+    if (revision !== accountRevision05F()) { put('png', { tone: 'err', text: '账户已切换，请重新打开作品后导出。' }); return }
+    for (const { im, index: i } of list) {
+      const r = await downloadArt05(im, ext => name(ext, `__${String(i+1).padStart(2,'0')}`), revision, document.querySelector<SVGElement>(`[data-export-index="${i}"] svg`), details => info.push(details))
       if (r === 'ok') ok++
       else if (r === 'expired') expired++
-      else fail++
+      else { fail++; reasons.add(({unauthorized:'无权限',missing:'资源不存在或已失效',unsupported:'格式或尺寸不支持',corrupt:'图片内容损坏或格式不匹配',account:'账户已切换',timeout:'读取超时',fail:'读取或下载请求失败'} as Record<string,string>)[r] ?? '导出失败') }
     }
-    const parts = [ok && `已下载 ${ok} 张 PNG（1080×1440）`, expired && `${expired} 张已过期无法下载`, fail && `${fail} 张导出失败`].filter(Boolean).join('，')
+    const parts = [ok && `已发起 ${ok} 张图片下载（${info.join("；")}）`, expired && `${expired} 张已过期无法下载`, fail && `${fail} 张导出失败：${[...reasons].join('、')}`].filter(Boolean).join('，')
     put('png', { tone: fail ? 'err' : expired ? 'warn' : 'ok', text: parts || '没有可下载的图片' })
-    notify(ok ? `已下载 ${ok} 张图片` : '图片已过期，无法下载', ok && !expired && !fail ? 'ok' : 'warn')
+    notify(ok ? `已发起 ${ok} 张图片下载` : '图片未能导出，请查看原因', ok && !expired && !fail ? 'ok' : 'warn')
   }
   const zip = () => {
-    put('zip', { tone: 'warn', text: '原型演示：未生成也未下载任何 ZIP 文件。正式版将把 TXT 与全部 PNG 打包；当前请分别使用上方的 TXT 与图片下载。' })
+    put('zip', { tone: 'warn', text: '原型演示：未生成也未下载任何 ZIP 文件。后续计划将 TXT 与图片按实际格式打包；当前请分别使用上方的 TXT 与图片下载。' })
     notify('ZIP 打包为原型演示，未生成真实文件', 'warn')
   }
 
@@ -294,7 +304,7 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
             <div className="flex items-center gap-2 text-[13px] font-medium">
               下载 TXT <span className="p04-pill" data-tone="real">真实可用</span>
             </div>
-            <div className="mono mt-0.5 truncate text-[11px] text-[var(--mute)]">{fileName05(base)}.txt</div>
+            <div className="mono mt-0.5 truncate text-[11px] text-[var(--mute)]">{name('txt')}</div>
             <RowMsg m={msg.txt} />
           </div>
           <button type="button" className="p04-act self-start" onClick={txt}>
@@ -308,21 +318,22 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-[13px] font-medium">
-              下载图片 PNG <span className="p04-pill" data-tone="real">真实可用</span>
+              下载图片 <span className="p04-pill" data-tone="real">真实可用</span>
             </div>
             <div className="mt-0.5 text-[11.5px] text-[var(--mute)]">
-              {piece.images.length ? `1080×1440 · ${live.length} 张可下载` : '该版本没有配图'}
+              {piece.images.length ? `${live.length} 张可下载 · 原型 PNG / 服务原图` : '该版本没有配图'}
             </div>
             {piece.images.length > 0 && (
               <div className="mt-2 flex gap-2">
-                {piece.images.map((im) => (
+                {piece.images.map((im, index) => (
                   <button
-                    key={im.id}
+                    key={`${im.id}-${index}`}
+                    data-export-index={index}
                     type="button"
                     className="group relative h-[72px] w-[54px] overflow-hidden rounded-[6px] border border-[var(--line)]"
                     title={im.expired ? '图片已过期，无法下载' : `下载「${im.label}」`}
                     aria-label={im.expired ? `${im.label}：已过期，无法下载` : `下载 ${im.label}`}
-                    onClick={() => png([im])}
+                    onClick={() => png([{ im, index }])}
                   >
                     <Art05F im={im} />
                     {!im.expired && (
@@ -336,7 +347,7 @@ export function ExportDialog05F({ piece, onClose, notify }: { piece: ExportPiece
             )}
             <RowMsg m={msg.png} />
           </div>
-          <button type="button" className="p04-act self-start" disabled={!piece.images.length} onClick={() => png(piece.images)}>
+          <button type="button" className="p04-act self-start" disabled={!piece.images.length} onClick={() => png(piece.images.map((im, index) => ({ im, index })))}>
             <Icon name="download" size={13} />
             全部
           </button>

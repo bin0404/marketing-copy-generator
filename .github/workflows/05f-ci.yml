@@ -81,6 +81,7 @@ jobs:
           # The reviewed Make import intentionally omits the historical evidence directory.
           mkdir -p evidence
           node --import ./tests/register.mjs ./tests/regression.mjs 2>&1 | tee evidence/business.log
+          node --import ./tests/register.mjs ./tests/gb3-export.mjs 2>&1 | tee evidence/gb3-export.log
 
           # Issue #37 closes the three historical deferrals; every original ID must pass.
           node --input-type=module <<'NODE'

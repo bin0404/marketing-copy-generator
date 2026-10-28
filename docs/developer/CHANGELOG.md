@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- G-B3（开发中，未合并/未部署）：P04 TXT及图片导出可靠性，加入版本化安全文件名、图片真实格式及解码检查；ZIP仍为原型演示。
+
 ### Added
 
 - Issue #64：新增[90秒/5分钟云笔工坊AI求职演示与用户使用说明](../current/18-interview-demo-and-user-guide.md)、功能真实性矩阵与10个面试问答。仅Docs-only资料，未改Sites、05F产品或API/支付，不构成正式Release或B18完整教学视频。
@@ -56,3 +58,5 @@
 ## 2026-10-27 Issue #62 验收记录（非新部署）
 
 新增[匿名公网验收](../current/17-sites-anonymous-public-acceptance.md)及脱敏脚本、截图、HTTP/资源哈希证据；15项通过，H01四项失败。用户此前手动公开后首次本轮完整匿名交互核查；没有新增产品功能或部署，仍Unreleased技术主链。
+
+- G-B3R（未部署）：独立锁定新候选静态产物；旧静态基线和原检查保留在隔离工作树，修正 ZIP 演示提示，不实现 ZIP。

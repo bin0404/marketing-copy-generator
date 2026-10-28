@@ -1,0 +1,11 @@
+{
+  "author": "李斌",
+  "complete": true,
+  "commit": "625a529aa44226173b5bce1877fc9e3756be0e1b",
+  "tree": "ed819fea9776d0cca3b30a58b6dca4942bec1466",
+  "files": 5,
+  "browserChecks": 13,
+  "externalAllowed": 0,
+  "paidCalls": false,
+  "scope": "Local-only static build. No production deployment or mainland reachability claim."
+}

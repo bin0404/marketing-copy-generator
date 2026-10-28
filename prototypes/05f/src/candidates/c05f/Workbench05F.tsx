@@ -64,6 +64,8 @@ export default function Workbench05F() {
   }, [lib.notice, notify])
 
   const piece: ExportPiece05F = {
+    workId: editor.workId ?? 'draft',
+    versionId: editor.versionId ?? 'draft',
     title: editor.title,
     paragraphs: editor.paragraphs,
     tags: editor.tags,
