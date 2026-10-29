@@ -5,11 +5,13 @@ import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { startHarness } from './stage-b-harness.ts'
 import {retainedAuthFixture} from './retained-auth-fixture.mjs'
+import {diagnostic} from './stage-b-diagnostic.mjs'
 const {chromium}=await import(process.env.PLAYWRIGHT_PACKAGE?pathToFileURL(process.env.PLAYWRIGHT_PACKAGE).href:'playwright')
 const dir=resolve(process.env.EVIDENCE_DIR??'evidence/stage-b');mkdirSync(dir,{recursive:true})
 const h=await startHarness(),browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})}),results=[],network=[],errors=[]
 let page,context
-const check=async(name,fn)=>{try{await fn();results.push({name,status:'PASS'});console.log('PASS',name)}catch(e){results.push({name,status:'FAIL',error:e.message});await page?.screenshot({path:join(dir,'failure.png'),fullPage:true});throw e}}
+const diagnosticResults=[]
+const check=async(name,fn)=>{const started=performance.now();try{await fn();results.push({name,status:'PASS'});diagnosticResults.push(diagnostic(name,'PASS',null,performance.now()-started));console.log('PASS',name)}catch(e){results.push({name,status:'FAIL',error:e.message});const safe=diagnostic(name,'FAIL',e,performance.now()-started);diagnosticResults.push(safe);console.error('SAFE_STAGE_B_FAILURE',JSON.stringify(safe));await page?.screenshot({path:join(dir,'failure.png'),fullPage:true});throw e}}
 const shot=name=>page.screenshot({path:join(dir,`${name}.png`),fullPage:true})
 async function open(tier='professional'){
   context=await browser.newContext({viewport:{width:1600,height:1400},permissions:['clipboard-read','clipboard-write']})
@@ -111,6 +113,7 @@ try{
  })
  await check('B18 页面运行错误为零（预期 HTTP 故障单独记录）',async()=>{assert.deepEqual(errors,[])})
 }finally{
+ writeFileSync(join(dir,'safe-diagnostics.json'),JSON.stringify({version:1,checks:diagnosticResults},null,2))
  writeFileSync(join(dir,'e2e-results.json'),JSON.stringify({results,errors,network,providerCalls:h.calls,serverJobs:jobs().map(({id,gate,state,count,success,input})=>({id,gate,state,count,success,input:JSON.parse(input)}))},null,2))
  await browser.close();await h.close()
 }
