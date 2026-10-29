@@ -26,6 +26,8 @@
 
 **精简回传：**Codex 回复必须有可直接复制的“**需要你回传给 ChatGPT 的内容**”；其他补充说明可以保留，但实际需要用户回传的文件统一列于最后。详细证据继续留在 GitHub，避免反复粘贴长报告；见[固定交付规范 §1A](../current/03-codex-delivery-standard.md)。
 
+**默认连续执行：**不需用户决策且在已授权范围内的只读核查、免费测试、必要文档维护连续推进；只有新失败/权限阻断、Codex环境需求或用户授权边界才停止，统一提交一次完整审核报告。执行限制见[固定交付规范 §1C](../current/03-codex-delivery-standard.md)。
+
 产品决定入口仍为 [现行制作方案](../current/01-current-plan.md)，交付遵循 [固定规范](../current/03-codex-delivery-standard.md)。其历史基线不会因新增手册被悄悄改写；最新 U07/U11/U26 结果见 [PR #38 审计](../current/05-local-recovery-audit.md)。先读用户最新明确授权，再读现行决定、精确源码与证据；旧提案不自动获得施工权。
 
 后续核查入口：[Issue #41 纯静态准入报告](../current/06-static-demo-release-readiness.md)。基于PR40，新增本地/CI安全门禁，尚未对外发布；本页上文PR38事实与Issue39建档记录保留为历史。
