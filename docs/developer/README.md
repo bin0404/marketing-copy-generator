@@ -113,3 +113,19 @@ G-C3U 初始诊断提交的 [完整静态工作流 40804205189](https://github.c
 ## G-C3V｜回传格式与整合风险
 
 Codex 与 ChatGPT 的交付顺序现为工作报告、验收结论、异常与风险、下一步、最后按需列回传文件；详细规则见 [固定交付规范](../current/03-codex-delivery-standard.md)。PR #70–#73 为堆叠 Draft，历史视觉失败仍 UNKNOWN，Issue #69 未关闭，具体整合条件与回滚边界见 [G-C3V 风险审计](../current/27-gc3v-delivery-risk-audit.md)。
+
+## G-C3W｜合并前异常与剩余风险（2026-10-29）
+
+**当前结论：主链 #70–#74 尚为堆叠 Draft；可以准备隔离整合决策，但不批准合并 main、关闭 Issue #69 或公开/生产部署。** 本轮仅文档审计，不改业务、视觉或测试断言。完整风险矩阵、链接、精确 SHA 与回滚预案见 [G-C3W 整合风险决策报告](../current/28-gc3w-premerge-risk-decision.md)；后续事故排查步骤见 [故障排查与交接](troubleshooting-and-handoff.md)。
+
+| 异常／风险 | 真实证据及现状 | 开发者下一步动作 |
+| --- | --- | --- |
+| **E04 307/308 记录非确定性** | [Issue #69](https://github.com/bin0404/marketing-copy-generator/issues/69) 继续 **OPEN**。G-C3S 在 A 初读 revision19/307/19命中、B 已写 revision20/308 后观察到 storage 事件；原失败无刷新后最终证据。G-C3T 保留20成功/20唯一 ID，最多2秒等双标签观察308/20命中并分别刷新，两个负控按预期超时，但不证明生产零丢失。 | 保留 #69、历史 FAIL、超时与缺失检测；若再次出现收敛后仍307或ID缺失，则转查事务/持久化，**不靠重试、降低断言或延长时间掩盖**。 |
+| **历史静态视觉偶发 FAIL** | [40767057101](https://github.com/bin0404/marketing-copy-generator/actions/runs/40767057101) 的 G-B3R/G-C3R 两次 FAIL 均只公开子进程 exit1，失败路由/像素/原因 **UNKNOWN**。[#73 完整静态 40805305926](https://github.com/bin0404/marketing-copy-generator/actions/runs/40805305926) 对其 SHA SUCCESS、历史视觉固定复测6/6成功。 | 不把历史失败改写成 PASS；保留零像素阈值及历史哈希。如再失败，及时保留原始脱敏配对 PNG、具体路由、变化像素、bbox、最大通道差和浏览器/字体环境。 |
+| **合并与 CI 边界** | main `d10e211948513642c5ca5a794ba6182e72d6e432`；#70→#74 连续堆叠、均 Open/Draft。#74 文档 CI 416/416 与根前端通过，**未在 #74 HEAD 重跑整套05F**，先前完整静态通过来自 #73 HEAD。主分支保护读取 HTTP403，规则集读取 HTTP403（权限/套餐限制）。 | 合并前锁定新 SHA/tree、模拟累计差异、重核分支权限与所有必需 CI；未经用户独立许可不得复制五层补丁、点击合并、强推、改历史 PR base/head。 |
+| **公网 H01 安全头** | 原 ChatGPT Sites 匿名公网报告记录 CSP、X-Frame-Options、nosniff 与 Referrer-Policy 四头缺失；本轮未重验原站精确部署版本、权限或安全头。 | 正式公开/上线仍阻断；目标托管环境真实 HEAD/GET、Worker/CSP 与回滚另行验收。 |
+| **浏览器/导出/资源界限** | B08 的 TXT/PNG/JPEG/ZIP 是合成 Mock 限定验收；Chrome/Safari/Edge 真机、完整 Firefox 桌面、ZIP 精确32MiB、低内存/长期 RSS 回落、线上字体/动画/Worker仍 **DEFERRED**。 | 不冒称跨端/生产通过；仅在另行批准的设备、环境及资源边界下验收。 |
+| **正式 SaaS 与长期未开发项** | 实际身份/找回、支付、真实 DeepSeek/APIMart 许可与预算、生产持久化备份/隐私合规等尚不具生产准入；**B07 Excel 继续暂缓**。 | 禁止擅启收费调用、购买或站点正式上线；按 BACKLOG 另立任务授权。 |
+
+**决策边界：** PR #70–#74 的开发测试成果与 G-C3W 风险文档可以进入独立整合方案评审，**不是** main 合并批准。实合并需用户另行选择具体候选、接受/拒绝上述残余风险、确认合并权限与隔离回滚。网站部署是另一个单独授权。所有报告仍按 [固定顺序](../current/03-codex-delivery-standard.md)：先工作报告及结论，文件请求放最后；无需文件则写明“本轮无需回传文件”。
+
