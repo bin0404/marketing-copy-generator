@@ -91,3 +91,7 @@ PR57精确提交 `4b33efcbb00b66b3f2bcfe3b44886aea2f8c6f2d`、tree `0ab9c3f034eb
 ## 2026-10-27 Issue #64｜下一阶段求职展示文档包（无产品／站点发布）
 
 在[PR #63](https://github.com/bin0404/marketing-copy-generator/pull/63) head `b72193b727eb063b3a45d935c90e1624d6ff27f9`基础上建立新隔离Docs-only分支，不更改05F产品、旧D/main、历史Draft或Sites。新增[18 求职演示与用户说明](../current/18-interview-demo-and-user-guide.md)，对应[Issue64](https://github.com/bin0404/marketing-copy-generator/issues/64)；PR最终SHA/tree和CI以GitHub实际交付记录为准。此处只是文档里程碑，不冒充B18完整产品内教程或正式Release。四HTTP头缺口、仅Mock、原Codex账户编辑受阻保留。
+
+## G-C3V｜交付顺序和整合风险（文档 Draft）
+
+依据 PR #73 的独立复审，记录 Codex/ChatGPT 先报告和结论、按需回传文件置末的规则；汇总 PR #70–#73、Issue #69 和历史视觉 UNKNOWN。见 [风险审计](../current/27-gc3v-delivery-risk-audit.md)。本阶段不合并或部署，具体提交 SHA 以 Git 历史为准。
