@@ -1,0 +1,77 @@
+# Author: 李斌. One branch only; synthetic Mock, no deployment or paid providers.
+name: 05F G-C4V hosted stage B diagnostics
+on:
+  push:
+    branches: ['diagnose/g-c4v-hosted-stage-b']
+    paths: ['.github/workflows/05f-gc4v-stage-b.yml']
+permissions:
+  contents: read
+jobs:
+  stage-b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: prototypes/05f
+        shell: bash
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      MOCK_PROVIDERS: 'true'
+      CONTACT_VERIFICATION_REQUIRED: 'true'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DAILY_PROVIDER_BUDGET_MICRO_USD: '0'
+      USER_DAILY_BUDGET_MICRO_USD: '0'
+      MONTHLY_PROVIDER_BUDGET_MICRO_USD: '0'
+      LIFETIME_PROVIDER_BUDGET_MICRO_USD: '0'
+      USER_MONTHLY_BUDGET_MICRO_USD: '0'
+      USER_LIFETIME_PROVIDER_BUDGET_MICRO_USD: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Install pinned dependencies and Chromium
+        run: |
+          set -euo pipefail
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          test "$(node -p 'require("./node_modules/playwright/package.json").version')" = '1.64.1'
+          pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Build service mode with loopback-only guard
+        run: VITE_05F_SERVER=true node --import ./tests/ci-network-guard.mjs node_modules/vite/bin/vite.js build
+      - name: Fixed three samples; stop on first failure
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/gc4v-safe"
+          node -v > "$RUNNER_TEMP/gc4v-safe/environment.txt"
+          pnpm -v >> "$RUNNER_TEMP/gc4v-safe/environment.txt"
+          pnpm exec playwright --version >> "$RUNNER_TEMP/gc4v-safe/environment.txt"
+          node --import ./tests/ci-network-guard.mjs -e 'const {chromium}=require("playwright"); chromium.launch({headless:true}).then(async b=>{console.log("Chromium "+b.version());await b.close()}).catch(()=>process.exitCode=1)' >> "$RUNNER_TEMP/gc4v-safe/environment.txt" || exit 1
+          uname -sm >> "$RUNNER_TEMP/gc4v-safe/environment.txt"
+          for n in 1 2 3; do
+            private="$RUNNER_TEMP/gc4v-private-$n"
+            mkdir -p "$private"
+            EVIDENCE_DIR="$private" node --import ./tests/ci-network-guard.mjs --experimental-strip-types tests/stage-b-e2e.mjs > "$private/private.log" 2>&1
+            rc=$?
+            printf 'run=%s exit=%s\n' "$n" "$rc" | tee "$RUNNER_TEMP/gc4v-safe/run-$n-exit.txt"
+            if [ -f "$private/safe-diagnostics.json" ]; then
+              cp "$private/safe-diagnostics.json" "$RUNNER_TEMP/gc4v-safe/run-$n.json"
+              node -e 'const d=require(process.argv[1]);console.log(JSON.stringify({checks:d.checks.length,failed:d.checks.filter(x=>x.status!=="PASS")}))' "$private/safe-diagnostics.json"
+            else
+              echo 'Safe B diagnostics unavailable; location UNKNOWN.'
+            fi
+            if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          done
+      - name: Upload only allowlisted synthetic diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gc4v-stage-b-safe-diagnostics
+          path: ${{ runner.temp }}/gc4v-safe/
+          retention-days: 14
+          if-no-files-found: warn
