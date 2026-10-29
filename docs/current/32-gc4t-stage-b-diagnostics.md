@@ -27,3 +27,13 @@
 ## 后续建议与回滚
 
 ChatGPT 复核脱敏诊断是否充分及有限样本边界，再决定是否批准在匹配 Ubuntu 环境进行有次数上限的专项复现。不要自动重跑旧失败；测试时序、环境问题、真实缺陷三者均 UNKNOWN。若需撤销本诊断，用独立 revert 提交撤销此 PR 的测试与文档变更，不改写 main 历史。历史视觉、H01、浏览器和资源未完成风险继续保留；本报告不构成合并、上线或关闭工单批准。
+
+## G-C4U 增量验证
+
+以 PR #81 原 HEAD `416eb8d59f4a61b941e23c2a91eed8ab9e81f081` 在独立 worktree 执行。修正 `gc4t/service-build.log` 一处行尾空格；这是对上轮日志副本的格式规范化，不再声称该副本字节不变。对 main 基线的 `git diff --check` 通过。
+
+Ubuntu 24.04.5 容器运行于 Apple silicon Mac 的 Docker Desktop，通过 x86-64 模拟执行，不是 GitHub 托管 Runner。固定 Node 24.22.0、pnpm 10.34.7、Playwright 1.64.1、Chromium headless 156.0.8078.4；[环境记录](../developer/evidence/gc4u/preflight-versions.txt)、[容器构建文件](../developer/evidence/gc4u/Dockerfile)、[预定三轮脚本](../developer/evidence/gc4u/run.sh)。Playwright 官方镜像 digest `sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea`；官方 Node 镜像 digest `sha256:91acba91b842bec0bf7ea6f5e09c644c7ccad72c4996ed9616d861d1c7cd60d4`。`prototypes/05f/pnpm-lock.yaml` SHA-256 `8112e963d6bd1dd08ef4a56ea3b46a17aadc2f241512f7213ad48584f8638c78`。
+
+容器依赖安装使用冻结锁文件；服务构建和测试阶段 Docker `--network none`、本地 Mock、零预算和 Node 网络保护。仅执行 stage-b，预设最多 3 轮、失败即停；三轮退出码均为 0，各 24/24 PASS，累计 B 项耗时分别 76810、76647、76575 ms。[逐轮脱敏记录 1](../developer/evidence/gc4u/run-1.json)、[2](../developer/evidence/gc4u/run-2.json)、[3](../developer/evidence/gc4u/run-3.json)。首次环境检查中浏览器可执行文件路径写错，输出 `not found`；该脚本未设 `-e`，随后构建成功，不能将整个首次检查记为全通过。[首次检查的格式规范化副本](../developer/evidence/gc4u/preflight-first-normalized.txt)保留该异常；后续独立版本检查用正确路径成功。原始本地日志不上传。
+
+**结论：Ubuntu 容器限定样本未复现。**首次 main FAIL 的 B 编号及根因仍 UNKNOWN；与时序、环境或真实产品缺陷的关联均未证实。没有运行另外四项专项或重试原 GitHub 失败。PR #81 仍需独立复审，不以本轮结果关闭 Issue #69/#80 或视作上线、合并批准。

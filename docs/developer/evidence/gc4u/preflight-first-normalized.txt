@@ -1,0 +1,26 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+x86_64
+v24.22.0
+10.34.7
+Version 1.64.1
+sh: 1: /ms-playwright/chromium_headless_shell-1248/chrome-linux/headless_shell: not found
+vite v8.1.6 building client environment for production...
+
+transforming...✓ 154 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/robots.txt                         0.02 kB │ gzip:   0.04 kB
+dist/index.html                         0.94 kB │ gzip:   0.43 kB
+dist/assets/zipWorker05f-Bi70Sk_L.js    8.94 kB
+dist/assets/index-BJ6gZZSG.css        226.37 kB │ gzip:  41.96 kB
+dist/assets/index-NODAQa1_.js         994.16 kB │ gzip: 292.46 kB
+
+✓ built in 1.20s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
