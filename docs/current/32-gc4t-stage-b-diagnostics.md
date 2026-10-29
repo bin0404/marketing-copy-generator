@@ -37,3 +37,11 @@ Ubuntu 24.04.5 容器运行于 Apple silicon Mac 的 Docker Desktop，通过 x86
 容器依赖安装使用冻结锁文件；服务构建和测试阶段 Docker `--network none`、本地 Mock、零预算和 Node 网络保护。仅执行 stage-b，预设最多 3 轮、失败即停；三轮退出码均为 0，各 24/24 PASS，累计 B 项耗时分别 76810、76647、76575 ms。[逐轮脱敏记录 1](../developer/evidence/gc4u/run-1.json)、[2](../developer/evidence/gc4u/run-2.json)、[3](../developer/evidence/gc4u/run-3.json)。首次环境检查中浏览器可执行文件路径写错，输出 `not found`；该脚本未设 `-e`，随后构建成功，不能将整个首次检查记为全通过。[首次检查的格式规范化副本](../developer/evidence/gc4u/preflight-first-normalized.txt)保留该异常；后续独立版本检查用正确路径成功。原始本地日志不上传。
 
 **结论：Ubuntu 容器限定样本未复现。**首次 main FAIL 的 B 编号及根因仍 UNKNOWN；与时序、环境或真实产品缺陷的关联均未证实。没有运行另外四项专项或重试原 GitHub 失败。PR #81 仍需独立复审，不以本轮结果关闭 Issue #69/#80 或视作上线、合并批准。
+
+## G-C4V 托管 Runner 限定验证
+
+从 PR #81 精确 HEAD `f2027d4c2d5f28c48f67c51fd8a611a96d97a9f8` 建立独立分支 `diagnose/g-c4v-hosted-stage-b`，不创建 PR。新增仅该分支 push 且仅工作流文件变化时触发的 [定向工作流](../../.github/workflows/05f-gc4v-stage-b.yml)，不修改既有四项专项的触发规则。首次运行 [40834225345](https://github.com/bin0404/marketing-copy-generator/actions/runs/40834225345) 精确提交 `aff9d3e417393d1b770e92b2b3f7c200d6f740d3`、tree `7b033f82d5378465e04894a14c4634aadd70eca9`，结果 success；[安全产物](https://github.com/bin0404/marketing-copy-generator/actions/runs/40834225345/artifacts/12879553140)保留期 14 天。
+
+真实 GitHub `ubuntu-24.04` 托管 Runner、Linux x86-64，Node 24.22.0、pnpm 10.34.7、Playwright 1.64.1、Chromium 156.0.8078.4；固定依赖安装和服务模式构建成功。只运行 `stage-b-e2e`，预先限定最多三次、首次失败立即停止，合成 Mock、无真实密钥、预算为 0，Node 网络守卫限制环回连接。三次均退出 0，各 24/24 PASS；B 项累计耗时 79133、75991、74678 ms。逐轮脱敏记录及版本信息以 Git 版本保存于 [gc4v 证据目录](../developer/evidence/gc4v/)，并在 GitHub Actions 产物中保留；私有原始日志与截图不上传。
+
+**结论：GitHub 托管 Ubuntu 限定样本未复现。**原 main 首次失败的具体 B 编号、断言和根因仍 UNKNOWN，不能归因于环境、时序或产品缺陷，也不能将三次成功当作历史失败已解决。其他四项专项未启动，#69/#80 保持 Open。Push 自动触发的 [Frontend CI 40834225348](https://github.com/bin0404/marketing-copy-generator/actions/runs/40834225348) 绑定相同测试提交并通过；它不替代本次定向证据。后续仅文档及脱敏证据提交使用 `[skip ci]`，因此该文档 HEAD 与受测 SHA 不同，未再次执行定向工作流。

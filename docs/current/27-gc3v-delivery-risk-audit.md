@@ -22,7 +22,7 @@
 ## 未解决事项
 
 - **Issue #69 OPEN：**G-C3T 的等待和两个负控验证当前测试的有界最终状态要求，不证明每次历史失败同因或生产数据零丢失。等待观察范围、无重试/额外写入与超时失败不得放松。详见 [G-C3R](23-gc3r-recovery-audit.md)、[G-C3S](24-gc3s-e04-trace.md)、[G-C3T](25-gc3t-convergence-audit.md)。
-- **合并后首次浏览器失败 UNKNOWN：**[Issue #80](https://github.com/bin0404/marketing-copy-generator/issues/80) 与 #69 分开处理；[首次运行 40827401302](https://github.com/bin0404/marketing-copy-generator/actions/runs/40827401302) 的 stage-b 子进程退出 1，原始失败细节未上传，B 编号及原因未确认。三次 macOS 和三次 Ubuntu 容器通过均不能覆盖原失败，完整验收仍未完成。详见 [G-C4T/G-C4U 诊断](32-gc4t-stage-b-diagnostics.md)。
+- **合并后首次浏览器失败 UNKNOWN：**[Issue #80](https://github.com/bin0404/marketing-copy-generator/issues/80) 与 #69 分开处理；[首次运行 40827401302](https://github.com/bin0404/marketing-copy-generator/actions/runs/40827401302) 的 stage-b 子进程退出 1，原始失败细节未上传，B 编号及原因未确认。三次 macOS、三次 Ubuntu 容器和三次 GitHub 托管 Ubuntu 限定样本通过均不能覆盖原失败，完整验收仍未完成。详见 [G-C4T/G-C4U/G-C4V 诊断](32-gc4t-stage-b-diagnostics.md)。
 - **历史视觉 UNKNOWN：**如再次失败，保留当次原图、页面、差异像素、最大通道差、坐标、浏览器/字体和退出码；不跳过历史基线，不提高容差。
 - **公开与生产：**Sites H01 安全响应头缺口尚未关闭；历史匿名 Mock 通过不等于正式 SaaS、认证、支付或收费 AI 准入。当前线上权限和实际部署版本须在任何后续获准操作时重验。
 - **DEFERRED：**Chrome、Safari、Edge 真机覆盖、ZIP 精确 32 MiB 边界、低内存和长期内存回落；B07 Excel 暂缓。GitHub artifact 有保留期限，过期后不能将摘要冒充原始证据。
