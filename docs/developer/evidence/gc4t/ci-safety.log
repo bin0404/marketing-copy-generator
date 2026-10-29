@@ -1,0 +1,17 @@
+✔ failure reports only allowed fields and relative location (0.575208ms)
+✔ unknown errors and paths cannot leak arbitrary values (0.077916ms)
+✔ C12 environment drops provider keys, cookies, domains and injected Node preload (0.070958ms)
+✔ C12 transport rejects hostnames, public and metadata IPs, including normalized arguments (0.064209ms)
+✔ C12 actual Node network guard blocks connect before opening a remote socket (25.181584ms)
+✔ C12 incomplete, skipped, page-error and clipboard mismatch cannot report PASS (0.618083ms)
+✔ C12 artifact summary excludes raw network/session/credential fields (0.053792ms)
+✔ D35-07 Vite dev and preview default to loopback without environment configuration (179.666291ms)
+✔ D35-08 Figma explicit host override remains available without modifying visuals (118.835042ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 362.209042

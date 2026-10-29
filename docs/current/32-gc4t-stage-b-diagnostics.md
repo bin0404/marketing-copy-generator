@@ -20,6 +20,8 @@
 
 单元及 CI 安全检查共 9 项通过；服务模式生产构建通过，有既有大包警告。原 GitHub 运行的 ZIP 步骤 SKIPPED，非功能失败或通过；其他四项 main 验收依停止线未启动。Issue #69/#80 保持 Open。没有执行部署、收费调用或业务修改。
 
+本机原始终端输出：[安全测试](../developer/evidence/gc4t/ci-safety.log)、[服务构建](../developer/evidence/gc4t/service-build.log)，两命令退出码均为 0。第一次推送的中间提交 `55b93f8329a95be1ddebf4c724c1f747d56983bd` 自动触发 [前端](https://github.com/bin0404/marketing-copy-generator/actions/runs/40829265515)、[手册](https://github.com/bin0404/marketing-copy-generator/actions/runs/40829265531) 和 [05F Prototype](https://github.com/bin0404/marketing-copy-generator/actions/runs/40829265620) CI，均通过；这些运行绑定中间提交，不是 PR 最终 HEAD 的 CI。
+
 创建 PR 时，现有静态演示工作流的路径过滤会因 05F 测试变更自动触发，违反本轮不启动其余四项的停止线。为避免修改工作流，PR 的最终提交采用 GitHub 官方的 `[skip ci]` 指令，跳过此 PR 的 push/pull_request 事件自动工作流；因此 PR 的 GitHub CI 不作为本轮 PASS。相关检查可能显示 Pending，后续是否启动由用户明确授权。原 main 失败记录及工作流文件均不改动。
 
 ## 后续建议与回滚
