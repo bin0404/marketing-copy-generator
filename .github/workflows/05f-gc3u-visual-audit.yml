@@ -1,0 +1,50 @@
+# Author: 李斌. Historical immutable visual tests, fixed samples, no paid services.
+name: 05F G-C3U historical visual diagnostics
+on:
+  pull_request:
+    paths:
+      - 'scripts/gc3u-visual-audit.mjs'
+      - '.github/workflows/05f-gc3u-visual-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DAILY_PROVIDER_BUDGET_MICRO_USD: '0'
+      GC3U_OUT: evidence/gc3u
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Install pinned free tools
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm --dir prototypes/05f install --frozen-lockfile --ignore-scripts
+          pnpm --dir prototypes/05f exec playwright install --with-deps --only-shell chromium
+      - name: Run unmodified historical assertions three times per baseline
+        run: node scripts/gc3u-visual-audit.mjs
+      - name: Upload synthetic diagnostics and paired screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gc3u-historical-visual-safe
+          path: |
+            evidence/gc3u/*.json
+            evidence/gc3u/GB3R-*/*.json
+            evidence/gc3u/GB3R-*/*.png
+            evidence/gc3u/GC3R-*/*.json
+            evidence/gc3u/GC3R-*/*.png
+          retention-days: 7
+          if-no-files-found: error
