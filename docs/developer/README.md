@@ -109,3 +109,7 @@ G-C3U 对 40767057101 两次历史视觉子检查失败进行独立排查：锁�
 G-C3U [Linux 固定诊断 40804067964](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804067964) 六次历史原始零像素检查通过；Mac 与 Linux 的 P01/P04 字体探针有不同系统回退字体，但同宿主预览与托管两侧一致。历史失败的具体页面、像素和根因仍 UNKNOWN；原失败保留，详见 [G-C3U 审计](../current/26-gc3u-historical-visual-audit.md)。
 
 G-C3U 初始诊断提交的 [完整静态工作流 40804205189](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804205189) 当次通过；历史 40767057101 两次失败和原因未知仍保留，不能将一次通过外推为永久稳定。
+
+## G-C3V｜回传格式与整合风险
+
+Codex 与 ChatGPT 的交付顺序现为工作报告、验收结论、异常与风险、下一步、最后按需列回传文件；详细规则见 [固定交付规范](../current/03-codex-delivery-standard.md)。PR #70–#73 为堆叠 Draft，历史视觉失败仍 UNKNOWN，Issue #69 未关闭，具体整合条件与回滚边界见 [G-C3V 风险审计](../current/27-gc3v-delivery-risk-audit.md)。
