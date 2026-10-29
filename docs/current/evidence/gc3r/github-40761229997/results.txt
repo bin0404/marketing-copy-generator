@@ -1,0 +1,10 @@
+e04 1 FAIL
+e04 2 PASS
+e04 3 PASS
+e04 4 FAIL
+e04 5 PASS
+full 1 PASS
+full 2 PASS
+full 3 PASS
+full 4 PASS
+full 5 PASS

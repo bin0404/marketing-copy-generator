@@ -1,0 +1,46 @@
+# Author: 李斌. Fixed synthetic browser samples, no paid providers.
+name: 05F G-C3T E04 convergence and controls
+on:
+  pull_request:
+    paths:
+      - 'scripts/gc3s-e04.mjs'
+      - '.github/workflows/05f-gc3s.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ENABLE_PAID_PROVIDERS: 'false'
+      APIMART_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DAILY_PROVIDER_BUDGET_MICRO_USD: '0'
+      GC3S_OUTPUT: evidence/gc3s-safe
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.0'
+          package-manager-cache: false
+      - name: Install pinned free test tools
+        run: |
+          npm install --global pnpm@10.34.7 --ignore-scripts
+          pnpm --dir prototypes/05f install --frozen-lockfile --ignore-scripts
+          pnpm --dir prototypes/05f exec playwright install --with-deps --only-shell chromium
+      - name: Execute four schedules five times and two negative controls
+        run: node --import ./prototypes/05f/tests/ci-network-guard.mjs scripts/gc3s-e04.mjs
+      - name: Upload only synthetic, anonymized traces and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gc3s-anonymized-traces
+          path: |
+            evidence/gc3s-safe/*.json
+            evidence/gc3s-safe/*-failure.png
+          retention-days: 7
+          if-no-files-found: error

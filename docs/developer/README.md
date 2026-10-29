@@ -87,3 +87,58 @@ PR61已通过[独立审核](https://github.com/bin0404/marketing-copy-generator/
 ### G-C2 合并与发布停止线
 
 G-C2 只创建**面向 main 的整合 Draft PR 用于审查**。需核实根 D 构建 CSS 字节/哈希、根 D 与 05F 的类型、构建、免费 Mock、浏览器、安全、视觉和完整差异；任一失败如实记录，不自动放宽约束。主链 #65/#66/#67 及其他旧 Draft 不合并、不更改 base。B07 Excel 继续暂缓；ZIP 精确 32 MiB 边界、低内存与部分实机浏览器仍未验证；ChatGPT Sites 的 H01 安全响应头缺口未关闭。**GitHub Draft PR ≠ main 合并 ≠ 网站部署 ≠ 正式 SaaS 生产验收。**
+
+## G-C3R｜合并后恢复回归诊断（2026-10-29）
+
+作者：李斌。main 合并提交 `d10e211948513642c5ca5a794ba6182e72d6e432` 的[静态工作流 40757256542](https://github.com/bin0404/marketing-copy-generator/actions/runs/40757256542) 在六组 97 项之后 `local-recovery-e2e` 失败、独立产物比较跳过；同提交[独立浏览器工作流 40757257101](https://github.com/bin0404/marketing-copy-generator/actions/runs/40757257101)成功。此前 [40753516070](https://github.com/bin0404/marketing-copy-generator/actions/runs/40753516070) 同一候选首次相同测试名称失败、第二次成功；[40752300257](https://github.com/bin0404/marketing-copy-generator/actions/runs/40752300257) 则是不同的视觉源码守卫问题。原始失败日志未暴露子进程断言，具体原因 **UNKNOWN**，不能推断这几次根因相同。
+
+G-C3R 为 E01–E08 增加合成数据的阶段、时间、错误类型及相对位置，E04 记录并发数量、唯一 ID 数与刷新前后记录数，不输出存储原文或凭据。CI 以固定样本各执行 E04 五次、完整测试五次，不自动重试、不削弱业务断言。Mac 本机固定样本分别 5/5、5/5 通过；这是未复现，不是根因已修复。GitHub CI 的运行与原始诊断须以本次实际运行结果为准。当前故障及 Issue #69 保持 OPEN，未完成复核前不得声称已关闭；详见 [G-C3R 审计](../current/23-gc3r-recovery-audit.md)。
+
+G-C3R 首次 GitHub 固定样本十次通过，但 [40760358928](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760358928) 的 P04 视觉检查出现批准区域外 8 像素，另一个[静态运行 40760359146](https://github.com/bin0404/marketing-copy-generator/actions/runs/40760359146) 在历史基线视觉子检查失败；两者不能归因于恢复测试。具体证据与范围见 G-C3R 审计，所有失败保留。
+
+第二批 GitHub 固定样本 [40761229997](https://github.com/bin0404/marketing-copy-generator/actions/runs/40761229997) 的 E04 第 1、4 次出现 307 而非 308 条，20 次均返回且 ID 唯一；整套 5 次通过。无法仅凭总数判断是初始数据差异还是保存丢失，根因仍 UNKNOWN；十次结果均已保留，继续通过更细的初始化和持久化命中计数调查。
+
+G-C3S 使用独立测试注入记录 E04 双标签锁、匿名事务 ID、快照版本/数量和生命周期；本机四种固定交错各 5 次通过。对 G-C3R 的 307 条原始失败，种子差异与写入丢失仍待失败当次证据区分，Issue #69 保持 Open。详见 [G-C3S 追踪报告](../current/24-gc3s-e04-trace.md)。
+
+G-C3S 首轮 [GitHub 追踪 40764807035](https://github.com/bin0404/marketing-copy-generator/actions/runs/40764807035) 20 次中并发第 1 次复现 307：两个种子均 288；B 标签最后一次写入 revision 20/308 条，而 A 首次读取到 revision 19/307 条、随后收到 revision 20 存储事件。证据支持跨标签状态尚未传播的测试时序解释，但首次断言失败后未验证刷新结果，历史失败及产品数据持久性不能据此一概判定；见 [G-C3S 报告](../current/24-gc3s-e04-trace.md)。
+
+G-C3T 按已审核范围为 E04 增加最多 2 秒的双标签最终状态观察，保留立即的 20 次成功/唯一 ID 和 308 条、20 ID 持久化及双标签刷新断言；阻断读取和真实删除合成记录两项负控必须超时失败。测试窗口不构成新产品同步时限承诺；详见 [G-C3T 审计](../current/25-gc3t-convergence-audit.md)。Issue #69 保持 Open。
+
+G-C3U 对 40767057101 两次历史视觉子检查失败进行独立排查：锁定 G-B3R 与 G-C3R 原提交，保留零像素断言与原始历史哈希；Mac 各三次均通过，原失败具体像素与触发原因仍待 Linux 实证。见 [G-C3U 审计](../current/26-gc3u-historical-visual-audit.md)。
+
+G-C3U [Linux 固定诊断 40804067964](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804067964) 六次历史原始零像素检查通过；Mac 与 Linux 的 P01/P04 字体探针有不同系统回退字体，但同宿主预览与托管两侧一致。历史失败的具体页面、像素和根因仍 UNKNOWN；原失败保留，详见 [G-C3U 审计](../current/26-gc3u-historical-visual-audit.md)。
+
+G-C3U 初始诊断提交的 [完整静态工作流 40804205189](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804205189) 当次通过；历史 40767057101 两次失败和原因未知仍保留，不能将一次通过外推为永久稳定。
+
+## G-C3V｜回传格式与整合风险
+
+Codex 与 ChatGPT 的交付顺序现为工作报告、验收结论、异常与风险、下一步、最后按需列回传文件；详细规则见 [固定交付规范](../current/03-codex-delivery-standard.md)。PR #70–#73 为堆叠 Draft，历史视觉失败仍 UNKNOWN，Issue #69 未关闭，具体整合条件与回滚边界见 [G-C3V 风险审计](../current/27-gc3v-delivery-risk-audit.md)。
+
+## G-C3W｜合并前异常与剩余风险（2026-10-29）
+
+**当前结论：主链 #70–#74 尚为堆叠 Draft；可以准备隔离整合决策，但不批准合并 main、关闭 Issue #69 或公开/生产部署。** 本轮仅文档审计，不改业务、视觉或测试断言。完整风险矩阵、链接、精确 SHA 与回滚预案见 [G-C3W 整合风险决策报告](../current/28-gc3w-premerge-risk-decision.md)；后续事故排查步骤见 [故障排查与交接](troubleshooting-and-handoff.md)。
+
+| 异常／风险 | 真实证据及现状 | 开发者下一步动作 |
+| --- | --- | --- |
+| **E04 307/308 记录非确定性** | [Issue #69](https://github.com/bin0404/marketing-copy-generator/issues/69) 继续 **OPEN**。G-C3S 在 A 初读 revision19/307/19命中、B 已写 revision20/308 后观察到 storage 事件；原失败无刷新后最终证据。G-C3T 保留20成功/20唯一 ID，最多2秒等双标签观察308/20命中并分别刷新，两个负控按预期超时，但不证明生产零丢失。 | 保留 #69、历史 FAIL、超时与缺失检测；若再次出现收敛后仍307或ID缺失，则转查事务/持久化，**不靠重试、降低断言或延长时间掩盖**。 |
+| **历史静态视觉偶发 FAIL** | [40767057101](https://github.com/bin0404/marketing-copy-generator/actions/runs/40767057101) 的 G-B3R/G-C3R 两次 FAIL 均只公开子进程 exit1，失败路由/像素/原因 **UNKNOWN**。[#73 完整静态 40805305926](https://github.com/bin0404/marketing-copy-generator/actions/runs/40805305926) 对其 SHA SUCCESS、历史视觉固定复测6/6成功。 | 不把历史失败改写成 PASS；保留零像素阈值及历史哈希。如再失败，及时保留原始脱敏配对 PNG、具体路由、变化像素、bbox、最大通道差和浏览器/字体环境。 |
+| **合并与 CI 边界** | main `d10e211948513642c5ca5a794ba6182e72d6e432`；#70→#74 连续堆叠、均 Open/Draft。#74 文档 CI 416/416 与根前端通过，**未在 #74 HEAD 重跑整套05F**，先前完整静态通过来自 #73 HEAD。主分支保护读取 HTTP403，规则集读取 HTTP403（权限/套餐限制）。 | 合并前锁定新 SHA/tree、模拟累计差异、重核分支权限与所有必需 CI；未经用户独立许可不得复制五层补丁、点击合并、强推、改历史 PR base/head。 |
+| **公网 H01 安全头** | 原 ChatGPT Sites 匿名公网报告记录 CSP、X-Frame-Options、nosniff 与 Referrer-Policy 四头缺失；本轮未重验原站精确部署版本、权限或安全头。 | 正式公开/上线仍阻断；目标托管环境真实 HEAD/GET、Worker/CSP 与回滚另行验收。 |
+| **浏览器/导出/资源界限** | B08 的 TXT/PNG/JPEG/ZIP 是合成 Mock 限定验收；Chrome/Safari/Edge 真机、完整 Firefox 桌面、ZIP 精确32MiB、低内存/长期 RSS 回落、线上字体/动画/Worker仍 **DEFERRED**。 | 不冒称跨端/生产通过；仅在另行批准的设备、环境及资源边界下验收。 |
+| **正式 SaaS 与长期未开发项** | 实际身份/找回、支付、真实 DeepSeek/APIMart 许可与预算、生产持久化备份/隐私合规等尚不具生产准入；**B07 Excel 继续暂缓**。 | 禁止擅启收费调用、购买或站点正式上线；按 BACKLOG 另立任务授权。 |
+
+**决策边界：** PR #70–#74 的开发测试成果与 G-C3W 风险文档可以进入独立整合方案评审，**不是** main 合并批准。实合并需用户另行选择具体候选、接受/拒绝上述残余风险、确认合并权限与隔离回滚。网站部署是另一个单独授权。所有报告仍按 [固定顺序](../current/03-codex-delivery-standard.md)：先工作报告及结论，文件请求放最后；无需文件则写明“本轮无需回传文件”。
+
+## G-C3Z｜最终整合前异常与剩余风险（2026-10-29）
+
+**当前决策：可以审查和准备最终整合草案，但尚未批准创建面向 main 的远端整合 Draft PR，更未批准合并或发布。** 详细版本化矩阵见 [G-C3Z 风险与交接报告](../current/32-gc3z-premerge-risk-handoff.md)。本批文档核查基线：main `d10e211948513642c5ca5a794ba6182e72d6e432`、已审核 #75 HEAD `194a5eb9765d1dc42718a07c327d8a0df6e8a386`；G-C3Y 本地候选 `f79b0ae53a5ad881188b307207a66bc5b440b971` **尚未推送 GitHub，因此没有同SHA的远端CI**。
+
+| 异常与风险 | 目前可信结论 | 开发者操作与停止线 |
+| --- | --- | --- |
+| **E04 307/308、Issue #69 OPEN** | G-C3S 中 B 已写revision20/308，而 A 初读revision19/307、之后收到storage事件；旧失败无刷新后的最终持久化证据。G-C3T 的2秒观测与20 ID双标签严格核验、两项负控已限定通过。 | 保留历史 FAIL 和原始诊断，不宣称生产零数据丢失；若等传播后仍307/缺ID，停止合并调查实际持久化，不自动重试、增加窗口或降低断言。 |
+| **G-B3R / G-C3R 历史视觉失败** | [40767057101](https://github.com/bin0404/marketing-copy-generator/actions/runs/40767057101) 两次原视觉子进程 FAIL，路由与像素细节、触发原因 **UNKNOWN**；#73 后续完整静态通过不抹消原失败。 | 保留原零像素门槛、历史静态清单；再现时采集配对PNG、差异像素、bbox、最大通道差、字体/环境和退出码。 |
+| **G-C3X 预演命令异常** | 首次业务37项断言通过却因输出目录缺失 `ENOENT` 导致进程FAIL；创建目录后重跑37/37 PASS。两次构建diff命令错误后，第三次正确执行成功。 | 区分原失败与独立补验，不能把首次退出码1记成通过；检查输出目录、实际命令、退出码和重建哈希。 |
+| **合并规则/远端验收** | main 基本字段 `protected:false`；分支保护与rulesets两个接口返回HTTP403，完整合并规则 **UNKNOWN**。#75→本地G-C3Y未推送，旧GitHub CI不能当新候选CI。 | 未通过有权限账户核实、冻结最终HEAD/tree、跑对应GitHub免费CI及验证模拟rollback，不得合并main、改旧Draft或强推。 |
+| **公网站点与产品边界** | Sites H01四个HTTP安全响应头仍有缺口；真机Chrome/Safari/Edge、ZIP精确32MiB、低内存/长期RSS、Worker内部取消和线上字体尚未完成；真正认证、支付、收费AI和生产备份未达正式准入，B07 Excel继续暂缓。 | Mock/本地安全通过不等于可发布；任何公网部署、付费调用、真实数据及配额变更另行批准。 |
+
+**GitHub和本机证据必须分层记录。** G-C3X/G-C3Y 的隔离模拟 merge/revert 是本机限定证据，不能写作本轮 GitHub 独立重放；Git revert 也不会自动回滚站点或用户数据。详见 [交接排障步骤](troubleshooting-and-handoff.md) 和 [固定报告规范](../current/03-codex-delivery-standard.md)，回传文件要求一律置于报告末尾。

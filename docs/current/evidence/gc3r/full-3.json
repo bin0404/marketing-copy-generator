@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "syntheticOnly": true,
+  "events": [
+    {
+      "event": "environment",
+      "elapsedMs": 0,
+      "node": "24.22.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "mode": "full",
+      "buildIndexSha256": "f1d6409668cd2457053aa77821ad4609a2d0d3fd2772371d8357e07d0815894f"
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 503,
+      "id": "E01"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 1377,
+      "id": "E01",
+      "durationMs": 874
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 1378,
+      "id": "E02"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 1998,
+      "id": "E02",
+      "durationMs": 620
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 1998,
+      "id": "E03"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 3846,
+      "id": "E03",
+      "durationMs": 1849
+    },
+    {
+      "event": "fixture_transition_begin",
+      "elapsedMs": 3846
+    },
+    {
+      "event": "fixture_transition_complete",
+      "elapsedMs": 4070,
+      "sameOrigin": true,
+      "locksAvailable": true,
+      "bridgeReady": true
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 4070,
+      "id": "E04"
+    },
+    {
+      "event": "E04_add_begin",
+      "elapsedMs": 4070
+    },
+    {
+      "event": "E04_add_complete",
+      "elapsedMs": 4229,
+      "resultCount": 20,
+      "truthyCount": 20,
+      "uniqueIds": 20
+    },
+    {
+      "event": "E04_assert_all_results",
+      "elapsedMs": 4230
+    },
+    {
+      "event": "E04_assert_unique_ids",
+      "elapsedMs": 4230
+    },
+    {
+      "event": "E04_assert_record_count_before_reload",
+      "elapsedMs": 4242,
+      "recordCount": 308
+    },
+    {
+      "event": "E04_other_reload_begin",
+      "elapsedMs": 4242
+    },
+    {
+      "event": "E04_assert_record_count_after_reload",
+      "elapsedMs": 4337,
+      "recordCount": 308
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 4337,
+      "id": "E04",
+      "durationMs": 267
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 4337,
+      "id": "E05"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 4549,
+      "id": "E05",
+      "durationMs": 212
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 4549,
+      "id": "E06"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 4572,
+      "id": "E06",
+      "durationMs": 23
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 4572,
+      "id": "E07"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 4734,
+      "id": "E07",
+      "durationMs": 162
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 4734,
+      "id": "E08"
+    },
+    {
+      "event": "PASS",
+      "elapsedMs": 4886,
+      "id": "E08",
+      "durationMs": 151
+    }
+  ]
+}

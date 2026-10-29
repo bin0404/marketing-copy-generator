@@ -104,9 +104,27 @@ jobs:
           cd "$prior"
           node scripts/static-demo-readiness.mjs
           node scripts/static-host-gb4r-readiness.mjs
-      - name: Independent G-C2 candidate localhost host policy and CSP browser regression
+      - name: Preserve G-C2 candidate baseline separately
         run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/gc2-static"
+          git worktree add --detach "$prior" 8f2a25f78b7196964070825d3227ee441881c116
+          ln -s "$GITHUB_WORKSPACE/prototypes/05f/node_modules" "$prior/prototypes/05f/node_modules"
+          cd "$prior"
+          node scripts/static-demo-readiness.mjs
           node scripts/static-host-gc2-readiness.mjs
+      - name: Preserve G-C3R candidate baseline separately
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/gc3r-static"
+          git worktree add --detach "$prior" 2e1b3ac04a60210d4e6ac73cc1ca5eb0d6512833
+          ln -s "$GITHUB_WORKSPACE/prototypes/05f/node_modules" "$prior/prototypes/05f/node_modules"
+          cd "$prior"
+          node scripts/static-demo-readiness.mjs
+          node scripts/static-host-gc3r-readiness.mjs
+      - name: Independent G-C3T candidate localhost host policy and CSP browser regression
+        run: |
+          node scripts/static-host-gc3t-readiness.mjs
           cd prototypes/05f
           node tests/gb4-host.mjs
       - name: Reuse existing C12 driver without changing suites

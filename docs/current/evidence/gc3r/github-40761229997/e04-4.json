@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "syntheticOnly": true,
+  "events": [
+    {
+      "event": "environment",
+      "elapsedMs": 1,
+      "node": "24.22.0",
+      "platform": "linux",
+      "arch": "x64",
+      "mode": "E04",
+      "buildIndexSha256": "f1d6409668cd2457053aa77821ad4609a2d0d3fd2772371d8357e07d0815894f"
+    },
+    {
+      "event": "fixture_transition_begin",
+      "elapsedMs": 1271
+    },
+    {
+      "event": "fixture_transition_complete",
+      "elapsedMs": 2310,
+      "sameOrigin": true,
+      "locksAvailable": true,
+      "bridgeReady": true
+    },
+    {
+      "event": "BEGIN",
+      "elapsedMs": 2310,
+      "id": "E04"
+    },
+    {
+      "event": "E04_add_begin",
+      "elapsedMs": 2312
+    },
+    {
+      "event": "E04_add_complete",
+      "elapsedMs": 3505,
+      "resultCount": 20,
+      "truthyCount": 20,
+      "uniqueIds": 20
+    },
+    {
+      "event": "E04_assert_all_results",
+      "elapsedMs": 3505
+    },
+    {
+      "event": "E04_assert_unique_ids",
+      "elapsedMs": 3505
+    },
+    {
+      "event": "E04_assert_record_count_before_reload",
+      "elapsedMs": 3608,
+      "recordCount": 307
+    },
+    {
+      "event": "FAIL",
+      "elapsedMs": 3610,
+      "id": "E04",
+      "durationMs": 1299,
+      "errorType": "AssertionError",
+      "code": "ERR_ASSERTION",
+      "locations": [
+        "local-recovery-e2e.mjs:34:823",
+        "local-recovery-e2e.mjs:24:169",
+        "local-recovery-e2e.mjs:34:2"
+      ]
+    },
+    {
+      "event": "ABORT",
+      "elapsedMs": 3610,
+      "errorType": "AssertionError",
+      "code": "ERR_ASSERTION",
+      "locations": [
+        "local-recovery-e2e.mjs:34:823",
+        "local-recovery-e2e.mjs:24:169",
+        "local-recovery-e2e.mjs:34:2"
+      ]
+    }
+  ]
+}
