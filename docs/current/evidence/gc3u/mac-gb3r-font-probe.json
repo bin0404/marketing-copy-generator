@@ -1,0 +1,86 @@
+[
+  {
+    "side": "preview",
+    "label": "P01",
+    "before": {
+      "fontStatus": "loaded",
+      "fontFaceCount": 0,
+      "bodyFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "mainFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "animations": 0
+    },
+    "after": {
+      "animations": 0
+    },
+    "renderedFonts": [
+      {
+        "familyName": "Songti SC",
+        "isCustomFont": false,
+        "glyphCount": 10
+      }
+    ]
+  },
+  {
+    "side": "preview",
+    "label": "P04",
+    "before": {
+      "fontStatus": "loaded",
+      "fontFaceCount": 0,
+      "bodyFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "mainFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "animations": 0
+    },
+    "after": {
+      "animations": 0
+    },
+    "renderedFonts": [
+      {
+        "familyName": "Songti SC",
+        "isCustomFont": false,
+        "glyphCount": 10
+      }
+    ]
+  },
+  {
+    "side": "host",
+    "label": "P01",
+    "before": {
+      "fontStatus": "loaded",
+      "fontFaceCount": 0,
+      "bodyFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "mainFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "animations": 0
+    },
+    "after": {
+      "animations": 0
+    },
+    "renderedFonts": [
+      {
+        "familyName": "Songti SC",
+        "isCustomFont": false,
+        "glyphCount": 10
+      }
+    ]
+  },
+  {
+    "side": "host",
+    "label": "P04",
+    "before": {
+      "fontStatus": "loaded",
+      "fontFaceCount": 0,
+      "bodyFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "mainFamily": "\"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "animations": 0
+    },
+    "after": {
+      "animations": 0
+    },
+    "renderedFonts": [
+      {
+        "familyName": "Songti SC",
+        "isCustomFont": false,
+        "glyphCount": 10
+      }
+    ]
+  }
+]

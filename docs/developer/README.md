@@ -105,3 +105,7 @@ G-C3S 首轮 [GitHub 追踪 40764807035](https://github.com/bin0404/marketing-co
 G-C3T 按已审核范围为 E04 增加最多 2 秒的双标签最终状态观察，保留立即的 20 次成功/唯一 ID 和 308 条、20 ID 持久化及双标签刷新断言；阻断读取和真实删除合成记录两项负控必须超时失败。测试窗口不构成新产品同步时限承诺；详见 [G-C3T 审计](../current/25-gc3t-convergence-audit.md)。Issue #69 保持 Open。
 
 G-C3U 对 40767057101 两次历史视觉子检查失败进行独立排查：锁定 G-B3R 与 G-C3R 原提交，保留零像素断言与原始历史哈希；Mac 各三次均通过，原失败具体像素与触发原因仍待 Linux 实证。见 [G-C3U 审计](../current/26-gc3u-historical-visual-audit.md)。
+
+G-C3U [Linux 固定诊断 40804067964](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804067964) 六次历史原始零像素检查通过；Mac 与 Linux 的 P01/P04 字体探针有不同系统回退字体，但同宿主预览与托管两侧一致。历史失败的具体页面、像素和根因仍 UNKNOWN；原失败保留，详见 [G-C3U 审计](../current/26-gc3u-historical-visual-audit.md)。
+
+G-C3U 初始诊断提交的 [完整静态工作流 40804205189](https://github.com/bin0404/marketing-copy-generator/actions/runs/40804205189) 当次通过；历史 40767057101 两次失败和原因未知仍保留，不能将一次通过外推为永久稳定。

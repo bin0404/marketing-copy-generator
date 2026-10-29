@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "author": "李斌",
+  "environment": {
+    "author": "李斌",
+    "node": "24.22.0",
+    "platform": "linux",
+    "arch": "x64",
+    "playwright": "1.64.1",
+    "browserVersion": "156.0.8078.4",
+    "fonts": {
+      "sans": "DejaVu Sans",
+      "arial": "Liberation Sans",
+      "inter": "DejaVu Sans"
+    },
+    "viewport": "1600x1400 DPR1",
+    "clock": "2026-10-26T04:00:00Z",
+    "animation": "original freeze; reducedMotion reduce",
+    "fontPolicy": "external blocked, await document.fonts.ready",
+    "delayMs": 300,
+    "syntheticOnly": true,
+    "scope": "fontconfig values are fallback matches; actual rendered glyph fonts may differ"
+  },
+  "results": [
+    {
+      "baseline": "GB3R",
+      "sha": "d64f81d090fcc481b7146bc2c859dab52699880d",
+      "iteration": 1,
+      "sourceSha256": "c6d59d5922f3e677ed2b9119ae605d94244db2ed6ece30c8f3c0a0289cf2c87f",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381",
+          "hostSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    },
+    {
+      "baseline": "GB3R",
+      "sha": "d64f81d090fcc481b7146bc2c859dab52699880d",
+      "iteration": 2,
+      "sourceSha256": "c6d59d5922f3e677ed2b9119ae605d94244db2ed6ece30c8f3c0a0289cf2c87f",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381",
+          "hostSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    },
+    {
+      "baseline": "GB3R",
+      "sha": "d64f81d090fcc481b7146bc2c859dab52699880d",
+      "iteration": 3,
+      "sourceSha256": "c6d59d5922f3e677ed2b9119ae605d94244db2ed6ece30c8f3c0a0289cf2c87f",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381",
+          "hostSha256": "c155d1a1c7aaae7fd8c221f3dd578b6727ee8b31de9f7d47b779981ae9f1a381"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    },
+    {
+      "baseline": "GC3R",
+      "sha": "2e1b3ac04a60210d4e6ac73cc1ca5eb0d6512833",
+      "iteration": 1,
+      "sourceSha256": "9ff89aee689e18e9ef328c71456e65429640d8c62c79a0f2995f50d4e0e7445e",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6",
+          "hostSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    },
+    {
+      "baseline": "GC3R",
+      "sha": "2e1b3ac04a60210d4e6ac73cc1ca5eb0d6512833",
+      "iteration": 2,
+      "sourceSha256": "9ff89aee689e18e9ef328c71456e65429640d8c62c79a0f2995f50d4e0e7445e",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6",
+          "hostSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    },
+    {
+      "baseline": "GC3R",
+      "sha": "2e1b3ac04a60210d4e6ac73cc1ca5eb0d6512833",
+      "iteration": 3,
+      "sourceSha256": "9ff89aee689e18e9ef328c71456e65429640d8c62c79a0f2995f50d4e0e7445e",
+      "exitCode": 0,
+      "signal": null,
+      "outcome": "PASS",
+      "rows": [
+        {
+          "label": "P01",
+          "route": "fusion",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d",
+          "hostSha256": "3c353e58b603f20e22df6aec67e97dfe0d99a0924ba9949374ffbfa08609351d"
+        },
+        {
+          "label": "P02",
+          "route": "fusion/analytics",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc",
+          "hostSha256": "a8e8099f331e4f33fc14ebb2ac50d2fb4a3933ef16ee77b097e785cc04db93cc"
+        },
+        {
+          "label": "P03",
+          "route": "fusion/brand",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea",
+          "hostSha256": "9f2ec11f0e8bde2d97320a274e47d2dee2ddd6dad5bc727a1c0d23665b61dbea"
+        },
+        {
+          "label": "P04",
+          "route": "fusion/library",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6",
+          "hostSha256": "8dd6b8c2002692b3d64057506f21d375f98db5bfb32659725ac049e97509daf6"
+        },
+        {
+          "label": "P05",
+          "route": "fusion/account",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca",
+          "hostSha256": "0fb1e586573e476d5d87c1c31a4ee8eaa91d498c787b37d53513a6e1dce888ca"
+        },
+        {
+          "label": "studio",
+          "route": "fusion/studio",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d",
+          "hostSha256": "7e3f767e25519f76a544d43cdf8a4e78e5a13aa2d459dd39f6002f3f205d9a6d"
+        },
+        {
+          "label": "plans",
+          "route": "fusion/plans",
+          "originalCount": 0,
+          "recount": 0,
+          "maxChannelDifference": 0,
+          "bbox": null,
+          "previewSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc",
+          "hostSha256": "730c4f88920f639273a725d6070df7a9365aada48e09abe44921a9d4d52b62dc"
+        }
+      ],
+      "pageErrors": 0,
+      "cspViolations": [],
+      "blockedHosts": [
+        "fonts.googleapis.com"
+      ],
+      "originalSummaryComplete": true
+    }
+  ]
+}
